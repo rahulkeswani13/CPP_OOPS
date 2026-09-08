@@ -53,6 +53,8 @@ export interface LessonFrontmatter {
   revision?: string
   layout?: 'interleaved'
   quiz_policy?: 'objective-coverage'
+  /** 'extended' doubles prompt/explanation caps for L3–L4 quizzes (560/400). */
+  caps?: 'extended'
 }
 
 export interface SourceLink {

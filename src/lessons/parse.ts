@@ -32,6 +32,7 @@ export const frontmatterSchema = z.object({
   revision: z.string().regex(/^[a-z0-9-]+$/).optional(),
   layout: z.literal('interleaved').optional(),
   quiz_policy: z.literal('objective-coverage').optional(),
+  caps: z.literal('extended').optional(),
   objectives: z
     .array(z.string().min(1, 'objectives entries must be non-empty'))
     .min(1, 'objectives must list at least one objective'),
@@ -119,6 +120,19 @@ function charLen(s: string): number {
   return [...s].length
 }
 
+/** Copy caps for a quiz: L1–L2 always use the contract caps; a lesson with
+ *  `caps: extended` doubles them for L3–L4 quizzes. */
+function quizCaps(
+  frontmatter: LessonFrontmatter,
+  level: LessonLevel | null,
+): { prompt: number; explanation: number } {
+  const extended = frontmatter.caps === 'extended' && (level?.level ?? 1) >= 3
+  return {
+    prompt: extended ? MAX_PROMPT_CHARS * 2 : MAX_PROMPT_CHARS,
+    explanation: extended ? MAX_EXPLANATION_CHARS * 2 : MAX_EXPLANATION_CHARS,
+  }
+}
+
 interface SectionBuilder {
   title: string
   headerLine: number
@@ -140,7 +154,7 @@ interface QuizBuilder {
   explanationLines: string[]
 }
 
-function buildLesson(src: string): { lesson: Lesson | null; issues: ValidationIssue[] } {
+export function buildLesson(src: string): { lesson: Lesson | null; issues: ValidationIssue[] } {
   const issues: ValidationIssue[] = []
   const fail = (rule: string, message: string, line: number | null = null, severity: 'error' | 'warning' = 'error'): void => {
     issues.push({ rule, message, line, severity })
@@ -227,6 +241,7 @@ function buildLesson(src: string): { lesson: Lesson | null; issues: ValidationIs
   const flushQuiz = (): void => {
     if (quiz === null) return
     const headerLine = quiz.headerLine
+    const caps = quizCaps(frontmatter, level)
     if (quiz.inFence !== null) {
       fail('code-fence', 'quiz has an unclosed ``` code fence', headerLine)
       quiz.fences.push({ language: quiz.inFence.language, lines: quiz.inFence.lines, closed: false })
@@ -244,10 +259,10 @@ function buildLesson(src: string): { lesson: Lesson | null; issues: ValidationIs
     const format: QuizFormat = quiz.formatRaw
     if (quiz.prompt.trim() === '') {
       fail('quiz-prompt', 'quiz prompt must not be empty', headerLine)
-    } else if (charLen(quiz.prompt.trim()) > MAX_PROMPT_CHARS) {
+    } else if (charLen(quiz.prompt.trim()) > caps.prompt) {
       fail(
         'quiz-prompt',
-        `quiz prompt is ${charLen(quiz.prompt.trim())} chars, max is ${MAX_PROMPT_CHARS}`,
+        `quiz prompt is ${charLen(quiz.prompt.trim())} chars, max is ${caps.prompt}`,
         headerLine,
       )
     }
@@ -276,8 +291,8 @@ function buildLesson(src: string): { lesson: Lesson | null; issues: ValidationIs
       if (frontmatter.revision !== undefined && sharedExplanation === '') {
         fail('quiz-explanation', `quiz:${format} requires an explanation in revised lessons`, headerLine)
       }
-      if (charLen(sharedExplanation) > MAX_EXPLANATION_CHARS) {
-        fail('quiz-explanation', `quiz explanation exceeds ${MAX_EXPLANATION_CHARS} chars`, headerLine)
+      if (charLen(sharedExplanation) > caps.explanation) {
+        fail('quiz-explanation', `quiz explanation exceeds ${caps.explanation} chars`, headerLine)
       }
     }
     let built: Quiz | null = null
@@ -312,10 +327,10 @@ function buildLesson(src: string): { lesson: Lesson | null; issues: ValidationIs
       const explanation = quiz.explanationLines.join(' ').trim()
       if (explanation === '') {
         fail('quiz-explanation', `quiz:${format} is missing a > explanation line`, headerLine)
-      } else if (charLen(explanation) > MAX_EXPLANATION_CHARS) {
+      } else if (charLen(explanation) > caps.explanation) {
         fail(
           'quiz-explanation',
-          `quiz explanation is ${charLen(explanation)} chars, max is ${MAX_EXPLANATION_CHARS}`,
+          `quiz explanation is ${charLen(explanation)} chars, max is ${caps.explanation}`,
           headerLine,
         )
       }
@@ -350,10 +365,10 @@ function buildLesson(src: string): { lesson: Lesson | null; issues: ValidationIs
       const explanation = quiz.explanationLines.join(' ').trim()
       if (explanation === '') {
         fail('quiz-explanation', `quiz:fillblank is missing a > explanation line`, headerLine)
-      } else if (charLen(explanation) > MAX_EXPLANATION_CHARS) {
+      } else if (charLen(explanation) > caps.explanation) {
         fail(
           'quiz-explanation',
-          `quiz explanation is ${charLen(explanation)} chars, max is ${MAX_EXPLANATION_CHARS}`,
+          `quiz explanation is ${charLen(explanation)} chars, max is ${caps.explanation}`,
           headerLine,
         )
       }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import CodeBlock from './CodeBlock';
 import { markQuizAnswered } from '../progress';
-import type { QuizChoice } from './types';
+import type { QuizChoice, QuizResultHandler } from './types';
 
 interface QuizShellProps {
   label: string;
@@ -74,10 +74,12 @@ export function ChoiceQuiz({
   quiz,
   label,
   quizId,
+  onResult,
 }: {
   quiz: QuizChoice;
   label: string;
   quizId?: string;
+  onResult?: QuizResultHandler;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
   const answered = selected !== null;
@@ -86,6 +88,7 @@ export function ChoiceQuiz({
   function answer(i: number): void {
     setSelected(i);
     if (quizId !== undefined) markQuizAnswered(quizId);
+    onResult?.(i === quiz.answerIndex);
   }
 
   return (

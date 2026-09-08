@@ -155,6 +155,48 @@ export function countQuizAnswered(ids: readonly string[]): number {
   return n
 }
 
+/** Completion policy per topic slug. RAII pilots correct-only completion;
+ *  every other topic stays attempt-based. Migrating another topic later is
+ *  a one-line change to this table. */
+export type CompletionPolicy = 'attempt' | 'correct'
+
+const COMPLETION_POLICY: Record<string, CompletionPolicy> = {
+  raii: 'correct',
+}
+
+export function policyForTopic(slug: string): CompletionPolicy {
+  return COMPLETION_POLICY[slug] ?? 'attempt'
+}
+
+/** Namespace for RAII curriculum-v3 unit checkmarks. Historical RAII flags
+ *  (`raii#L1…`, `raii@ownership-v2#…`) stay stored but are never counted. */
+export const RAII_CURRICULUM_NS = 'raii@curriculum-v3'
+
+export function curriculumUnitId(page: string, unit: string): string {
+  return `${RAII_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Correct-only unit checkmark. Idempotent — repeat correct submissions are
+ *  no-ops, so duplicate submissions cannot inflate progress. Practice uses
+ *  the `done` flag so its confirmation can be unchecked. */
+export function setUnitDone(id: string, done: boolean): ProgressState {
+  return setDone(id, done)
+}
+
+export function isUnitDone(id: string): boolean {
+  return isDone(id)
+}
+
+/** Count how many of the given unit ids are complete. */
+export function countUnitsDone(ids: readonly string[]): number {
+  const done = getSnapshot().done
+  let n = 0
+  for (const id of ids) {
+    if (done[id] === true) n += 1
+  }
+  return n
+}
+
 export function clearProgress(): void {
   publish(empty())
 }

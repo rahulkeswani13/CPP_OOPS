@@ -4,12 +4,17 @@
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace {
 
 using raii_practice::FakeResource;
 
+// A noncopyable owner with an explicit move constructor. Moving takes the
+// handle and leaves the source empty; the moved-from object stays valid and
+// destroys silently. (Move assignment is deleted here on purpose: it gets its
+// own exercise.)
 class MovableGuard final {
 public:
     explicit MovableGuard(std::string_view label)
@@ -17,25 +22,17 @@ public:
 
     ~MovableGuard() noexcept {
         if (handle_ != FakeResource::invalid) {
-            FakeResource::release(handle_, "starter MovableGuard");
+            FakeResource::release(handle_, "MovableGuard");
         }
     }
 
     MovableGuard(const MovableGuard&) = delete;
     MovableGuard& operator=(const MovableGuard&) = delete;
 
-    // BUG: this copies the handle without emptying the source.
-    MovableGuard(MovableGuard&& other) noexcept : handle_(other.handle_) {}
+    MovableGuard(MovableGuard&& other) noexcept
+        : handle_(std::exchange(other.handle_, FakeResource::invalid)) {}
 
-    // BUG: this releases the old destination but neither handles self-move nor
-    // empties the source after transfer.
-    MovableGuard& operator=(MovableGuard&& other) {
-        if (handle_ != FakeResource::invalid) {
-            FakeResource::release(handle_, "starter move assignment");
-        }
-        handle_ = other.handle_;
-        return *this;
-    }
+    MovableGuard& operator=(MovableGuard&&) = delete;
 
     [[nodiscard]] bool empty() const {
         return handle_ == FakeResource::invalid;
@@ -48,6 +45,14 @@ public:
 private:
     FakeResource::Handle handle_ = FakeResource::invalid;
 };
+
+static_assert(!std::is_copy_constructible_v<MovableGuard>);
+static_assert(std::is_move_constructible_v<MovableGuard>);
+static_assert(!std::is_move_assignable_v<MovableGuard>);
+
+MovableGuard make_guard(std::string_view label) {
+    return MovableGuard{label};
+}
 
 void test_move_constructor() {
     FakeResource::reset();
@@ -69,58 +74,48 @@ void test_move_constructor() {
     raii_practice::checks::equal(
         FakeResource::duplicate_release_count(), std::size_t{0},
         "move construction should not duplicate ownership");
-}
-
-void test_move_assignment() {
-    FakeResource::reset();
-    {
-        MovableGuard source{"assignment-source"};
-        MovableGuard destination{"assignment-destination"};
-        destination = std::move(source);
-
-        raii_practice::checks::require(
-            source.empty(), "move assignment should empty its source");
-        raii_practice::checks::require(
-            destination.owns_resource(),
-            "move assignment should make the destination an owner");
-        raii_practice::checks::equal(
-            FakeResource::successful_releases(), std::size_t{1},
-            "move assignment should release the old destination handle");
-        raii_practice::checks::equal(
-            FakeResource::live_count(), std::size_t{1},
-            "move assignment should leave only the transferred handle live");
-    }
-    raii_practice::checks::equal(
-        FakeResource::successful_releases(), std::size_t{2},
-        "the transferred handle should release when the destination dies");
-    raii_practice::checks::equal(
-        FakeResource::duplicate_release_count(), std::size_t{0},
-        "move assignment should not duplicate ownership");
     raii_practice::checks::equal(
         FakeResource::live_count(), std::size_t{0},
-        "move assignment should not leak the old or new handle");
+        "move construction should not leak");
 }
 
-void test_self_move_assignment() {
+void test_chained_moves() {
     FakeResource::reset();
     {
-        MovableGuard guard{"self-move"};
-        guard = std::move(guard);
+        MovableGuard first{"chain"};
+        MovableGuard second{std::move(first)};
+        MovableGuard third{std::move(second)};
         raii_practice::checks::require(
-            !guard.empty(), "self-move should leave the guard non-empty");
+            first.empty() && second.empty(),
+            "every moved-from guard in the chain should be empty");
         raii_practice::checks::require(
-            guard.owns_resource(),
-            "self-move should leave its original resource live");
+            third.owns_resource(), "the final guard should own the handle");
         raii_practice::checks::equal(
-            FakeResource::successful_releases(), std::size_t{0},
-            "self-move should not release before scope exit");
+            FakeResource::live_count(), std::size_t{1},
+            "a move chain should keep exactly one handle live");
     }
     raii_practice::checks::equal(
         FakeResource::successful_releases(), std::size_t{1},
-        "self-move should release once at normal scope exit");
+        "a move chain should release the resource once");
     raii_practice::checks::equal(
         FakeResource::duplicate_release_count(), std::size_t{0},
-        "self-move should not create duplicate release");
+        "a move chain should not duplicate ownership");
+}
+
+void test_factory_return() {
+    FakeResource::reset();
+    {
+        MovableGuard guard = make_guard("factory");
+        raii_practice::checks::require(
+            guard.owns_resource(),
+            "a factory-returned guard should own its handle");
+    }
+    raii_practice::checks::equal(
+        FakeResource::successful_releases(), std::size_t{1},
+        "a factory-returned guard should release once");
+    raii_practice::checks::equal(
+        FakeResource::live_count(), std::size_t{0},
+        "a factory-returned guard should not leak");
 }
 
 void test_acquisition_failure() {
@@ -129,6 +124,7 @@ void test_acquisition_failure() {
     bool acquisition_failed = false;
     try {
         MovableGuard guard{"expected-failure"};
+        (void)guard;
     } catch (const std::runtime_error&) {
         acquisition_failed = true;
     }
@@ -138,17 +134,14 @@ void test_acquisition_failure() {
         FakeResource::failed_acquires(), std::size_t{1},
         "the fake registry should record the failed acquisition");
     raii_practice::checks::equal(
-        FakeResource::successful_releases(), std::size_t{0},
-        "a failed construction should not release an invalid handle");
-    raii_practice::checks::equal(
         FakeResource::live_count(), std::size_t{0},
         "a failed construction should not leak a handle");
 }
 
-void run_move_extension() {
+void run_move_construct() {
     test_move_constructor();
-    test_move_assignment();
-    test_self_move_assignment();
+    test_chained_moves();
+    test_factory_return();
     test_acquisition_failure();
 }
 
@@ -156,11 +149,11 @@ void run_move_extension() {
 
 int main() {
     try {
-        run_move_extension();
-        std::cout << "PASS: move-extension\n";
+        run_move_construct();
+        std::cout << "PASS: move-construct\n";
         return 0;
     } catch (const std::exception& error) {
-        std::cerr << "FAIL: move-extension: " << error.what() << '\n';
+        std::cerr << "FAIL: move-construct: " << error.what() << '\n';
         return 1;
     }
 }

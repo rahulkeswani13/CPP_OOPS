@@ -57,5 +57,5 @@ The site awards practice credit only after the learner checks **“My tests pass
 - Test deep links, legacy anchors, browser history, free navigation, mobile layout, keyboard interactions, and focus changes.
 - Compile and run all ten reference solutions. Confirm every starter fails its intended checks. For each exercise, keep 1–2 plausible-but-wrong fixes as checked-in files and confirm the tests reject them via `verify:raii` (skip only where no natural wrong fix exists, with a one-line note saying so).
 - Compile executable teaching snippets; explicitly verify intentional compile errors or failure demonstrations.
-- Run `npm test`, `npm run validate`, `npm run verify:raii`, relevant Playwright tests, and `npx tsc -b && npm run build`. Use port **5222** for browser verification.
+- Run `npm test`, `npm run validate`, `npm run verify:raii`, relevant Playwright tests, and `npx tsc -b && npm run build`. Use port **5222** for browser verification. Run `npm run check:sources` before any content merge.
 - Keep other topics unchanged, never touch `RAG_game`, and leave all work uncommitted. Delegated subagents inherit the parent model.

@@ -11,8 +11,13 @@ const prose = lesson.levels.flatMap((level) => level.sections.flatMap((section) 
 ));
 function codeFor(id: string): string {
   const quiz = lesson.levels.flatMap((level) => level.quizzes).find((quiz) => quiz.id === id);
-  if (quiz === undefined || !('code' in quiz) || quiz.code === null) throw new Error(`Missing code: ${id}`);
-  return quiz.code;
+  if (quiz === undefined) throw new Error(`Missing quiz: ${id}`);
+  if ('code' in quiz && typeof quiz.code === 'string' && quiz.code !== null) return quiz.code;
+  // codeorder steps hold the TRUE code order: join them into a snippet.
+  if (quiz.format === 'codeorder' && 'steps' in quiz && Array.isArray(quiz.steps)) {
+    return (quiz.steps as string[]).join('\n');
+  }
+  throw new Error(`Missing code: ${id}`);
 }
 function proseContaining(text: string): string {
   const result = prose.find((code) => code.includes(text));
@@ -20,28 +25,34 @@ function proseContaining(text: string): string {
   return result;
 }
 
-const cases: { name: string; code: string; output?: string }[] = [
+const cases: { name: string; code: string; output?: string; signal?: NodeJS.Signals }[] = [
   {
-    name: 'standard-lock-guard',
-    code: `${proseContaining('void increment')}\nint main() { std::mutex m; int count = 0; increment(m, count); return count == 1 ? 0 : 1; }`,
-  },
-  { name: 'complete-trace-program', code: proseContaining('int main()'), output: 'BCA' },
-  {
-    name: 'guard-scope-quiz',
-    code: `#include <mutex>\nvoid work(std::mutex& mutex, int& count) {\n${codeFor('guard-scope')}\n}\nint main() { std::mutex m; int n = 0; work(m,n); return n == 1 ? 0 : 1; }`,
+    name: 'reverse-destruction-trace',
+    code: proseContaining('Trace outer'),
+    output: 'BCA',
   },
   {
-    name: 'nested-destruction-quiz', output: 'BCA',
-    code: `#include <cstdio>\nstruct Trace { char name; ~Trace() { std::putchar(name); } };\nint main() {\n${codeFor('nested-destruction')}\n}`,
+    name: 'reverse-destruction-quiz',
+    code: `#include <cstdio>\nstruct Trace { char name; ~Trace() { std::putchar(name); } };\nint main() {\n${codeFor('l1-reverse-destruction-order')}\n}`,
+    output: 'BCA',
   },
   {
-    name: 'partial-construction-model',
-    code: `#include <stdexcept>\nint released = 0;\nstruct File { ~File() { ++released; } };\nstruct Index { Index() { throw std::runtime_error("index failed"); } };\n${proseContaining('struct Session')}\nint main() { try { Session s; return 2; } catch (const std::runtime_error&) { return released == 1 ? 0 : 1; } }`,
+    name: 'unique-ptr-move-quiz',
+    code: `#include <cassert>\n#include <memory>\nint main() {\n${codeFor('l2-unique-ptr-make-unique')}\nreturn (*q == 41 && !p) ? 0 : 1;\n}`,
   },
   {
-    // Integer counters model a leaked handle; this does not allocate or leak real resources.
-    name: 'failed-constructor-leak-model',
-    code: `#include <stdexcept>\nint live = 0;\nint acquire() { ++live; return 1; }\nvoid release(int) { --live; }\nvoid configure() { throw std::runtime_error("configure failed"); }\n${codeFor('raw-member-leak')}\nint main() { try { Bad b; return 2; } catch (const std::runtime_error&) { return live == 1 ? 0 : 1; } }`,
+    name: 'file-closer-deleter',
+    code: `#include <cassert>\n#include <cstdio>\n#include <memory>\n${proseContaining('struct FileCloser')}\nint main() {\nconst char* path = "__SNIPPET_TMP__/closer.txt";\n{ std::FILE* raw = std::fopen(path, "w"); assert(raw != nullptr); std::fputs("x", raw); FilePtr owned{raw}; }\nstd::FILE* check = std::fopen(path, "r"); assert(check != nullptr); std::fclose(check); return 0;\n}`,
+  },
+  {
+    // Intentional failure demonstration: two live exceptions must terminate.
+    name: 'throwing-destructor-terminates',
+    code: codeFor('l3-destructors-noexcept-termination'),
+    signal: 'SIGABRT',
+  },
+  {
+    name: 'move-construction-quiz',
+    code: `#include <cassert>\n#include <cstddef>\n#include <utility>\nstruct Buffer {\nint* data; std::size_t size;\nBuffer() : data(new int[3]{1, 2, 3}), size(3) {}\n~Buffer() { delete[] data; }\n${codeFor('l4-move-construction')}\n};\nint main() {\nBuffer a;\nBuffer b{std::move(a)};\nassert(b.size == 3 && b.data[0] == 1);\nassert(a.data == nullptr && a.size == 0);\n}`,
   },
 ];
 
@@ -54,10 +65,17 @@ try {
   for (const entry of cases) {
     const source = join(directory, `${entry.name}.cpp`);
     const binary = join(directory, entry.name);
-    writeFileSync(source, entry.code);
+    writeFileSync(source, entry.code.replaceAll('__SNIPPET_TMP__', directory));
     const compilation = spawnSync(compiler, ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', source, '-o', binary], { encoding: 'utf8', timeout: 30_000 });
     if (compilation.error !== undefined || compilation.status !== 0) throw new Error(`${entry.name}: ${compilation.error?.message ?? compilation.stderr}`);
     const run = spawnSync(binary, [], { encoding: 'utf8', timeout: 5_000 });
+    if (entry.signal !== undefined) {
+      if (run.signal !== entry.signal) {
+        throw new Error(`${entry.name}: expected ${entry.signal}, got signal=${run.signal}, status=${run.status}, stderr=${run.stderr}`);
+      }
+      console.log(`ok ${entry.name} (terminates with ${entry.signal} as taught)`);
+      continue;
+    }
     if (run.error !== undefined || run.status !== 0 || (entry.output !== undefined && run.stdout !== entry.output)) {
       throw new Error(`${entry.name}: unexpected result ${run.status}, stdout=${run.stdout}, stderr=${run.stderr}, error=${run.error?.message ?? ''}`);
     }

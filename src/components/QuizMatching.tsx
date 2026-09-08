@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import QuizShell from './QuizShell';
 import { markQuizAnswered } from '../progress';
-import type { QuizMatching } from './types';
+import type { QuizMatching, QuizResultHandler } from './types';
 
 function shuffledIndices(n: number): number[] {
   const arr: number[] = Array.from({ length: n }, (_, i) => i);
@@ -23,9 +23,11 @@ const BTN =
 export default function QuizMatching({
   quiz,
   quizId,
+  onResult,
 }: {
   quiz: QuizMatching;
   quizId?: string;
+  onResult?: QuizResultHandler;
 }) {
   const count = quiz.pairs.length;
   const [rightOrder, setRightOrder] = useState<number[]>(() =>
@@ -152,6 +154,7 @@ export default function QuizMatching({
           onClick={() => {
             setSubmitted(true);
             if (quizId !== undefined) markQuizAnswered(quizId);
+            onResult?.(matched.every((r, l) => r === l));
           }}
           className="mt-4 inline-flex min-h-[44px] items-center rounded-[var(--radius)] border border-line px-4 disabled:opacity-60"
         >
