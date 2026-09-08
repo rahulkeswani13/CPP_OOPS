@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import CodeBlock from '../components/CodeBlock';
 import { Link, useParams } from 'react-router-dom';
-import RaiiPractice from '../components/RaiiPractice';
 import QuizBugspot from '../components/QuizBugspot';
 import QuizCodeorder from '../components/QuizCodeorder';
 import QuizFillblank from '../components/QuizFillblank';
@@ -20,34 +19,35 @@ import type {
   QuizFillblank as QuizFillblankData,
   QuizMatching as QuizMatchingData,
   QuizOrdering as QuizOrderingData,
+  QuizResultHandler,
   QuizScenario as QuizScenarioData,
 } from '../components/types';
 import { countQuizAnswered, isDone, setDone, useQuizProgress } from '../progress';
 
-function QuizRenderer({ quiz, quizId }: { quiz: Quiz; quizId?: string }) {
+export function QuizRenderer({ quiz, quizId, onResult }: { quiz: Quiz; quizId?: string; onResult?: QuizResultHandler }) {
   const format = quiz.format.toLowerCase().replace(/[-_\s]/g, '');
   if (format === 'fillblank' || format === 'fillintheblank') {
-    return <QuizFillblank quiz={quiz as QuizFillblankData} quizId={quizId} />;
+    return <QuizFillblank quiz={quiz as QuizFillblankData} quizId={quizId} onResult={onResult} />;
   }
   if (format === 'codeorder' || format === 'codeordering') {
-    return <QuizCodeorder quiz={quiz as QuizCodeorderData} quizId={quizId} />;
+    return <QuizCodeorder quiz={quiz as QuizCodeorderData} quizId={quizId} onResult={onResult} />;
   }
   if (format === 'matching' || format === 'match') {
-    return <QuizMatching quiz={quiz as QuizMatchingData} quizId={quizId} />;
+    return <QuizMatching quiz={quiz as QuizMatchingData} quizId={quizId} onResult={onResult} />;
   }
   if (format === 'ordering' || format === 'order' || format === 'sequence') {
-    return <QuizOrdering quiz={quiz as QuizOrderingData} quizId={quizId} />;
+    return <QuizOrdering quiz={quiz as QuizOrderingData} quizId={quizId} onResult={onResult} />;
   }
   if (format === 'scenario') {
-    return <QuizScenario quiz={quiz as QuizScenarioData} quizId={quizId} />;
+    return <QuizScenario quiz={quiz as QuizScenarioData} quizId={quizId} onResult={onResult} />;
   }
   if (format.startsWith('predict')) {
-    return <QuizPredict quiz={quiz as QuizChoice} quizId={quizId} />;
+    return <QuizPredict quiz={quiz as QuizChoice} quizId={quizId} onResult={onResult} />;
   }
   if (format.startsWith('bug')) {
-    return <QuizBugspot quiz={quiz as QuizChoice} quizId={quizId} />;
+    return <QuizBugspot quiz={quiz as QuizChoice} quizId={quizId} onResult={onResult} />;
   }
-  return <QuizMcq quiz={quiz as QuizChoice} quizId={quizId} />;
+  return <QuizMcq quiz={quiz as QuizChoice} quizId={quizId} onResult={onResult} />;
 }
 
 /** Per-level progress bar: answered quiz count `n/total`, updating live. */
@@ -102,8 +102,9 @@ function renderInline(text: string, key: string): ReactNode {
   });
 }
 
-/** Body paragraphs interleaved with lifted-out CodeBlocks. */
-function renderBody(section: Pick<LessonSection, 'body' | 'codeBlocks'>, keyPrefix: string): ReactNode {
+/** Body paragraphs interleaved with lifted-out CodeBlocks. Shared with the
+ *  RAII curriculum pages, which render one unit's prose at a time. */
+export function renderBody(section: Pick<LessonSection, 'body' | 'codeBlocks'>, keyPrefix: string): ReactNode {
   const blocks = [...(section.codeBlocks ?? [])].sort((a, b) => a.after - b.after);
   const nodes: ReactNode[] = [];
   let bi = 0;
@@ -222,7 +223,7 @@ function SectionBlock({
         </ul>
       </div>
       </>}
-      {lessonSlug === 'raii' && <a href="#raii-practice" className="mt-4 inline-flex min-h-[44px] items-center text-accent underline underline-offset-4">Put {section.level} into practice ↓</a>}
+
       <label className="mt-3 flex min-h-[44px] w-fit cursor-pointer items-center gap-2">
         <input
           type="checkbox"
@@ -271,17 +272,6 @@ export default function Topic({ lesson }: { lesson?: Lesson }) {
       <h1 id="topic-heading" className="mt-2 text-3xl font-bold tracking-tight">
         {lesson.title}
       </h1>
-      {lesson.slug === 'raii' && <>
-        <p className="mt-3 max-w-[var(--measure)] text-mid">Learn to own a resource, implement cleanup, and reason about failure. Read the lesson, then compile the C++20 practice locally.</p>
-        <p className="mt-3 text-sm text-mid">Before you start: <Link to="/t/reading-primer" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Reading C++</Link> · <Link to="/t/constructors" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Constructors</Link></p>
-        <nav aria-label="RAII lesson contents" className="mt-5 border-y border-line py-3">
-          <ul className="flex flex-wrap gap-x-6 gap-y-1">
-            {lesson.sections.map((section) => <li key={section.level}><a href={`#raii-${section.level}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4">{section.level} · {section.heading}</a></li>)}
-            <li><a href="#raii-practice" className="inline-flex min-h-[44px] items-center font-semibold text-accent underline underline-offset-4">C++ practice</a></li>
-          </ul>
-        </nav>
-        <p className="mt-4 max-w-[var(--measure)] text-sm text-mid">Attempted counts include wrong answers. Completion is your own checkmark, not a mastery score. This rewritten lesson starts fresh; older RAII checkmarks stay stored but do not apply to these exercises.</p>
-      </>}
       {lesson.sections.map((section) => (
         <SectionBlock
           key={`${lesson.progressKey ?? lesson.slug}-${section.level}`}
@@ -292,13 +282,6 @@ export default function Topic({ lesson }: { lesson?: Lesson }) {
           quizIndexBase={0}
         />
       ))}
-      {lesson.slug === 'raii' && <>
-        <RaiiPractice />
-        <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
-          <Link to="/t/constructors" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Constructors</Link>
-          <Link to="/t/copy-move" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: copy and move →</Link>
-        </nav>
-      </>}
     </article>
   );
 }

@@ -2,16 +2,18 @@ import { useState } from 'react';
 import CodeBlock from './CodeBlock';
 import QuizShell from './QuizShell';
 import { markQuizAnswered } from '../progress';
-import type { QuizFillblank } from './types';
+import type { QuizFillblank, QuizResultHandler } from './types';
 
 // Type-the-missing-word: free-text input graded leniently
 // (trim + case-insensitive) against the exact `- [x]` answer.
 export default function QuizFillblank({
   quiz,
   quizId,
+  onResult,
 }: {
   quiz: QuizFillblank;
   quizId?: string;
+  onResult?: QuizResultHandler;
 }) {
   const [value, setValue] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -23,6 +25,9 @@ export default function QuizFillblank({
   function check(): void {
     setSubmitted(true);
     if (quizId !== undefined) markQuizAnswered(quizId);
+    onResult?.(
+      value.trim().toLowerCase() === quiz.answer.trim().toLowerCase(),
+    );
   }
 
   function reset(): void {

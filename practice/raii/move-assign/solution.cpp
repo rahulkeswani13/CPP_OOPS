@@ -11,6 +11,10 @@ namespace {
 
 using raii_practice::FakeResource;
 
+// A noncopyable owner with a working move constructor (given) and an
+// explicit move assignment. Assignment has two jobs: release the
+// destination's current handle, then take the source's handle and leave the
+// source empty. Self-move must preserve the one owned resource.
 class MovableGuard final {
 public:
     explicit MovableGuard(std::string_view label)
@@ -30,7 +34,6 @@ public:
         if (this == &other) {
             return *this;
         }
-
         release_owned_handle();
         handle_ = std::exchange(other.handle_, FakeResource::invalid);
         return *this;
@@ -55,40 +58,15 @@ private:
     FakeResource::Handle handle_ = FakeResource::invalid;
 };
 
-static_assert(!std::is_copy_constructible_v<MovableGuard>);
 static_assert(!std::is_copy_assignable_v<MovableGuard>);
-static_assert(std::is_move_constructible_v<MovableGuard>);
 static_assert(std::is_move_assignable_v<MovableGuard>);
 
-void test_move_constructor() {
-    FakeResource::reset();
-    {
-        MovableGuard source{"move-source"};
-        MovableGuard destination{std::move(source)};
-        raii_practice::checks::require(
-            source.empty(), "the moved-from guard should be empty");
-        raii_practice::checks::require(
-            destination.owns_resource(),
-            "the move destination should own the live handle");
-        raii_practice::checks::equal(
-            FakeResource::live_count(), std::size_t{1},
-            "moving should preserve one live resource");
-    }
-    raii_practice::checks::equal(
-        FakeResource::successful_releases(), std::size_t{1},
-        "move construction should release the resource once");
-    raii_practice::checks::equal(
-        FakeResource::duplicate_release_count(), std::size_t{0},
-        "move construction should not duplicate ownership");
-}
-
-void test_move_assignment() {
+void test_move_assignment_into_occupied() {
     FakeResource::reset();
     {
         MovableGuard source{"assignment-source"};
         MovableGuard destination{"assignment-destination"};
         destination = std::move(source);
-
         raii_practice::checks::require(
             source.empty(), "move assignment should empty its source");
         raii_practice::checks::require(
@@ -112,11 +90,42 @@ void test_move_assignment() {
         "move assignment should not leak the old or new handle");
 }
 
+void test_move_assignment_from_empty_source() {
+    FakeResource::reset();
+    {
+        MovableGuard spent{"spent-source"};
+        MovableGuard keeper{std::move(spent)};
+        MovableGuard destination{"assignment-destination"};
+        destination = std::move(spent);
+        raii_practice::checks::require(
+            destination.empty(),
+            "assigning from an empty source should empty the destination");
+        raii_practice::checks::require(
+            keeper.owns_resource(),
+            "the earlier transfer should be unaffected");
+        raii_practice::checks::equal(
+            FakeResource::successful_releases(), std::size_t{1},
+            "assigning from empty should still release the old handle");
+        raii_practice::checks::equal(
+            FakeResource::live_count(), std::size_t{1},
+            "only the keeper handle should be live");
+    }
+    raii_practice::checks::equal(
+        FakeResource::successful_releases(), std::size_t{2},
+        "both handles should release exactly once");
+    raii_practice::checks::equal(
+        FakeResource::duplicate_release_count(), std::size_t{0},
+        "assigning from empty should not duplicate ownership");
+}
+
 void test_self_move_assignment() {
     FakeResource::reset();
     {
         MovableGuard guard{"self-move"};
-        guard = std::move(guard);
+        // A distinct expression for the same object, so the self-move path is
+        // exercised without tripping -Wself-move under -Wall.
+        MovableGuard& same = guard;
+        guard = std::move(same);
         raii_practice::checks::require(
             !guard.empty(), "self-move should leave the guard non-empty");
         raii_practice::checks::require(
@@ -131,7 +140,7 @@ void test_self_move_assignment() {
         "self-move should release once at normal scope exit");
     raii_practice::checks::equal(
         FakeResource::duplicate_release_count(), std::size_t{0},
-        "self-move should not create duplicate release");
+        "self-move should not create a duplicate release");
 }
 
 void test_acquisition_failure() {
@@ -140,25 +149,20 @@ void test_acquisition_failure() {
     bool acquisition_failed = false;
     try {
         MovableGuard guard{"expected-failure"};
+        (void)guard;
     } catch (const std::runtime_error&) {
         acquisition_failed = true;
     }
     raii_practice::checks::require(
         acquisition_failed, "the deterministic acquisition failure should throw");
     raii_practice::checks::equal(
-        FakeResource::failed_acquires(), std::size_t{1},
-        "the fake registry should record the failed acquisition");
-    raii_practice::checks::equal(
-        FakeResource::successful_releases(), std::size_t{0},
-        "a failed construction should not release an invalid handle");
-    raii_practice::checks::equal(
         FakeResource::live_count(), std::size_t{0},
         "a failed construction should not leak a handle");
 }
 
-void run_move_extension() {
-    test_move_constructor();
-    test_move_assignment();
+void run_move_assign() {
+    test_move_assignment_into_occupied();
+    test_move_assignment_from_empty_source();
     test_self_move_assignment();
     test_acquisition_failure();
 }
@@ -167,11 +171,11 @@ void run_move_extension() {
 
 int main() {
     try {
-        run_move_extension();
-        std::cout << "PASS: move-extension\n";
+        run_move_assign();
+        std::cout << "PASS: move-assign\n";
         return 0;
     } catch (const std::exception& error) {
-        std::cerr << "FAIL: move-extension: " << error.what() << '\n';
+        std::cerr << "FAIL: move-assign: " << error.what() << '\n';
         return 1;
     }
 }

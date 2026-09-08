@@ -56,6 +56,11 @@ export type Quiz =
   | QuizFillblank
   | QuizCodeorder;
 
+/** Graded-submission callback: fired with the correctness of each submit/reset
+ *  cycle. Curriculum pages use it for correct-only completion; other topics
+ *  ignore it and keep attempt-based behavior. */
+export type QuizResultHandler = (correct: boolean) => void;
+
 export interface SourceLink {
   title: string;
   url: string;

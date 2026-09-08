@@ -15,13 +15,15 @@ describe('revised RAII lesson contract', () => {
     const parsed = parseLesson(raw);
     expect(parsed.levels.map((level) => level.level)).toEqual([1, 2, 3, 4]);
     const ids = parsed.levels.flatMap((level) => level.quizzes.map((quiz) => quiz.id));
+    expect(ids).toHaveLength(40);
     expect(ids.every(Boolean)).toBe(true);
     expect(new Set(ids).size).toBe(ids.length);
     const lesson = adaptLesson(parsed);
-    expect(lesson.progressKey).toBe('raii@ownership-v2');
+    expect(lesson.progressKey).toBe('raii@curriculum-v3');
     for (const section of lesson.sections) {
-      expect(section.quizzes.length).toBeGreaterThan(0);
-      expect(section.quizzes.every((quiz) => quiz.explanation.length > 0 && [...quiz.explanation].length <= 200)).toBe(true);
+      expect(section.quizzes).toHaveLength(10);
+      const cap = section.level === 'L1' || section.level === 'L2' ? 200 : 400;
+      expect(section.quizzes.every((quiz) => quiz.explanation.length > 0 && [...quiz.explanation].length <= cap)).toBe(true);
     }
   });
 
@@ -29,23 +31,22 @@ describe('revised RAII lesson contract', () => {
     const first = adaptLesson(parseLesson(raw)).sections[0].blocks;
     expect(first?.slice(0, 4).map((block) => block.kind)).toEqual(['prose', 'quiz', 'prose', 'quiz']);
     if (first?.[0].kind !== 'prose' || first[2].kind !== 'prose') throw new Error('Missing prose');
-    expect(first[0].heading).toBe('Who is responsible for cleanup?');
-    expect(first[2].codeBlocks[0].code).toContain('std::lock_guard');
-    expect(first[2].codeBlocks[0].after).toBe(1);
-    expect(first[0].sources.some((source) => source.url.includes('raii'))).toBe(true);
+    expect(first[0].heading).toBe('Resources beyond memory');
+    expect(first[0].sources.some((source) => /cppreference|isocpp|open-std|herbsutter|modernescpp/.test(source.url))).toBe(true);
   });
 
   it('rejects missing, duplicate, and malformed IDs in a revised lesson', () => {
-    expect(validateLesson(raw.replace('@id: owner-versus-borrower', ''))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id', severity: 'error' })]));
-    expect(validateLesson(raw.replace('@id: guard-scope', '@id: owner-versus-borrower'))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id' })]));
-    expect(validateLesson(raw.replace('@id: guard-scope', '@id: ../bad'))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id' })]));
+    expect(validateLesson(raw.replace('@id: l1-resources-beyond-memory', ''))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id', severity: 'error' })]));
+    expect(validateLesson(raw.replace('@id: l1-manual-cleanup-failures', '@id: l1-resources-beyond-memory'))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id' })]));
+    expect(validateLesson(raw.replace('@id: l1-resources-beyond-memory', '@id: ../bad'))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id' })]));
   });
 
   it('keeps identity when an earlier quiz is removed', () => {
-    const modified = raw.replace(/### quiz:mcq: A function receives[\s\S]*?(?=### section:)/, '');
+    const modified = raw.replace(/### quiz:matching: Match each acquired resource[\s\S]*?(?=### section:)/, '');
     const before = adaptLesson(parseLesson(raw));
     const after = adaptLesson(parseLesson(modified));
     expect(after.sections[0].quizzes[0].id).toBe(before.sections[0].quizzes[1].id);
+    expect(after.sections[0].quizzes[0].id).toBe('l1-manual-cleanup-failures');
     expect(after.progressKey).toBe(before.progressKey);
   });
 

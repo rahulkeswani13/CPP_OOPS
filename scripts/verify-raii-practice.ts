@@ -3,7 +3,7 @@
 // Set CXX to a compiler executable when the default detector is not suitable.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -31,6 +31,11 @@ type Exercise = {
   directory: string
 }
 
+type WrongVariant = {
+  id: string
+  source: string
+}
+
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const practiceRoot = join(repositoryRoot, 'practice', 'raii')
 const supportRoot = join(practiceRoot, 'support')
@@ -38,11 +43,23 @@ const supportRoot = join(practiceRoot, 'support')
 const exercises: Exercise[] = [
   { id: 'trace', directory: join(practiceRoot, 'trace') },
   { id: 'guard-basics', directory: join(practiceRoot, 'guard-basics') },
+  { id: 'acquire-fail', directory: join(practiceRoot, 'acquire-fail') },
+  {
+    id: 'partial-construct',
+    directory: join(practiceRoot, 'partial-construct'),
+  },
   {
     id: 'duplicate-release',
     directory: join(practiceRoot, 'duplicate-release'),
   },
-  { id: 'move-extension', directory: join(practiceRoot, 'move-extension') },
+  {
+    id: 'custom-deleter',
+    directory: join(practiceRoot, 'custom-deleter'),
+  },
+  { id: 'move-construct', directory: join(practiceRoot, 'move-construct') },
+  { id: 'move-assign', directory: join(practiceRoot, 'move-assign') },
+  { id: 'shared-cycle', directory: join(practiceRoot, 'shared-cycle') },
+  { id: 'record-index', directory: join(practiceRoot, 'record-index') },
 ]
 
 function asText(value: string | Buffer | null | undefined): string {
@@ -160,7 +177,7 @@ function compile(
   source: string,
   binary: string,
   exerciseId: string,
-  variant: 'starter' | 'solution',
+  variant: string,
 ): boolean {
   const result = runCommand(
     compiler.command,
@@ -243,9 +260,81 @@ function verifyStarter(
   return false
 }
 
+function wrongVariants(exercise: Exercise): WrongVariant[] {
+  let entries: string[]
+  try {
+    entries = readdirSync(exercise.directory)
+  } catch {
+    return []
+  }
+  return entries
+    .filter((entry) => entry.startsWith('wrong-') && entry.endsWith('.cpp'))
+    .sort()
+    .map((entry) => ({
+      id: entry.replace(/\.cpp$/, ''),
+      source: join(exercise.directory, entry),
+    }))
+}
+
+function verifyWrongVariant(
+  compiler: Compiler,
+  exercise: Exercise,
+  variant: WrongVariant,
+  temporaryDirectory: string,
+): boolean {
+  const binary = join(temporaryDirectory, `${exercise.id}-${variant.id}`)
+  if (!compile(compiler, variant.source, binary, exercise.id, variant.id)) {
+    return false
+  }
+
+  const result = runBinary(binary)
+  const expectedMarker = `FAIL: ${exercise.id}:`
+  if (result.status !== null && result.status > 0 && result.error === undefined &&
+      result.stderr.includes(expectedMarker)) {
+    console.log(
+      `PASS ${exercise.id}/${variant.id}: rejected as intended (exit ${result.status})`,
+    )
+    return true
+  }
+
+  console.error(
+    `FAIL ${exercise.id}/${variant.id}: expected ${expectedMarker} with a nonzero exit`,
+  )
+  console.error(diagnostic(result))
+  return false
+}
+
+function verifyWrongFixes(
+  compiler: Compiler,
+  exercise: Exercise,
+  temporaryDirectory: string,
+): boolean {
+  const variants = wrongVariants(exercise)
+  if (variants.length === 0) {
+    const note = join(exercise.directory, 'wrong-fix-note.md')
+    if (existsSync(note)) {
+      console.log(`PASS ${exercise.id}/wrong-fixes: documented note, none natural`)
+      return true
+    }
+    console.error(
+      `FAIL ${exercise.id}/wrong-fixes: no wrong-*.cpp files and no wrong-fix-note.md`,
+    )
+    return false
+  }
+
+  let ok = true
+  for (const variant of variants) {
+    if (!verifyWrongVariant(compiler, exercise, variant, temporaryDirectory)) {
+      ok = false
+    }
+  }
+  return ok
+}
+
 function main(): void {
   let temporaryDirectory: string | undefined
   let failures = 0
+  let checks = 0
 
   try {
     const compiler = detectCompiler()
@@ -259,15 +348,28 @@ function main(): void {
 
     temporaryDirectory = mkdtempSync(join(tmpdir(), 'cpp-oops-raii-'))
     for (const exercise of exercises) {
+      checks += 1
       if (!verifySolution(compiler, exercise, temporaryDirectory)) {
         failures += 1
       }
+      checks += 1
       if (!verifyStarter(compiler, exercise, temporaryDirectory)) {
         failures += 1
       }
+      for (const variant of wrongVariants(exercise)) {
+        checks += 1
+        if (!verifyWrongVariant(compiler, exercise, variant, temporaryDirectory)) {
+          failures += 1
+        }
+      }
+      if (wrongVariants(exercise).length === 0) {
+        checks += 1
+        if (!verifyWrongFixes(compiler, exercise, temporaryDirectory)) {
+          failures += 1
+        }
+      }
     }
 
-    const checks = exercises.length * 2
     if (failures === 0) {
       console.log(`RAII practice verification passed: ${checks}/${checks} checks`)
       return

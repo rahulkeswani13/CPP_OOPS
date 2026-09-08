@@ -2,16 +2,18 @@ import { useState } from 'react';
 import CodeBlock from './CodeBlock';
 import QuizShell from './QuizShell';
 import { markQuizAnswered } from '../progress';
-import type { QuizScenario } from './types';
+import type { QuizScenario, QuizResultHandler } from './types';
 
 // Design-tradeoff dilemma: toggle every option that applies, then submit.
 // The answer is correct only when the picked set exactly matches.
 export default function QuizScenario({
   quiz,
   quizId,
+  onResult,
 }: {
   quiz: QuizScenario;
   quizId?: string;
+  onResult?: QuizResultHandler;
 }) {
   const [selected, setSelected] = useState<number[]>([]);
   const [submitted, setSubmitted] = useState(false);
@@ -84,6 +86,10 @@ export default function QuizScenario({
           onClick={() => {
             setSubmitted(true);
             if (quizId !== undefined) markQuizAnswered(quizId);
+            onResult?.(
+              picked.length === answer.length &&
+                picked.every((v, i) => v === answer[i]),
+            );
           }}
           className="mt-4 inline-flex min-h-[44px] items-center rounded-[var(--radius)] border border-line px-4 disabled:opacity-60"
         >

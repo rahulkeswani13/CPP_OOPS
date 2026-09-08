@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom'
-import { getLessons } from '../lessons/load'
+import { getLesson, getLessons } from '../lessons/load'
+import { raiiExercises } from '../practice/raii'
+import {
+  PERCENT_PER_UNIT,
+  allUnitKeys,
+  buildLearningUnits,
+  buildPracticeUnits,
+} from '../curriculum/raii'
+import { countUnitsDone, curriculumUnitId, useQuizProgress } from '../progress'
 
 export interface TopicEntry {
   slug: string
@@ -13,7 +21,37 @@ export const TOPICS: TopicEntry[] = getLessons().map((e) => ({
   levels: e.lesson.sections.map((section) => section.level).join(', '),
 }))
 
+/** Blended RAII curriculum completion (0–100): every unit adds 2 points. */
+export function raiiBlendedPercent(): number {
+  const lesson = getLesson('raii')
+  const learning = lesson !== undefined ? buildLearningUnits(lesson).learning : []
+  const practice = buildPracticeUnits(raiiExercises).units
+  const ids = allUnitKeys(learning, practice).map((k) => curriculumUnitId(k.page, k.id))
+  return countUnitsDone(ids) * PERCENT_PER_UNIT
+}
+
+function TopicLink({ slug, title, levels }: TopicEntry): React.JSX.Element {
+  const to = slug === 'raii' ? '/t/raii/l1' : `/t/${slug}`
+  const suffix = slug === 'raii' ? ' · C++ practice' : ''
+  return (
+    <Link
+      to={to}
+      className="block min-h-[44px] rounded-[var(--radius)] border border-line bg-raised p-4 underline-offset-4 hover:underline"
+    >
+      {title}
+      <span className="mt-1 block text-sm text-mid">{levels}{suffix}</span>
+      {slug === 'raii' && (
+        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
+          {raiiBlendedPercent()}% complete · five pages, fifty units
+        </span>
+      )}
+    </Link>
+  )
+}
+
 export default function Index() {
+  // Re-render live when any checkmark changes so the RAII percent stays fresh.
+  useQuizProgress()
   return (
     <section aria-labelledby="index-heading">
       <h1 id="index-heading" className="text-3xl font-bold tracking-tight">
@@ -32,13 +70,7 @@ export default function Index() {
         <ul className="mt-8 grid gap-3">
           {TOPICS.map((t) => (
             <li key={t.slug}>
-              <Link
-                to={`/t/${t.slug}`}
-                className="block min-h-[44px] rounded-[var(--radius)] border border-line bg-raised p-4 underline-offset-4 hover:underline"
-              >
-                {t.title}
-                <span className="mt-1 block text-sm text-mid">{t.levels}{t.slug === 'raii' ? ' · C++ practice' : ''}</span>
-              </Link>
+              <TopicLink slug={t.slug} title={t.title} levels={t.levels} />
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
 # RAII practice
 
-These four single-file exercises turn the RAII lesson into executable C++20
+These ten single-file exercises turn the RAII lesson into executable C++20
 practice. They use a deterministic fake resource registry instead of files,
 sockets, mutexes, or operating-system handles. The registry counts successful
 acquisitions and releases, records release order, and reports a duplicate
@@ -8,25 +8,38 @@ release as a failed check. A duplicate release therefore remains safe to run
 while still exposing the ownership bug.
 
 The exercises are deliberately separate translation units. `support/` contains
-the shared harness and assertion helper; each exercise owns its `starter.cpp`
-and `solution.cpp`.
+the shared harness and assertion helper; each exercise owns its `starter.cpp`,
+its `solution.cpp`, and one or two `wrong-*.cpp` files showing
+plausible-but-wrong repairs that the checks reject.
 
-## Prerequisites and commands
+## Prerequisites and setup
 
 You need a C++20 compiler (`c++`, `clang++`, or `g++`) and Node.js with the
-repository's existing `tsx` dependency. From the repository root, run the
-complete deterministic gate with:
+repository's existing `tsx` dependency.
+
+- **macOS.** Install the Xcode command-line tools, which provide Clang:
+  `xcode-select --install`. Then confirm with `c++ --version`.
+- **Linux.** Install GCC or Clang, for example with
+  `sudo apt install build-essential` (Debian/Ubuntu) or
+  `sudo dnf install gcc-c++` (Fedora). Then confirm with `c++ --version`.
+- **Windows (WSL).** Install WSL (`wsl --install` in PowerShell, then
+  restart), open the Linux distribution, and install a compiler with
+  `sudo apt update && sudo apt install build-essential`. Run every command
+  below from inside the Linux filesystem, where the repository is checked out.
+
+From the repository root, run the complete deterministic gate with:
 
 ```sh
 npx tsx scripts/verify-raii-practice.ts
 ```
 
 The verifier detects a compiler, prints its version, compiles every solution,
-runs each solution with a timeout, and then compiles and runs every starter.
-Solutions must exit successfully. Starters are expected to compile and exit
-with a failed check because they contain one clearly marked teaching defect.
-The verifier removes its temporary binaries even when a check fails. Set
-`CXX` to choose a compiler explicitly:
+starter, and `wrong-*.cpp` file, and runs each binary with a timeout.
+Solutions must exit successfully printing `PASS: <exercise>`. Starters and
+wrong fixes are expected to compile cleanly and exit nonzero printing
+`FAIL: <exercise>:` because they contain a teaching defect or a
+plausible-but-wrong repair. The verifier removes its temporary binaries even
+when a check fails. Set `CXX` to choose a compiler explicitly:
 
 ```sh
 CXX=clang++ npx tsx scripts/verify-raii-practice.ts
@@ -71,11 +84,23 @@ actual undefined behaviour.
 2. [`guard-basics/`](guard-basics/README.md) — implement one noncopyable owner
    that releases exactly once, including on early return and acquisition
    failure.
-3. [`duplicate-release/`](duplicate-release/README.md) — diagnose a copied
+3. [`acquire-fail/`](acquire-fail/README.md) — make a failed open throw
+   instead of returning a zombie session; cover throwing and non-throwing
+   factories.
+4. [`partial-construct/`](partial-construct/README.md) — hold two resources
+   in one object so a failed second acquisition still releases the first.
+5. [`duplicate-release/`](duplicate-release/README.md) — diagnose a copied
    owner, then repair the ownership boundary so the bug cannot recur.
-4. [`move-extension/`](move-extension/README.md) — add explicit move
-   construction and move assignment, including moved-from state, replacement
-   cleanup, self-move assignment, and acquisition failure.
+6. [`custom-deleter/`](custom-deleter/README.md) — wrap a C-style handle in
+   `unique_ptr` with a non-throwing custom deleter.
+7. [`move-construct/`](move-construct/README.md) — add an explicit `noexcept`
+   move constructor with an empty, valid moved-from state.
+8. [`move-assign/`](move-assign/README.md) — implement move assignment with
+   replacement cleanup, empty-source assignment, and self-move safety.
+9. [`shared-cycle/`](shared-cycle/README.md) — diagnose a `shared_ptr` cycle,
+   then weaken the back edge so both nodes die with their locals.
+10. [`record-index/`](record-index/README.md) — keep a record list and lookup
+    index in agreement with prepare-and-commit when the update can throw.
 
 Attempt each starter before opening its solution. The starter comments identify
 the intended defect but do not supply the correction. A solution rubric and a
