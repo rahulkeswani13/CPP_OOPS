@@ -1,0 +1,76 @@
+/* C++ OOPs explainer design tokens: clean-premium reading experience.
+   System fonts only. Dark/light via [data-theme] + CSS vars. */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --base: #10141c;
+  --raised: #1a2130;
+  --line: rgba(240, 244, 252, 0.09);
+
+  /* text */
+  --text-hi: rgba(240, 244, 252, 0.95);
+  --text-mid: rgba(240, 244, 252, 0.64);
+  --text-faint: rgba(240, 244, 252, 0.42);
+
+  /* accents */
+  --accent: #7dd3a8;
+  --accent-ink: #0c1a13;
+  --danger: #ff7a7a;
+  --focus: #8ab8ff;
+
+  /* type */
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --measure: 68ch;
+  --radius: 10px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --base: #faf9f6;
+  --raised: #ffffff;
+  --line: rgba(20, 26, 36, 0.1);
+  --text-hi: #161c26;
+  --text-mid: rgba(22, 28, 38, 0.68);
+  --text-faint: rgba(22, 28, 38, 0.45);
+  --accent: #1d7a52;
+  --accent-ink: #f2fbf6;
+  --danger: #b3261e;
+  --focus: #1a56db;
+}
+
+@theme inline {
+  --color-base: var(--base);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-hi: var(--text-hi);
+  --color-mid: var(--text-mid);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+}
+
+body {
+  background: var(--base);
+  color: var(--text-hi);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

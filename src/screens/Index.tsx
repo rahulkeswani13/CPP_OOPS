@@ -1,0 +1,48 @@
+import { Link } from 'react-router-dom'
+import { getLessons } from '../lessons/load'
+
+export interface TopicEntry {
+  slug: string
+  title: string
+  levels: string
+}
+
+export const TOPICS: TopicEntry[] = getLessons().map((e) => ({
+  slug: e.slug,
+  title: e.title,
+  levels: e.lesson.sections.map((section) => section.level).join(', '),
+}))
+
+export default function Index() {
+  return (
+    <section aria-labelledby="index-heading">
+      <h1 id="index-heading" className="text-3xl font-bold tracking-tight">
+        Learn C++ OOPs, one topic at a time
+      </h1>
+      <p className="mt-3 max-w-[var(--measure)] text-mid">
+        Start with the introductory lessons. RAII now continues through L4 with
+        runnable C++ practice; the other topics currently cover L1.
+      </p>
+      {TOPICS.length === 0 ? (
+        <p className="mt-8 rounded-[var(--radius)] border border-line bg-raised p-6 text-mid">
+          No topics yet — lessons are on the way. Check back after the first
+          content batch lands.
+        </p>
+      ) : (
+        <ul className="mt-8 grid gap-3">
+          {TOPICS.map((t) => (
+            <li key={t.slug}>
+              <Link
+                to={`/t/${t.slug}`}
+                className="block min-h-[44px] rounded-[var(--radius)] border border-line bg-raised p-4 underline-offset-4 hover:underline"
+              >
+                {t.title}
+                <span className="mt-1 block text-sm text-mid">{t.levels}{t.slug === 'raii' ? ' · C++ practice' : ''}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

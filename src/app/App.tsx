@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import AppRoutes from './routes'
+
+type Theme = 'dark' | 'light'
+
+function initialTheme(): Theme {
+  const stored = window.localStorage.getItem('oop-theme')
+  return stored === 'light' ? 'light' : 'dark'
+}
+
+export default function App() {
+  const [theme, setTheme] = useState<Theme>(initialTheme)
+  const location = useLocation()
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('oop-theme', theme)
+  }, [theme])
+
+  const toggle = () => {
+    setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+  }
+
+  return (
+    <div className="min-h-screen bg-base text-hi">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
+          <Link
+            to="/"
+            className="min-h-[44px] text-lg font-semibold tracking-tight"
+          >
+            C++ OOPs Explainer
+          </Link>
+          <nav className="flex items-center gap-2" aria-label="Site">
+            {location.pathname !== '/' ? (
+              <Link
+                to="/"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center px-3 text-mid underline-offset-4 hover:underline"
+              >
+                All topics
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius)] border border-line px-3"
+            >
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto max-w-4xl px-5 py-8">
+        <AppRoutes />
+      </main>
+    </div>
+  )
+}

@@ -1,0 +1,86 @@
+import { readFileSync, mkdtempSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { describe, expect, it } from 'vitest';
+import { parseLesson, validateLesson } from '../src/lessons/parse';
+import { adaptLesson } from '../src/lessons/adapt';
+import { createPracticeArchive } from '../src/practice/archive';
+
+const raw = readFileSync('lessons/04-raii.md', 'utf8');
+
+describe('revised RAII lesson contract', () => {
+  it('publishes four levels with stable identities and complete bounded feedback', () => {
+    expect(validateLesson(raw)).toEqual([]);
+    const parsed = parseLesson(raw);
+    expect(parsed.levels.map((level) => level.level)).toEqual([1, 2, 3, 4]);
+    const ids = parsed.levels.flatMap((level) => level.quizzes.map((quiz) => quiz.id));
+    expect(ids.every(Boolean)).toBe(true);
+    expect(new Set(ids).size).toBe(ids.length);
+    const lesson = adaptLesson(parsed);
+    expect(lesson.progressKey).toBe('raii@ownership-v2');
+    for (const section of lesson.sections) {
+      expect(section.quizzes.length).toBeGreaterThan(0);
+      expect(section.quizzes.every((quiz) => quiz.explanation.length > 0 && [...quiz.explanation].length <= 200)).toBe(true);
+    }
+  });
+
+  it('keeps prose, quizzes, and local sources in teaching order', () => {
+    const first = adaptLesson(parseLesson(raw)).sections[0].blocks;
+    expect(first?.slice(0, 4).map((block) => block.kind)).toEqual(['prose', 'quiz', 'prose', 'quiz']);
+    if (first?.[0].kind !== 'prose' || first[2].kind !== 'prose') throw new Error('Missing prose');
+    expect(first[0].heading).toBe('Who is responsible for cleanup?');
+    expect(first[2].codeBlocks[0].code).toContain('std::lock_guard');
+    expect(first[2].codeBlocks[0].after).toBe(1);
+    expect(first[0].sources.some((source) => source.url.includes('raii'))).toBe(true);
+  });
+
+  it('rejects missing, duplicate, and malformed IDs in a revised lesson', () => {
+    expect(validateLesson(raw.replace('@id: owner-versus-borrower', ''))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id', severity: 'error' })]));
+    expect(validateLesson(raw.replace('@id: guard-scope', '@id: owner-versus-borrower'))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id' })]));
+    expect(validateLesson(raw.replace('@id: guard-scope', '@id: ../bad'))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-id' })]));
+  });
+
+  it('keeps identity when an earlier quiz is removed', () => {
+    const modified = raw.replace(/### quiz:mcq: A function receives[\s\S]*?(?=### section:)/, '');
+    const before = adaptLesson(parseLesson(raw));
+    const after = adaptLesson(parseLesson(modified));
+    expect(after.sections[0].quizzes[0].id).toBe(before.sections[0].quizzes[1].id);
+    expect(after.progressKey).toBe(before.progressKey);
+  });
+
+  it('preserves legacy lesson rendering and positional progress contracts', () => {
+    const lesson = adaptLesson(parseLesson(readFileSync('lessons/02-encapsulation.md', 'utf8')));
+    expect(lesson.progressKey).toBeUndefined();
+    expect(lesson.sections[0].blocks).toBeUndefined();
+    expect(lesson.sections[0].quizzes[0].id).toBeUndefined();
+  });
+
+  it('retains explanations for matching and ordering instead of discarding them', () => {
+    const fixture = `---\nid: example\ntitle: Example\norder: 1\nrevision: v2\nlayout: interleaved\nquiz_policy: objective-coverage\nobjectives:\n  - Check feedback\n---\n## L1\n### section: Scope\nScope text.\n**Sources:** [a](https://example.org/a) [b](https://example.org/b)\n### quiz:matching: Match roles\n@id: roles\n- A => owns\n- B => borrows\n- C => releases\n> Ownership assigns cleanup.\n### quiz:ordering: Order steps\n@id: steps\n1. Acquire\n2. Use\n3. Release\n> Use follows acquisition.\n### quiz:codeorder: Order code\n@id: code\n1. int n = 0;\n2. ++n;\n3. return n;\n> Initialize before use.\n`;
+    expect(adaptLesson(parseLesson(fixture)).sections[0].quizzes.map((quiz) => quiz.explanation)).toEqual(['Ownership assigns cleanup.', 'Use follows acquisition.', 'Initialize before use.']);
+    expect(validateLesson(fixture.replace('> Ownership assigns cleanup.', ''))).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'quiz-explanation' })]));
+  });
+});
+
+describe('practice archive', () => {
+  it('extracts as a standard tar with exact paths and UTF-8 content', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'raii-archive-test-'));
+    try {
+      const files = [
+        { path: 'practice/raii/support/checks.hpp', content: 'cleanup → checked\n' },
+        { path: 'practice/raii/trace/starter.cpp', content: '#include "../support/checks.hpp"\n' },
+      ];
+      writeFileSync(join(directory, 'practice.tar'), createPracticeArchive(files));
+      execFileSync('tar', ['-xf', 'practice.tar'], { cwd: directory });
+      for (const file of files) expect(readFileSync(join(directory, file.path), 'utf8')).toBe(file.content);
+      expect(readdirSync(join(directory, 'practice/raii')).sort()).toEqual(['support', 'trace']);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+  it('rejects unsafe archive names', () => {
+    expect(() => createPracticeArchive([{ path: '../escape.cpp', content: '' }])).toThrow();
+    expect(() => createPracticeArchive([{ path: '/absolute.cpp', content: '' }])).toThrow();
+  });
+});
