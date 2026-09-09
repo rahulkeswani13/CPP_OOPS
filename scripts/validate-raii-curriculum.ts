@@ -1,5 +1,5 @@
-// RAII curriculum gate: ten learning units per L1–L4 page, ten practice
-// exercises, unique stable IDs, valid sources, content limits.
+// Curriculum structure, stable IDs, sources, copy limits and practice registration.
+// Unit and exercise counts follow objective coverage.
 // Run: npm run validate:raii. Exits non-zero on any violation.
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -44,7 +44,7 @@ const issues = validateRaiiCurriculum({
 })
 
 if (issues.length === 0) {
-  console.log('validate:raii: 40 learning units + 10 practice exercises, all policy checks passed')
+  console.log('validate:raii: all structural and content policy checks passed')
 } else {
   for (const issue of issues) {
     console.log(`FAIL [${issue.rule}] ${issue.message}`)

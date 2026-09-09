@@ -235,30 +235,9 @@ describe('codeorder quizzes', () => {
   })
 })
 
-describe('quiz density rule', () => {
-  it('passes clean with exactly 10 quizzes per level', () => {
-    expect(validateLesson(denseLesson('dense-demo', 10))).toEqual([])
-  })
-
-  it('warns (not errors) when a level has fewer than 10 quizzes', () => {
-    const issues = validateLesson(denseLesson('sparse-demo', 2))
-    const errors = issues.filter((e) => e.severity !== 'warning')
-    const warnings = issues.filter((e) => e.severity === 'warning')
-    expect(errors).toEqual([])
-    expect(warnings).toHaveLength(1)
-    expect(warnings[0]?.rule).toBe('quiz-density')
-    // Warnings never block parsing.
-    expect(parseLesson(denseLesson('sparse-demo', 2)).levels[0]?.quizzes).toHaveLength(2)
-  })
-
-  it('warns when a level has more than 10 quizzes', () => {
-    const warnings = validateLesson(denseLesson('crowded-demo', 11)).filter(
-      (e) => e.severity === 'warning',
-    )
-    expect(warnings.some((w) => w.rule === 'quiz-density')).toBe(true)
-  })
-
-  it('exempts the template-note lesson from density', () => {
-    expect(validateLesson(denseLesson('template-note', 1))).toEqual([])
+describe('objective-based quiz counts', () => {
+  it.each([1, 2, 10, 11, 20])('accepts %i valid quizzes without a density quota', (count) => {
+    expect(validateLesson(denseLesson('flexible-demo', count))).toEqual([])
+    expect(parseLesson(denseLesson('flexible-demo', count)).levels[0]?.quizzes).toHaveLength(count)
   })
 })

@@ -2,9 +2,8 @@
 //
 // A learning unit pairs one prose section (concept + example) with its
 // stable-ID quiz (graded interaction). Practice units pair one exercise
-// directory with its "My tests pass" confirmation. The curriculum policy
-// (ten units per page) is enforced as an error by the validator and by
-// unit tests — never silently.
+// directory with its completion confirmation. Counts follow authored content;
+// structural integrity is enforced independently of curriculum size.
 
 import type { Lesson as ViewLesson } from '../components/types'
 import type { RaiiExercise } from '../practice/raii'
@@ -14,12 +13,6 @@ export const RAII_PAGES = ['l1', 'l2', 'l3', 'l4', 'practice'] as const
 export type RaiiPage = (typeof RAII_PAGES)[number]
 
 export type LearningPage = Exclude<RaiiPage, 'practice'>
-
-/** Exactly ten tracked units per page; each page contributes 20%. */
-export const UNITS_PER_PAGE = 10
-
-/** Each completed unit adds two percentage points; fifty units yield 100%. */
-export const PERCENT_PER_UNIT = 2
 
 export function isRaiiPage(value: string): value is RaiiPage {
   return (RAII_PAGES as readonly string[]).includes(value)
@@ -38,7 +31,7 @@ export function pageForLevel(level: string): LearningPage | null {
 
 export interface LearningUnit {
   page: LearningPage
-  /** Zero-based position on its page (0..9). */
+  /** Zero-based position within the authored page. */
   index: number
   /** Stable quiz @id from the lesson source. */
   id: string
@@ -48,7 +41,7 @@ export interface LearningUnit {
 
 export interface PracticeUnit {
   page: 'practice'
-  /** Zero-based position on the practice page (0..9). */
+  /** Zero-based position within the practice page. */
   index: number
   /** Exercise directory, e.g. `guard-basics`. */
   id: string
@@ -98,9 +91,9 @@ export function buildLearningUnits(lesson: ViewLesson): CurriculumBuild {
     // Non-interleaved fallback: whole-level body counts as prose when the
     // lesson has no per-unit blocks (RAII itself is always interleaved).
     const unitCount = section.blocks !== undefined ? Math.max(proseCount, section.quizzes.length) : section.quizzes.length
-    if (section.quizzes.length !== UNITS_PER_PAGE) {
+    if (section.quizzes.length === 0) {
       issues.push(
-        `page ${page} has ${section.quizzes.length} quizzes, expected exactly ${UNITS_PER_PAGE}`,
+        `page ${page} needs at least one learning unit`,
       )
     }
     if (section.blocks !== undefined && proseCount !== section.quizzes.length) {
@@ -111,7 +104,7 @@ export function buildLearningUnits(lesson: ViewLesson): CurriculumBuild {
     const titles: string[] = section.blocks !== undefined
       ? section.blocks.filter((b) => b.kind === 'prose').map((b) => (b.kind === 'prose' ? b.heading : ''))
       : section.quizzes.map((_, i) => `Unit ${i + 1}`)
-    for (let i = 0; i < Math.min(unitCount, UNITS_PER_PAGE); i++) {
+    for (let i = 0; i < unitCount; i++) {
       const quiz = section.quizzes[i]
       if (quiz === undefined) break
       const id = quiz.id
@@ -127,6 +120,9 @@ export function buildLearningUnits(lesson: ViewLesson): CurriculumBuild {
       learning.push({ page, index: i, id, title: titles[i] ?? `Unit ${i + 1}` })
     }
   }
+  for (const page of ['l1', 'l2', 'l3', 'l4'] as const) {
+    if (!learning.some((unit) => unit.page === page)) issues.push(`page ${page} has no learning units`)
+  }
   return { learning, issues }
 }
 
@@ -139,9 +135,9 @@ export interface PracticeBuild {
 export function buildPracticeUnits(exercises: readonly RaiiExercise[]): PracticeBuild {
   const units: PracticeUnit[] = []
   const issues: string[] = []
-  if (exercises.length !== UNITS_PER_PAGE) {
+  if (exercises.length === 0) {
     issues.push(
-      `practice has ${exercises.length} exercises, expected exactly ${UNITS_PER_PAGE}`,
+      'practice needs at least one exercise',
     )
   }
   const seen = new Set<string>()
@@ -156,7 +152,7 @@ export function buildPracticeUnits(exercises: readonly RaiiExercise[]): Practice
   return { units, issues }
 }
 
-/** All fifty curriculum units in page order: 40 learning + 10 practice. */
+/** All authored curriculum units in page order. */
 export function allUnitKeys(
   learning: readonly LearningUnit[],
   practice: readonly PracticeUnit[],

@@ -1,7 +1,7 @@
 // RAII five-page curriculum: L1–L4 learning pages plus C++ Practice.
-// One unit at a time, ten-unit navigator, Previous/Next, five-page nav.
+// One unit at a time, unit navigator, Previous/Next, five-page nav.
 // Correct-only completion in the raii@curriculum-v3 namespace: a correct
-// submission marks the unit done (+2%); wrong answers and solution reveals
+// submission marks the unit done; wrong answers and solution reveals
 // earn nothing; a later correct retry completes it. Practice credit comes
 // from the self-reported "My tests pass" checkbox, which can be unchecked.
 
@@ -13,9 +13,7 @@ import { QuizRenderer, renderBody } from './Topic'
 import { PracticeDownloadButton, PracticeExerciseCard, PracticeSetupDetails } from '../components/RaiiPractice';
 import { raiiExercises } from '../practice/raii'
 import {
-  PERCENT_PER_UNIT,
   RAII_PAGES,
-  UNITS_PER_PAGE,
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
@@ -52,7 +50,7 @@ const PAGE_META: Record<RaiiPage, { heading: string; intro: string }> = {
   },
   practice: {
     heading: 'C++ Practice',
-    intro: 'Ten downloadable C++20 exercises with automated tests. Nothing runs in this page — compile locally.',
+    intro: 'Downloadable C++20 exercises with automated tests. Nothing runs in this page — compile locally.',
   },
 }
 
@@ -77,7 +75,7 @@ function sectionForPage(lesson: ViewLesson, page: LearningPage): LessonSection |
   return lesson.sections.find((section) => pageForLevel(section.level) === page)
 }
 
-function PageNav({ counts }: { counts: Record<RaiiPage, number> }): React.JSX.Element {
+function PageNav({ counts, totals }: { counts: Record<RaiiPage, number>; totals: Record<RaiiPage, number> }): React.JSX.Element {
   return (
     <nav aria-label="RAII pages" className="mt-5 border-y border-line py-3">
       <ul className="flex flex-wrap gap-x-6 gap-y-1">
@@ -87,7 +85,7 @@ function PageNav({ counts }: { counts: Record<RaiiPage, number> }): React.JSX.El
               to={`/t/raii/${page}`}
               className="inline-flex min-h-[44px] items-center underline underline-offset-4"
             >
-              {page === 'practice' ? 'Practice' : page.toUpperCase()} · {counts[page] ?? 0}/{UNITS_PER_PAGE}
+              {page === 'practice' ? 'Practice' : page.toUpperCase()} · {counts[page] ?? 0}/{totals[page]}
             </Link>
           </li>
         ))}
@@ -178,7 +176,7 @@ function LearningUnitView({
       </div>
       {done && (
         <p role="status" className="mt-3 font-semibold text-accent">
-          Unit completed · +{PERCENT_PER_UNIT}%
+          Unit completed
         </p>
       )}
     </div>
@@ -257,11 +255,13 @@ export default function RaiiPage(): React.JSX.Element {
   const allKeys = allUnitKeys(learning, practice)
   const allIds = allKeys.map((k) => curriculumUnitId(k.page, k.id))
   const totalDone = countUnitsDone(allIds)
-  const totalPercent = totalDone * PERCENT_PER_UNIT
+  const totalPercent = allIds.length === 0 ? 0 : Math.floor(100 * totalDone / allIds.length)
 
+  const totals = {} as Record<RaiiPage, number>
   const counts = {} as Record<RaiiPage, number>
   for (const p of PAGE_ORDER) {
     const ids = allKeys.filter((k) => k.page === p).map((k) => curriculumUnitId(k.page, k.id))
+    totals[p] = ids.length
     counts[p] = countUnitsDone(ids)
   }
   const doneIds = new Set(
@@ -285,9 +285,9 @@ export default function RaiiPage(): React.JSX.Element {
       </h1>
       <p className="mt-3 max-w-[var(--measure)] text-mid">{PAGE_META[page].intro}</p>
       <p className="mt-3 text-sm font-semibold" role="status">
-        {totalPercent}% complete across RAII · this page {pageDone}/{UNITS_PER_PAGE} · {pageDone * PERCENT_PER_UNIT}/{UNITS_PER_PAGE * PERCENT_PER_UNIT}%
+        {totalPercent}% complete across RAII · this page {pageDone}/{totals[page]}
       </p>
-      <PageNav counts={counts} />
+      <PageNav counts={counts} totals={totals} />
       {page === 'practice' && (
         <>
           <PracticeSetupDetails />

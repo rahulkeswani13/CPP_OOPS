@@ -19,8 +19,6 @@ import {
   MIN_CODEORDER_STEPS,
   MIN_SOURCES,
   QUIZ_FORMATS,
-  QUIZZES_PER_LEVEL,
-  DENSITY_EXEMPT_IDS,
   FILLBLANK_MARKER,
 } from './types.ts'
 
@@ -586,21 +584,6 @@ export function buildLesson(src: string): { lesson: Lesson | null; issues: Valid
   if (levels.length === 0) {
     fail('structure', 'lesson has no ## L1..L4 level headers', null)
     return { lesson: null, issues }
-  }
-  // Density rule: exactly QUIZZES_PER_LEVEL quiz blocks per ## Ln level.
-  // Warnings only (never fail validation) until all content layers land;
-  // the format-template lesson is exempt.
-  if (!DENSITY_EXEMPT_IDS.includes(frontmatter.id) && frontmatter.quiz_policy !== 'objective-coverage') {
-    for (const lv of levels) {
-      if (lv.quizzes.length !== QUIZZES_PER_LEVEL) {
-        fail(
-          'quiz-density',
-          `## L${lv.level} has ${lv.quizzes.length} quiz blocks, expected exactly ${QUIZZES_PER_LEVEL}`,
-          null,
-          'warning',
-        )
-      }
-    }
   }
   return { lesson: { frontmatter, levels }, issues }
 }

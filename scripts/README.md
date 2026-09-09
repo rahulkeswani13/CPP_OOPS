@@ -1,6 +1,12 @@
-# scripts/ (TODO stub)
+# Verification scripts
 
-`validate-lessons.ts` lands here in a follow-up (`feat: add lesson validator`),
-run via `npm run validate`. It checks every `lessons/*.md`: frontmatter schema
-(× `src/lessons/schema.ts`), ≥2 inline source links per L-section, prompt ≤280
-chars, explanation ≤200 chars, exactly-one-correct quizzes.
+Use `package.json` for current commands and `docs/curriculum-authoring-sop.md` for evidence requirements.
+
+- `validate-lessons.ts`: lesson schema, sources, quiz structure and copy limits; no density quota.
+- `validate-primer-curriculum.ts` / `validate-raii-curriculum.ts`: nonempty L1–L4 pages,
+  stable unit IDs, prose/quiz pairing, practice files and registry consistency; no exact-count gate.
+- `verify-*-practice.ts` / `verify-*-snippets.ts`: C++20 practice and executable claims.
+- `check-lesson-sources.ts`: network-dependent URL/anchor audit before publishing content changes.
+
+The curriculum validators enforce structural validity. Objective coverage and prerequisite review
+are separate authoring obligations. Planning documents alone do not certify existing lessons.

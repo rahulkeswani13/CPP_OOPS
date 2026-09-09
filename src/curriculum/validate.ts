@@ -1,10 +1,8 @@
 // RAII curriculum policy, enforced as errors (not warnings).
 //
-// - lessons/04-raii.md must parse cleanly and yield exactly ten learning
-//   units per L1–L4 page with unique stable IDs and 1:1 prose/quiz pairing.
-// - practice/raii must hold exactly ten exercise directories, each with a
-//   starter, a reference solution, a README, and 1–2 wrong fixes (or a
-//   one-line note where no natural wrong fix exists).
+// - Every L1–L4 page needs learning units with stable IDs and 1:1 prose/quiz pairing.
+// - Practice needs registered exercises, starter, solution, README and meaningful
+//   wrong fixes (or a note explaining why none is useful). Counts are flexible.
 // - Every exercise directory must be registered in src/practice/raii.ts so
 //   the practice page actually renders it.
 //
@@ -14,7 +12,7 @@
 
 import { adaptLesson } from '../lessons/adapt.ts'
 import { buildLesson } from '../lessons/parse.ts'
-import { UNITS_PER_PAGE, buildLearningUnits } from './raii.ts'
+import { buildLearningUnits } from './raii.ts'
 
 export interface CurriculumIssue {
   rule: string
@@ -48,21 +46,14 @@ export function validateRaiiCurriculum(inputs: CurriculumInputs): CurriculumIssu
     }
   }
   if (lesson !== null) {
-    const { learning, issues: buildIssues } = buildLearningUnits(adaptLesson(lesson))
+    const { issues: buildIssues } = buildLearningUnits(adaptLesson(lesson))
     for (const message of buildIssues) fail('curriculum-units', message)
-    const perPage = new Map<string, number>()
-    for (const unit of learning) perPage.set(unit.page, (perPage.get(unit.page) ?? 0) + 1)
-    for (const [page, count] of perPage) {
-      if (count !== UNITS_PER_PAGE) {
-        fail('curriculum-units', `page ${page} yields ${count} units, expected exactly ${UNITS_PER_PAGE}`)
-      }
-    }
   }
 
   // --- Practice exercises ---------------------------------------------------
   const dirs = [...inputs.exerciseDirs].sort()
-  if (dirs.length !== UNITS_PER_PAGE) {
-    fail('curriculum-practice', `practice has ${dirs.length} exercises (${dirs.join(', ') || 'none'}), expected exactly ${UNITS_PER_PAGE}`)
+  if (dirs.length === 0) {
+    fail('curriculum-practice', 'practice needs at least one exercise')
   }
   for (const dir of dirs) {
     const files = inputs.exerciseFiles[dir] ?? []
@@ -76,10 +67,8 @@ export function validateRaiiCurriculum(inputs: CurriculumInputs): CurriculumIssu
     if (wrongFixes.length === 0 && !hasNote) {
       fail(
         'curriculum-practice',
-        `practice/${dir} needs 1–2 wrong-*.cpp fixes or a wrong-fix-note.md explaining why none exists`,
+        `practice/${dir} needs meaningful wrong-*.cpp fixes or a wrong-fix-note.md explaining why none exists`,
       )
-    } else if (wrongFixes.length > 2) {
-      fail('curriculum-practice', `practice/${dir} has ${wrongFixes.length} wrong fixes, max is 2`)
     }
   }
   for (const dir of dirs) {

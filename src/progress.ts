@@ -155,13 +155,14 @@ export function countQuizAnswered(ids: readonly string[]): number {
   return n
 }
 
-/** Completion policy per topic slug. RAII pilots correct-only completion;
- *  every other topic stays attempt-based. Migrating another topic later is
- *  a one-line change to this table. */
+/** Completion policy per topic slug. RAII and reading-primer use
+ *  correct-only completion; every other topic stays attempt-based.
+ *  Migrating another topic later is a one-line change to this table. */
 export type CompletionPolicy = 'attempt' | 'correct'
 
 const COMPLETION_POLICY: Record<string, CompletionPolicy> = {
   raii: 'correct',
+  'reading-primer': 'correct',
 }
 
 export function policyForTopic(slug: string): CompletionPolicy {
@@ -172,8 +173,18 @@ export function policyForTopic(slug: string): CompletionPolicy {
  *  (`raii#L1…`, `raii@ownership-v2#…`) stay stored but are never counted. */
 export const RAII_CURRICULUM_NS = 'raii@curriculum-v3'
 
+/** Namespace for reading-primer curriculum-v1 unit checkmarks. Historical
+ *  reading-primer flags (`reading-primer#L1…`) stay stored but are never
+ *  counted, exactly like the RAII namespaces above. */
+export const PRIMER_CURRICULUM_NS = 'reading-primer@curriculum-v1'
+
 export function curriculumUnitId(page: string, unit: string): string {
   return `${RAII_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Reading-primer curriculum unit checkmark in its own namespace. */
+export function primerUnitId(page: string, unit: string): string {
+  return `${PRIMER_CURRICULUM_NS}#${page}#${unit}`
 }
 
 /** Correct-only unit checkmark. Idempotent — repeat correct submissions are

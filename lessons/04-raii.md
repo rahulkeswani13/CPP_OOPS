@@ -18,7 +18,7 @@ objectives:
 
 ### section: Resources beyond memory
 
-**Your task at this level:** see every resource as something with an acquire step and a matching release step, and name the owner responsible for cleanup. If `new`/`delete` or references feel rusty, revisit the memory and references lessons first; this level builds on them.
+**Your task at this level:** see every resource as something with an acquire step and a matching release step, and name the owner responsible for cleanup. If references feel rusty, revisit the reading primer first; this level builds on it.
 
 A resource is anything the program must give back: heap memory, an open file, a locked mutex, a socket, a database handle. Memory is only one example, and often the easiest, because containers already manage it. Operating-system handles are scarcer: a leaked file descriptor can exhaust a process long before memory runs out.
 

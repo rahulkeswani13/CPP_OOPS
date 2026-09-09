@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 test('RAII redirects, paginates one unit at a time, and keeps history', async ({ page }) => {
   await page.goto('/');
   const topic = page.getByRole('link', { name: /RAII: ownership/ });
-  await expect(topic).toContainText('five pages, fifty units');
+  await expect(topic).toContainText('learning and practice');
   await topic.click();
   await expect(page).toHaveURL(/\/t\/raii\/l1#l1-/);
   // Ten-unit navigator plus five-page nav, all freely accessible.
@@ -52,7 +52,7 @@ test('correct-only credit: wrong earns nothing, retry earns exactly 2%, reload k
   await quiz.getByRole('button', { name: 'Try again' }).click();
   await quiz.getByRole('button', { name: 'BCA', exact: true }).click();
   await expect(quiz.getByText('Correct.', { exact: true })).toBeVisible();
-  await expect(page.getByText('Unit completed · +2%', { exact: true })).toBeVisible();
+  await expect(page.getByText('Unit completed', { exact: true })).toBeVisible();
   await expect(page.getByText('2% complete across RAII', { exact: false })).toBeVisible();
   await expect(page.getByText('this page 1/10', { exact: false })).toBeVisible();
   // Duplicate correct submissions cannot inflate progress; reload preserves it.
