@@ -6,12 +6,7 @@ import {
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
-} from '../curriculum/raii'
-import {
-  allUnitKeys as allPrimerUnitKeys,
-  buildLearningUnits as buildPrimerLearningUnits,
-  buildPracticeUnits as buildPrimerPracticeUnits,
-} from '../curriculum/primer'
+} from '../curriculum/topic'
 import { countUnitsDone, curriculumUnitId, primerUnitId, useQuizProgress } from '../progress'
 
 export interface TopicEntry {
@@ -26,22 +21,38 @@ export const TOPICS: TopicEntry[] = getLessons().map((e) => ({
   levels: e.lesson.sections.map((section) => section.level).join(', '),
 }))
 
+/** Practice registry per five-page topic slug. Progress namespaces stay
+ *  per-topic (see src/progress.ts) so saved checkmarks keep counting. */
+function exercisesForSlug(slug: string): readonly { directory: string; title: string }[] | null {
+  if (slug === 'reading-primer') return primerExercises
+  if (slug === 'raii') return raiiExercises
+  return null
+}
+
+function unitIdForSlug(slug: string, page: string, unit: string): string {
+  return slug === 'reading-primer' ? primerUnitId(page, unit) : curriculumUnitId(page, unit)
+}
+
+/** Blended curriculum completion (0–100) for a five-page topic slug,
+ *  based on the current authored units. Unknown slugs score 0. */
+export function blendedPercent(slug: string): number {
+  const exercises = exercisesForSlug(slug)
+  if (exercises === null) return 0
+  const lesson = getLesson(slug)
+  const learning = lesson !== undefined ? buildLearningUnits(lesson).learning : []
+  const practice = buildPracticeUnits(exercises).units
+  const ids = allUnitKeys(learning, practice).map((k) => unitIdForSlug(slug, k.page, k.id))
+  return ids.length === 0 ? 0 : Math.floor(100 * countUnitsDone(ids) / ids.length)
+}
+
 /** Blended RAII curriculum completion (0–100): based on the current authored units. */
 export function raiiBlendedPercent(): number {
-  const lesson = getLesson('raii')
-  const learning = lesson !== undefined ? buildLearningUnits(lesson).learning : []
-  const practice = buildPracticeUnits(raiiExercises).units
-  const ids = allUnitKeys(learning, practice).map((k) => curriculumUnitId(k.page, k.id))
-  return ids.length === 0 ? 0 : Math.floor(100 * countUnitsDone(ids) / ids.length)
+  return blendedPercent('raii')
 }
 
 /** Blended reading-primer curriculum completion (0–100): based on the current authored units. */
 export function primerBlendedPercent(): number {
-  const lesson = getLesson('reading-primer')
-  const learning = lesson !== undefined ? buildPrimerLearningUnits(lesson).learning : []
-  const practice = buildPrimerPracticeUnits(primerExercises).units
-  const ids = allPrimerUnitKeys(learning, practice).map((k) => primerUnitId(k.page, k.id))
-  return ids.length === 0 ? 0 : Math.floor(100 * countUnitsDone(ids) / ids.length)
+  return blendedPercent('reading-primer')
 }
 
 function TopicLink({ slug, title, levels }: TopicEntry): React.JSX.Element {

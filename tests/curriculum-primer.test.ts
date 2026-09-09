@@ -198,10 +198,10 @@ describe('validatePrimerCurriculum', () => {
 describe('primer practice registry', () => {
   const expected = [
     'trace-calls', 'init-braces', 'const-lock', 'nickname-ref', 'string-bool',
-    'compose', 'narrowing-fix', 'dangling-diagnose', 'reseat-myth', 'explain-snippet',
+    'compose', 'narrowing-fix', 'explain-snippet', 'repair-shop',
   ];
 
-  it('registers exactly the ten curriculum exercise directories', () => {
+  it('registers exactly the nine curriculum exercise directories', () => {
     const text = readFileSync(join(process.cwd(), 'src', 'practice', 'primer.ts'), 'utf8');
     const found: string[] = [];
     for (const match of text.matchAll(/directory:\s*'([^']+)'/g)) {

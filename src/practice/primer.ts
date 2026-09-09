@@ -57,25 +57,19 @@ export const primerExercises: readonly PrimerExercise[] = [
   {
     directory: 'narrowing-fix', title: 'Repair a narrowing bug', level: 'L3',
     objective: 'Repair a starter the {} check catches: keep the refused narrowing line out and deliver the intended value another way.',
-    hint: 'The {} refusal is the diagnosis, not the enemy. Decide what the value should be, then build a box that honestly holds it.',
+    hint: 'The {} refusal is the diagnosis, not the enemy. Decide what the value should be, then build a variable that honestly holds it.',
     rubric: 'Show the original refused line and your passing repair. Explain why the fix keeps the value honest instead of silencing the check.',
   },
   {
-    directory: 'dangling-diagnose', title: 'Spot a dangling nickname', level: 'L3',
-    objective: 'Diagnose a nickname that outlives its box (a returned local reference). Repair it so no nickname ever points at a destroyed box.',
-    hint: 'A box created inside a function is recycled when the function ends. Never hand out a nickname to a box that is about to be recycled.',
-    rubric: 'Name which box is destroyed and which nickname dangles. Explain why the harness reports “invalid” instead of running the broken read.',
-  },
-  {
-    directory: 'reseat-myth', title: 'Break the reseat myth', level: 'L3–L4',
-    objective: 'Show that assigning through a nickname writes into the original box and can never rebind the nickname to a different box.',
-    hint: 'nick = other writes other’s value INTO nick’s box. After that line, nick still names the first box — only its contents changed.',
-    rubric: 'Show both boxes before and after the assignment. State in one sentence what “nick = x” really does.',
-  },
-  {
     directory: 'explain-snippet', title: 'Explain a tiny program', level: 'L4',
-    objective: 'Read a 12-line program end to end: trace every box, defend each choice ({} vs const vs nickname), and state the final output.',
-    hint: 'Work box by box: label, lock state, and nickname links. Every {} , const, and & in the snippet is a deliberate, defensible choice.',
+    objective: 'Read a 12-line program end to end: trace every variable, defend each choice ({} vs const vs reference), and state the final output.',
+    hint: 'Work variable by variable: label, lock state, and reference links. Every {} , const, and & in the snippet is a deliberate, defensible choice.',
     rubric: 'Give the exact final output plus one defended reason per language choice. An undefended claim earns no credit.',
+  },
+  {
+    directory: 'repair-shop', title: 'Repair shop: build, trace, repair', level: 'L4',
+    objective: 'Repair a small shop program end to end: reproduce two compiler refusals, explain each report, fix an overwrite bug, and print the exact tag.',
+    hint: 'Restore each refusal on purpose before repairing it. Trace the running program by hand and predict its tag before you change the overwrite.',
+    rubric: 'Show both compiler reports with a one-sentence meaning each, the predicted-then-actual tag, and the debugger breakpoint line with its printed value.',
   },
 ];

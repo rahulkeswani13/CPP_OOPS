@@ -54,7 +54,7 @@ test('correct-only credit: wrong earns nothing, retry earns exactly 2%, reload k
   await expect(quiz.getByText('Correct.', { exact: true })).toBeVisible();
   await expect(page.getByText('Unit completed', { exact: true })).toBeVisible();
   await expect(page.getByText('2% complete across RAII', { exact: false })).toBeVisible();
-  await expect(page.getByText('this page 1/10', { exact: false })).toBeVisible();
+  await expect(page.getByText('L1: 1/10 units complete', { exact: false })).toBeVisible();
   // Duplicate correct submissions cannot inflate progress; reload preserves it.
   await page.reload();
   await expect(page.getByText('2% complete across RAII', { exact: false })).toBeVisible();

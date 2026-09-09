@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CodeBlock from './CodeBlock';
 import QuizShell from './QuizShell';
 import { markQuizAnswered } from '../progress';
@@ -17,10 +17,21 @@ export default function QuizFillblank({
 }) {
   const [value, setValue] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const correct = submitted
     ? value.trim().toLowerCase() === quiz.answer.trim().toLowerCase()
     : null;
+
+  // Wrong answers stay editable: typing re-opens the question instead of
+  // forcing a full reset. Correct answers lock, like every other quiz type.
+  const locked = submitted && correct === true;
+
+  useEffect(() => {
+    if (submitted && correct === false) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, [submitted, correct]);
 
   function check(): void {
     setSubmitted(true);
@@ -55,10 +66,14 @@ export default function QuizFillblank({
         </label>
         <input
           id="fillblank-answer"
+          ref={inputRef}
           type="text"
           value={value}
-          disabled={submitted}
-          onChange={(e) => setValue(e.target.value)}
+          disabled={locked}
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (submitted) setSubmitted(false);
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && value.trim() !== '') check();
           }}

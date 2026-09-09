@@ -44,6 +44,8 @@ Use the plan for scope/sequence and the SOP for evidence and migration.
 - C++ throughout: `<iostream>`/`std::cout` for output, `std::string` for text. No C I/O (`printf`/`scanf`), no C headers where a C++ one exists.
 - Assumed background (never needs a topic): arithmetic/comparison/logical operators, `if`/`else`, ternary, function-call syntax, `return`.
 - First use of anything else gets a one-sentence plain definition where it appears.
+- **Retire shadowing analogies.** When an analogy stands in for a precise term the learner must recognize elsewhere — `nickname` for `reference`, which is what compiler errors and interviews say — define it once at first use, pair it with the precise term within its home level, and use only the precise term afterward. Analogies that do not shadow such a term may persist.
+- **Fade established scaffolding.** Once learners have used an analogy across a full level, later levels switch to the precise term and keep the analogy only where its visualization does work (scope, lifetime) — `variable`, not `box`, from L3 on. In diagnose/defend depths, analogies survive only as verbs doing live work (`dies`, `chops`, `locks`), never as nouns standing in for terms (`box`, `birth`, `job`).
 
 ## Lesson content quality (anti-hallucination)
 

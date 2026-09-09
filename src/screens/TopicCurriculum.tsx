@@ -1,9 +1,11 @@
-// Reading-primer five-page curriculum: L1–L4 learning pages plus C++ Practice.
+// Shared five-page topic curriculum: L1–L4 learning pages plus C++ Practice.
 // One unit at a time, unit navigator, Previous/Next, five-page nav.
-// Correct-only completion in the reading-primer@curriculum-v1 namespace: a
-// correct submission marks the unit done; wrong answers and solution
-// reveals earn nothing; a later correct retry completes it. Practice credit
-// comes from the self-reported "My tests pass" checkbox, which can be unchecked.
+// Rendered per topic via the `slug` prop (`reading-primer`, `raii`, …).
+// Correct-only completion: a correct submission marks the unit done; wrong
+// answers and solution reveals earn nothing; a later correct retry completes
+// it. Practice credit comes from the self-reported "My tests pass" checkbox,
+// which can be unchecked. Per-topic namespaces in src/progress.ts are never
+// renamed so saved checkmarks survive the shared screen.
 
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
@@ -12,70 +14,131 @@ import { getLesson } from '../lessons/load'
 import type { Lesson as ViewLesson, LessonSection } from '../components/types'
 import CodeBlock from '../components/CodeBlock'
 import { QuizRenderer, renderBody } from './Topic'
+import TopicPage from './TopicPage'
 import { createPracticeArchive } from '../practice/archive'
 import { primerExercises, primerFiles } from '../practice/primer'
+import { raiiExercises } from '../practice/raii'
 import {
-  PRIMER_PAGES,
+  PracticeDownloadButton as RaiiDownloadButton,
+  PracticeExerciseCard as RaiiExerciseCard,
+  PracticeSetupDetails as RaiiSetupDetails,
+} from '../components/RaiiPractice'
+import {
+  TOPIC_PAGES,
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
-  isPrimerPage,
+  isTopicPage,
   pageForLevel,
   parseUnitFragment,
   unitFragment,
   type LearningPage,
-  type PrimerPage,
-} from '../curriculum/primer'
+  type TopicPage as CurriculumPage,
+} from '../curriculum/topic'
+import { getTopic } from '../curriculum/registry'
 import {
   countUnitsDone,
+  curriculumUnitId,
   primerUnitId,
   setUnitDone,
   useQuizProgress,
 } from '../progress'
 
-const PAGE_META: Record<PrimerPage, { heading: string; intro: string }> = {
-  l1: {
-    heading: 'L1 — Read shapes without fear',
-    intro: 'Meet functions, types, braces, const, and references. Find main, tell boxes from locked boxes from nicknames, and read any snippet top to bottom.',
+interface SlugConfig {
+  /** Short brand used in the H1 and completion line (`Primer`, `RAII`). */
+  brand: string
+  /** Accessible name of the five-page nav, preserved per topic. */
+  pagesLabel: string
+  /** H1 id, preserved per topic for stable anchors. */
+  headingId: string
+  meta: Record<CurriculumPage, { heading: string; intro: string }>
+  legacyHashes: Record<string, CurriculumPage>
+}
+
+const READING_PRIMER_CONFIG: SlugConfig = {
+  brand: 'Primer',
+  pagesLabel: 'Primer pages',
+  headingId: 'primer-page-heading',
+  meta: {
+    l1: {
+      heading: 'L1 — Read shapes without fear',
+      intro: 'Meet functions, types, braces, const, and references. Find main, tell boxes from locked boxes from nicknames, and read any snippet top to bottom.',
+    },
+    l2: {
+      heading: 'L2 — Trace tiny snippets',
+      intro: 'Follow values through {} init, const, reference aliasing, strings and booleans, and stacked function calls. Predict first, then check.',
+    },
+    l3: {
+      heading: 'L3 — Diagnose beginner breaks',
+      intro: 'Spot the breaks beginners hit: narrowing refusals, uninitialized reads, const reassignment, scope errors, and birth-versus-assignment slips.',
+    },
+    l4: {
+      heading: 'L4 — Reason and defend',
+      intro: 'Lock set-once values, pick brace, paren, or equals births on purpose, defend plain-value designs, and explain a whole program end to end.',
+    },
+    practice: {
+      heading: 'C++ Practice',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+    },
   },
-  l2: {
-    heading: 'L2 — Trace tiny snippets',
-    intro: 'Follow values through {} init, const, nickname aliasing, strings and booleans, and stacked function calls. Predict first, then check.',
-  },
-  l3: {
-    heading: 'L3 — Diagnose beginner breaks',
-    intro: 'Spot the breaks beginners hit: narrowing refusals, dangling or unbound nicknames, const reassignment, uninitialized reads, and the reseat myth.',
-  },
-  l4: {
-    heading: 'L4 — Reason and defend',
-    intro: 'Choose value versus reference versus pointer, defend const-as-contract and brace style, respect temporary lifetime, and explain a whole program.',
-  },
-  practice: {
-    heading: 'C++ Practice',
-    intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+  legacyHashes: {
+    '#reading-primer-L1': 'l1',
+    '#reading-primer-L2': 'l2',
+    '#reading-primer-L3': 'l3',
+    '#reading-primer-L4': 'l4',
+    '#reading-primer-practice': 'practice',
   },
 }
 
-const PAGE_ORDER: readonly PrimerPage[] = PRIMER_PAGES
-
-/** Legacy anchors from the single-page primer lesson map to their new page. */
-const LEGACY_HASH_TO_PAGE: Record<string, PrimerPage> = {
-  '#reading-primer-L1': 'l1',
-  '#reading-primer-L2': 'l2',
-  '#reading-primer-L3': 'l3',
-  '#reading-primer-L4': 'l4',
-  '#reading-primer-practice': 'practice',
+const RAII_CONFIG: SlugConfig = {
+  brand: 'RAII',
+  pagesLabel: 'RAII pages',
+  headingId: 'raii-page-heading',
+  meta: {
+    l1: {
+      heading: 'L1 — Scope and ownership',
+      intro: 'Meet resources, owners, and scope. Learn who cleans up, when, and why the destructor is the mechanism.',
+    },
+    l2: {
+      heading: 'L2 — Safe resource owners',
+      intro: 'Build owners that cannot leak, double-release, or copy by accident. Reach for the standard tools first.',
+    },
+    l3: {
+      heading: 'L3 — Exceptions and lifetime pitfalls',
+      intro: 'Trace what happens when construction fails, destructors throw, and borrowers outlive owners.',
+    },
+    l4: {
+      heading: 'L4 — Moves and interview design',
+      intro: 'Transfer ownership with moves, choose Rule of Five versus Rule of Zero, and design an exception-safe update.',
+    },
+    practice: {
+      heading: 'C++ Practice',
+      intro: 'Downloadable C++20 exercises with automated tests. Nothing runs in this page — compile locally.',
+    },
+  },
+  legacyHashes: {
+    '#raii-L1': 'l1',
+    '#raii-L2': 'l2',
+    '#raii-L3': 'l3',
+    '#raii-L4': 'l4',
+    '#raii-practice': 'practice',
+  },
 }
 
-export function PrimerRedirect(): React.JSX.Element {
-  const { hash } = useLocation()
-  const page = LEGACY_HASH_TO_PAGE[hash] ?? 'l1'
-  return <Navigate to={`/t/reading-primer/${page}`} replace />
+function configForSlug(slug: string): SlugConfig {
+  return slug === 'reading-primer' ? READING_PRIMER_CONFIG : RAII_CONFIG
 }
+
+/** Stable progress key for a unit. Namespaces are per-topic and never renamed
+ *  so checkmarks saved by the legacy screens keep counting here. */
+function unitIdFor(slug: string, page: string, unit: string): string {
+  return slug === 'reading-primer' ? primerUnitId(page, unit) : curriculumUnitId(page, unit)
+}
+
+const PAGE_ORDER: readonly CurriculumPage[] = TOPIC_PAGES
 
 /** Primer practice download + exercise card, mirroring the RAII practice
- *  components against the primer registry. Kept local so this screen is the
- *  only writer for the primer UI slice. */
+ *  components against the primer registry. */
 function PrimerDownloadButton(): ReactElement {
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
@@ -146,14 +209,15 @@ function sectionForPage(lesson: ViewLesson, page: LearningPage): LessonSection |
   return lesson.sections.find((section) => pageForLevel(section.level) === page)
 }
 
-function PageNav({ counts, totals }: { counts: Record<PrimerPage, number>; totals: Record<PrimerPage, number> }): React.JSX.Element {
+function PageNav({ slug, counts, totals }: { slug: string; counts: Record<CurriculumPage, number>; totals: Record<CurriculumPage, number> }): React.JSX.Element {
+  const config = configForSlug(slug)
   return (
-    <nav aria-label="Primer pages" className="mt-5 border-y border-line py-3">
+    <nav aria-label={config.pagesLabel} className="mt-5 border-y border-line py-3">
       <ul className="flex flex-wrap gap-x-6 gap-y-1">
         {PAGE_ORDER.map((page) => (
           <li key={page}>
             <Link
-              to={`/t/reading-primer/${page}`}
+              to={`/t/${slug}/${page}`}
               className="inline-flex min-h-[44px] items-center underline underline-offset-4"
             >
               {page === 'practice' ? 'Practice' : page.toUpperCase()} · {counts[page] ?? 0}/{totals[page]}
@@ -166,12 +230,14 @@ function PageNav({ counts, totals }: { counts: Record<PrimerPage, number>; total
 }
 
 function UnitNavigator({
+  slug,
   page,
   units,
   doneIds,
   selectedId,
 }: {
-  page: PrimerPage
+  slug: string
+  page: CurriculumPage
   units: Array<{ id: string; title: string }>
   doneIds: ReadonlySet<string>
   selectedId: string | null
@@ -181,7 +247,7 @@ function UnitNavigator({
     <nav aria-label="Units on this page" className="mt-5">
       <ol className="flex flex-wrap gap-2">
         {units.map((unit, i) => {
-          const done = doneIds.has(primerUnitId(page, unit.id))
+          const done = doneIds.has(unitIdFor(slug, page, unit.id))
           const selected = unit.id === selectedId
           return (
             <li key={unit.id}>
@@ -207,11 +273,13 @@ function UnitNavigator({
 }
 
 function LearningUnitView({
+  slug,
   lesson,
   page,
   index,
   unitId,
 }: {
+  slug: string
   lesson: ViewLesson
   page: LearningPage
   index: number
@@ -221,7 +289,7 @@ function LearningUnitView({
   const proseBlocks = section?.blocks?.filter((b) => b.kind === 'prose') ?? []
   const prose = proseBlocks[index]
   const quiz = section?.quizzes[index]
-  const key = primerUnitId(page, unitId)
+  const key = unitIdFor(slug, page, unitId)
   if (prose === undefined || prose.kind !== 'prose' || quiz === undefined) return null
   const done = countUnitsDone([key]) > 0
   return (
@@ -255,17 +323,40 @@ function LearningUnitView({
 }
 
 function PracticeUnitView({
+  slug,
   exerciseId,
 }: {
+  slug: string
   exerciseId: string
 }): React.JSX.Element | null {
   useQuizProgress()
-  const exercise = primerExercises.find((e) => e.directory === exerciseId)
-  const key = primerUnitId('practice', exerciseId)
+  const key = unitIdFor(slug, 'practice', exerciseId)
+  if (slug === 'reading-primer') {
+    const exercise = primerExercises.find((e) => e.directory === exerciseId)
+    if (exercise === undefined) return null
+    return (
+      <div className="mt-8">
+        <PrimerExerciseCard directory={exercise.directory} />
+        <label className="mt-4 flex min-h-[44px] w-fit cursor-pointer items-center gap-2 rounded-[var(--radius)] border border-line bg-raised px-4">
+          <input
+            type="checkbox"
+            checked={countUnitsDone([key]) > 0}
+            onChange={(e) => setUnitDone(key, e.target.checked)}
+            className="h-5 w-5 accent-[var(--accent)]"
+          />
+          <span className="font-semibold">My tests pass.</span>
+        </label>
+        <p className="mt-2 text-sm text-mid">
+          Self-reported local verification — nothing runs in this page. Uncheck to withdraw the credit.
+        </p>
+      </div>
+    )
+  }
+  const exercise = raiiExercises.find((e) => e.directory === exerciseId)
   if (exercise === undefined) return null
   return (
     <div className="mt-8">
-      <PrimerExerciseCard directory={exercise.directory} />
+      <RaiiExerciseCard directory={exercise.directory} />
       <label className="mt-4 flex min-h-[44px] w-fit cursor-pointer items-center gap-2 rounded-[var(--radius)] border border-line bg-raised px-4">
         <input
           type="checkbox"
@@ -282,21 +373,44 @@ function PracticeUnitView({
   )
 }
 
-export default function PrimerPage(): React.JSX.Element {
+function ContinueNav({ slug }: { slug: string }): React.JSX.Element {
+  return (
+    <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
+      {slug === 'reading-primer' ? (
+        <>
+          <span />
+          <Link to="/t/oop-thinking" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Thinking in objects →</Link>
+        </>
+      ) : (
+        <>
+          <Link to="/t/constructors" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Constructors</Link>
+          <Link to="/t/copy-move" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: copy and move →</Link>
+        </>
+      )}
+    </nav>
+  )
+}
+
+export default function TopicCurriculum({ slug }: { slug: string }): React.JSX.Element {
   const { page: pageParam } = useParams()
   const { hash } = useLocation()
   const navigate = useNavigate()
   const headingRef = useRef<HTMLHeadingElement>(null)
   useQuizProgress()
 
-  if (pageParam === undefined || !isPrimerPage(pageParam)) {
-    return <Navigate to="/t/reading-primer/l1" replace />
+  if (getTopic(slug) === undefined) {
+    return <TopicPage />
   }
-  const page: PrimerPage = pageParam
+  const config = configForSlug(slug)
 
-  const lesson = getLesson('reading-primer')
+  if (pageParam === undefined || !isTopicPage(pageParam)) {
+    return <Navigate to={`/t/${slug}/l1`} replace />
+  }
+  const page: CurriculumPage = pageParam
+
+  const lesson = getLesson(slug)
   const learning = lesson !== undefined ? buildLearningUnits(lesson).learning : []
-  const practice = buildPracticeUnits(primerExercises).units
+  const practice = buildPracticeUnits(slug === 'reading-primer' ? primerExercises : raiiExercises).units
 
   const pageUnits: Array<{ id: string; title: string }> = page === 'practice'
     ? practice.map((u) => ({ id: u.id, title: u.title }))
@@ -324,45 +438,46 @@ export default function PrimerPage(): React.JSX.Element {
   }, [currentId])
 
   const allKeys = allUnitKeys(learning, practice)
-  const allIds = allKeys.map((k) => primerUnitId(k.page, k.id))
+  const allIds = allKeys.map((k) => unitIdFor(slug, k.page, k.id))
   const totalDone = countUnitsDone(allIds)
   const totalPercent = allIds.length === 0 ? 0 : Math.floor(100 * totalDone / allIds.length)
 
-  const totals = {} as Record<PrimerPage, number>
-  const counts = {} as Record<PrimerPage, number>
+  const totals = {} as Record<CurriculumPage, number>
+  const counts = {} as Record<CurriculumPage, number>
   for (const p of PAGE_ORDER) {
-    const ids = allKeys.filter((k) => k.page === p).map((k) => primerUnitId(k.page, k.id))
+    const ids = allKeys.filter((k) => k.page === p).map((k) => unitIdFor(slug, k.page, k.id))
     totals[p] = ids.length
     counts[p] = countUnitsDone(ids)
   }
   const doneIds = new Set(
-    pageUnits.filter((u) => countUnitsDone([primerUnitId(page, u.id)]) > 0).map((u) => primerUnitId(page, u.id)),
+    pageUnits.filter((u) => countUnitsDone([unitIdFor(slug, page, u.id)]) > 0).map((u) => unitIdFor(slug, page, u.id)),
   )
   const pageDone = counts[page] ?? 0
+  const pageLabel = page === 'practice' ? 'Practice' : page.toUpperCase()
 
   const prev = currentIndex > 0 ? pageUnits[currentIndex - 1] : null
   const next = currentIndex >= 0 && currentIndex < pageUnits.length - 1 ? pageUnits[currentIndex + 1] : null
 
   return (
-    <article aria-labelledby="primer-page-heading">
+    <article aria-labelledby={config.headingId}>
       <Link
         to="/"
         className="inline-flex min-h-[44px] items-center text-mid underline-offset-4 hover:underline"
       >
         &larr; All topics
       </Link>
-      <h1 id="primer-page-heading" className="mt-2 text-3xl font-bold tracking-tight">
-        Primer · {PAGE_META[page].heading}
+      <h1 id={config.headingId} className="mt-2 text-3xl font-bold tracking-tight">
+        {config.brand} · {config.meta[page].heading}
       </h1>
-      <p className="mt-3 max-w-[var(--measure)] text-mid">{PAGE_META[page].intro}</p>
+      <p className="mt-3 max-w-[var(--measure)] text-mid">{config.meta[page].intro}</p>
       <p className="mt-3 text-sm font-semibold" role="status">
-        {totalPercent}% complete across Primer · this page {pageDone}/{totals[page]}
+        {totalPercent}% complete across {config.brand} · {pageLabel}: {pageDone}/{totals[page]} units complete
       </p>
-      <PageNav counts={counts} totals={totals} />
+      <PageNav slug={slug} counts={counts} totals={totals} />
       {page === 'practice' && (
         <>
-          <PrimerSetupDetails />
-          <div className="mt-2"><PrimerDownloadButton /></div>
+          {slug === 'reading-primer' ? <PrimerSetupDetails /> : <RaiiSetupDetails />}
+          <div className="mt-2">{slug === 'reading-primer' ? <PrimerDownloadButton /> : <RaiiDownloadButton />}</div>
         </>
       )}
       {current === null ? (
@@ -371,14 +486,14 @@ export default function PrimerPage(): React.JSX.Element {
         </p>
       ) : (
         <>
-          <UnitNavigator page={page} units={pageUnits} doneIds={doneIds} selectedId={current.id} />
+          <UnitNavigator slug={slug} page={page} units={pageUnits} doneIds={doneIds} selectedId={current.id} />
           <h2 ref={headingRef} tabIndex={-1} className="mt-8 text-2xl font-bold tracking-tight outline-none">
             Unit {currentIndex + 1}: {current.title}
           </h2>
           {page === 'practice' ? (
-            <PracticeUnitView exerciseId={current.id} />
+            <PracticeUnitView slug={slug} exerciseId={current.id} />
           ) : lesson !== undefined ? (
-            <LearningUnitView lesson={lesson} page={page} index={currentIndex} unitId={current.id} />
+            <LearningUnitView slug={slug} lesson={lesson} page={page} index={currentIndex} unitId={current.id} />
           ) : null}
           <nav aria-label="Previous and next units" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
             {prev !== undefined && prev !== null ? (
@@ -402,10 +517,40 @@ export default function PrimerPage(): React.JSX.Element {
           </nav>
         </>
       )}
-      <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
-        <span />
-        <Link to="/t/oop-thinking" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Thinking in objects →</Link>
-      </nav>
+      <ContinueNav slug={slug} />
     </article>
   )
+}
+
+/** Hash-preserving redirect for a known registry slug: legacy section anchors
+ *  (`#raii-L2`) map to their page, stable `#<page>-<unit>` fragments keep
+ *  their page, everything else lands on `l1`. */
+export function LegacyTopicRedirect({ slug }: { slug: string }): React.JSX.Element {
+  const { hash } = useLocation()
+  const parsed = parseUnitFragment(hash)
+  if (parsed !== null) {
+    return <Navigate to={`/t/${slug}/${parsed.page}${hash}`} replace />
+  }
+  const page = configForSlug(slug).legacyHashes[hash] ?? 'l1'
+  return <Navigate to={`/t/${slug}/${page}`} replace />
+}
+
+/** Route element for `/t/:slug`: registry topics redirect to their first
+ *  page (hash-preserving); every other slug keeps the legacy topic screen. */
+export function TopicRedirect(): React.JSX.Element {
+  const { slug } = useParams()
+  if (slug === undefined || getTopic(slug) === undefined) {
+    return <TopicPage />
+  }
+  return <LegacyTopicRedirect slug={slug} />
+}
+
+/** Route element for `/t/:slug/:page`: registry topics render the shared
+ *  screen; unknown slugs keep the existing not-found placeholder. */
+export function TopicCurriculumPage(): React.JSX.Element {
+  const { slug } = useParams()
+  if (slug === undefined || getTopic(slug) === undefined) {
+    return <TopicPage />
+  }
+  return <TopicCurriculum slug={slug} />
 }

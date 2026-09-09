@@ -15,7 +15,7 @@ function shuffledIndices(n: number): number[] {
 }
 
 const BTN =
-  'block w-full min-h-[44px] rounded-[var(--radius)] border border-line px-4 py-3 text-left disabled:cursor-default disabled:opacity-60';
+  'block w-full min-h-[44px] rounded-[var(--radius)] border px-4 py-3 text-left disabled:cursor-default disabled:opacity-60';
 
 // Two-column pick-pairs: tap a left item, then its right match.
 // Clicking a matched left item unmatches it. "Check pairs" locks the
@@ -94,6 +94,7 @@ export default function QuizMatching({
           >
             {quiz.pairs.map((pair, i) => {
               const m = matched[i] ?? null;
+              const isSelected = selectedLeft === i && !submitted;
               const wrong = submitted && m !== null && m !== i;
               const right = submitted && m !== null && m === i;
               return (
@@ -105,10 +106,20 @@ export default function QuizMatching({
                     aria-pressed={selectedLeft === i}
                     className={[
                       BTN,
-                      selectedLeft === i ? 'border-accent' : '',
-                      wrong ? 'border-danger' : '',
-                      right ? 'border-accent' : '',
+                      wrong
+                        ? 'border-danger'
+                        : right || isSelected
+                          ? 'border-accent'
+                          : 'border-line',
                     ].join(' ')}
+                    style={
+                      isSelected
+                        ? {
+                            backgroundColor:
+                              'color-mix(in srgb, var(--accent) 14%, transparent)',
+                          }
+                        : undefined
+                    }
                   >
                     <span>{pair.left}</span>
                     {m !== null ? (

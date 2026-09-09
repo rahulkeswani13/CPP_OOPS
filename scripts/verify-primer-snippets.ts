@@ -32,13 +32,29 @@ const prose: string[] = lesson === null
 
 // Executable-claim cases. Content authors extend this list as primer units
 // land; each entry compiles and runs locally during authoring.
-const cases: { name: string; code: string; output?: string; signal?: NodeJS.Signals }[] = [
+const cases: { name: string; code: string; output?: string; signal?: NodeJS.Signals; rejects?: boolean; control?: string; controlOutput?: string }[] = [
   {
     // Smoke case: proves the compiler path works (plain C++, cout only).
     name: 'primer-smoke-box',
     code: '#include <iostream>\nint main() {\nint age{21};\nstd::cout << age << \'\\n\';\n}\n',
     output: '21\n',
   },
+  {
+    // L1 whole-program unit: locked box, job answer, nickname write-through, cout.
+    name: 'l1-tiny-program-prints',
+    code: '#include <iostream>\nint add(int a, int b) {\n    return a + b;\n}\nint main() {\n    const int fee{2};\n    int subtotal{add(3, 4)};\n    int& bill{subtotal};\n    bill = bill + fee;\n    std::cout << subtotal << \'\\n\';\n    return 0;\n}\n',
+    output: '9\n',
+  },
+  { name: 'l2-trace-braces', code: '#include <iostream>\nint main() {\nint a{3};\nint b{a + 2};\nint c{};\nstd::cout << a << \' \' << b << \' \' << c << \'\\n\';\n}\n', output: '3 5 0\n' },
+  { name: 'l2-trace-reassignment', code: '#include <iostream>\nint main() {\nint score{10};\nscore = 12;\nscore = score + 1;\nstd::cout << score << \'\\n\';\n}\n', output: '13\n' },
+  { name: 'l2-trace-const', code: '#include <iostream>\nint main() {\nconst int limit{5};\nint count{1};\ncount = count + limit;\nstd::cout << count << \' \' << limit << \'\\n\';\n}\n', output: '6 5\n' },
+  { name: 'l2-trace-nickname', code: '#include <iostream>\nint main() {\nint age{21};\nint& nick{age};\nnick = nick + 2;\nstd::cout << age << \'\\n\';\n}\n', output: '23\n' },
+  { name: 'l2-trace-string', code: '#include <iostream>\n#include <string>\nint main() {\nstd::string hi{"Ada"};\nstd::string msg{hi + "!"};\nstd::cout << hi << \' \' << msg << \'\\n\';\n}\n', output: 'Ada Ada!\n' },
+  { name: 'l2-trace-bool', code: '#include <iostream>\nint main() {\nbool ready{true};\nbool go{!ready};\nbool same{ready == go};\nstd::cout << go << \' \' << same << \'\\n\';\n}\n', output: '0 0\n' },
+  { name: 'l2-trace-stacked-calls', code: '#include <iostream>\nint add(int a, int b) {\n    return a + b;\n}\nint main() {\nint total{add(add(1, 2), 4)};\nstd::cout << total << \'\\n\';\n}\n', output: '7\n' },
+  { name: 'l2-five-line-trace', code: '#include <iostream>\nint main() {\nint x{2};\nint y{x + 3};\nx = y - 1;\ny = x + x;\nint z{x + y};\nstd::cout << x << \' \' << y << \' \' << z << \'\\n\';\n}\n', output: '4 8 12\n' },
+  { name: 'l2-nickname-chain', code: '#include <iostream>\nint main() {\nint cups{1};\nint& extra{cups};\nextra = 2;\nextra = 5;\nstd::cout << cups << \'\\n\';\n}\n', output: '5\n' },
+  { name: 'l2-full-program', code: '#include <iostream>\nint add(int a, int b) {\n    return a + b;\n}\nint main() {\n    const int bonus{3};\n    int score{add(2, 5)};\n    int& alias{score};\n    alias = score + bonus;\n    bool pass{score == 10};\n    std::cout << bonus << \' \' << score << \' \' << pass << \'\\n\';\n}\n', output: '3 10 1\n' },
   { name: 'l3-paren-chopped', code: '#include <iostream>\nint main() {\n    int chopped(3.99);\n    std::cout << chopped << \'\\n\';\n}\n', output: '3\n' },
   { name: 'l3-paren-quiz', code: '#include <iostream>\nint main() {\ndouble ratio{0.75};\nint pct(ratio * 100);\nstd::cout << pct << \'\\n\';\n}\n', output: '75\n' },
   { name: 'l3-reseat', code: '#include <iostream>\nint main() {\n    int a{1}, b{2};\n    int& nick{a};\n    nick = b;\n    std::cout << a << \' \' << b << \'\\n\';\n}\n', output: '2 2\n' },
@@ -56,6 +72,11 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   { name: 'l4-extension', code: '#include <iostream>\n#include <string>\nint main() {\n    const std::string& kept = std::string("temp");\n    std::cout << kept.size() << \'\\n\';\n}\n', output: '4\n' },
   { name: 'l4-rubric', code: '#include <iostream>\nint bonus(int sales) { return sales / 10; }\nint main() {\n    int sales{250};\n    const int cap{30};\n    int& nick{sales};\n    nick += 50;\n    int pay{bonus(sales)};\n    if (pay > cap) pay = cap;\n    std::cout << pay << \'\\n\';\n}\n', output: '30\n' },
   { name: 'l4-badge', code: '#include <iostream>\n#include <string>\nstd::string badge(const std::string& name, int level) {\n    return level > 1 ? name + "+" : name;\n}\nint main() {\n    const std::string ada{"ada"};\n    std::string tag{badge(ada, 2)};\n    std::cout << tag << \'\\n\';\n}\n', output: 'ada+\n' },
+  { name: 'l4-badge-values', code: '#include <iostream>\n#include <string>\nstd::string badge(std::string name, int level) {\n    return level > 1 ? name + "+" : name;\n}\nint main() {\n    const std::string ada{"ada"};\n    std::string tag{badge(ada, 2)};\n    std::cout << tag << \'\\n\';\n}\n', output: 'ada+\n' },
+  { name: 'l3-assign-chops', code: '#include <iostream>\nint main() {\nint x{0};\nx = 3.99;\nstd::cout << x << \'\\n\';\n}\n', output: '3\n' },
+  { name: 'l3-narrowing-refused', code: 'int main() {\nint x{3.99};\n}\n', rejects: true, control: 'int main() {\nint x{3};\nreturn 0;\n}\n', controlOutput: '' },
+  { name: 'l3-const-reassign-refused', code: 'int main() {\nconst int days{7};\ndays = 8;\n}\n', rejects: true, control: 'int main() {\nconst int days{7};\nint next{days + 1};\n}\n', controlOutput: '' },
+  { name: 'l3-scope-bonus-refused', code: 'int main() {\n    int total{0};\n    {\n        int bonus{5};\n        total = total + bonus;\n    }\n    total = total + bonus;\n    return 0;\n}\n', rejects: true, control: '#include <iostream>\nint main() {\n    int total{0};\n    {\n        int bonus{5};\n        total = total + bonus;\n    }\n    std::cout << total << \'\\n\';\n}\n', controlOutput: '5\n' },
 ];
 
 void prose;
@@ -71,6 +92,26 @@ try {
     const binary = join(directory, entry.name);
     writeFileSync(source, entry.code.replaceAll('__SNIPPET_TMP__', directory));
     const compilation = spawnSync(compiler, ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', source, '-o', binary], { encoding: 'utf8', timeout: 30_000 });
+    if (entry.rejects === true) {
+      if (compilation.error !== undefined || compilation.status !== 0) {
+        console.log(`ok ${entry.name} (rejected as taught)`);
+      } else {
+        throw new Error(`${entry.name}: expected rejection, but it compiled`);
+      }
+      if (entry.control !== undefined) {
+        const controlSource = join(directory, `${entry.name}-control.cpp`);
+        const controlBinary = join(directory, `${entry.name}-control`);
+        writeFileSync(controlSource, entry.control);
+        const controlCompilation = spawnSync(compiler, ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', controlSource, '-o', controlBinary], { encoding: 'utf8', timeout: 30_000 });
+        if (controlCompilation.error !== undefined || controlCompilation.status !== 0) throw new Error(`${entry.name} control: ${controlCompilation.error?.message ?? controlCompilation.stderr}`);
+        const controlRun = spawnSync(controlBinary, [], { encoding: 'utf8', timeout: 5_000 });
+        if (controlRun.error !== undefined || controlRun.status !== 0 || (entry.controlOutput !== undefined && controlRun.stdout !== entry.controlOutput)) {
+          throw new Error(`${entry.name} control: unexpected result ${controlRun.status}, stdout=${controlRun.stdout}, stderr=${controlRun.stderr}, error=${controlRun.error?.message ?? ''}`);
+        }
+        console.log(`ok ${entry.name} control`);
+      }
+      continue;
+    }
     if (compilation.error !== undefined || compilation.status !== 0) throw new Error(`${entry.name}: ${compilation.error?.message ?? compilation.stderr}`);
     const run = spawnSync(binary, [], { encoding: 'utf8', timeout: 5_000 });
     if (entry.signal !== undefined) {

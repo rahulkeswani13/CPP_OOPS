@@ -51,14 +51,10 @@ const exercises: Exercise[] = [
     directory: join(practiceRoot, 'narrowing-fix'),
   },
   {
-    id: 'dangling-diagnose',
-    directory: join(practiceRoot, 'dangling-diagnose'),
-  },
-  { id: 'reseat-myth', directory: join(practiceRoot, 'reseat-myth') },
-  {
     id: 'explain-snippet',
     directory: join(practiceRoot, 'explain-snippet'),
   },
+  { id: 'repair-shop', directory: join(practiceRoot, 'repair-shop') },
 ]
 
 function asText(value: string | Buffer | null | undefined): string {

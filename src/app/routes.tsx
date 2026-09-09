@@ -1,18 +1,15 @@
 import { Route, Routes } from 'react-router-dom'
 import Index from '../screens/Index'
-import TopicPage from '../screens/TopicPage'
-import RaiiPage, { RaiiRedirect } from '../screens/RaiiCurriculum'
-import PrimerPage, { PrimerRedirect } from '../screens/PrimerCurriculum'
+import { LegacyTopicRedirect, TopicCurriculumPage, TopicRedirect } from '../screens/TopicCurriculum'
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Index />} />
-      <Route path="/t/raii" element={<RaiiRedirect />} />
-      <Route path="/t/raii/:page" element={<RaiiPage />} />
-      <Route path="/t/reading-primer" element={<PrimerRedirect />} />
-      <Route path="/t/reading-primer/:page" element={<PrimerPage />} />
-      <Route path="/t/:slug" element={<TopicPage />} />
+      <Route path="/t/raii" element={<LegacyTopicRedirect slug="raii" />} />
+      <Route path="/t/reading-primer" element={<LegacyTopicRedirect slug="reading-primer" />} />
+      <Route path="/t/:slug" element={<TopicRedirect />} />
+      <Route path="/t/:slug/:page" element={<TopicCurriculumPage />} />
     </Routes>
   )
 }
