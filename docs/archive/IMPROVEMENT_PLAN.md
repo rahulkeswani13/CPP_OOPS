@@ -1,6 +1,10 @@
 # C++ OOPs Explainer: implementation plan for deeper learning
 
-Status: proposed implementation plan; no implementation is completed by this document.
+Status: historical engineering plan; baseline observations below are dated, not current certification.
+
+Current scope and sequence: `docs/full-curriculum-plan.md`. Current authoring workflow:
+`docs/curriculum-authoring-sop.md`. Those documents supersede the curriculum restrictions,
+row targets, and delivery sequence in this historical plan.
 
 Audience: an AI coding agent continuing work in this repository.
 
@@ -21,7 +25,7 @@ Read `AGENTS.md`, this document, `IDEA.md`, and the existing code before impleme
 - Keep targets at least 44px, visible focus, keyboard usability, and reduced-motion support.
 - Progress remains localStorage checkmarks in `src/progress.ts`, schema version 1. No accounts, analytics, scores, attempt histories, or new mastery database.
 - Retain Vite, React, TypeScript, Tailwind, and React Router. No framework rewrite, backend, online compiler service, or deployment work.
-- Do not turn this into a full C++ course, an interview chatbot, or a gamified product.
+- Follow the focused twenty-topic practical C++ curriculum. Do not expand to exhaustive language coverage, an interview chatbot, or a gamified product.
 
 ### Deliberate revisions to the historical plan
 
@@ -146,6 +150,10 @@ Acceptance: an invalid published lesson produces an actionable failure; a valid 
 | L4 — reason and defend | Compare designs under constraints | State assumptions, justify a choice, and explain its costs |
 
 Each level must have explicit, observable objectives. Use “explain why,” “implement,” “diagnose,” or “compare,” not vague goals such as “know RAII.” Each objective needs at least one exercise that actually tests it. One exercise may test multiple objectives.
+
+### Prerequisite placement (gradual build)
+
+A level may use only concepts introduced in earlier topics or earlier levels of its own topic, plus assumed background (arithmetic/comparison/logical operators, `if`/`else`, ternary, call syntax, `return`). Each concept has exactly one home topic; other topics link back instead of re-teaching, and a later topic may be named only as a labeled next step. Practice helpers and snippets count as content under this rule. C++ throughout: `<iostream>`/`std::cout`, no C I/O.
 
 ### Question quality checklist
 

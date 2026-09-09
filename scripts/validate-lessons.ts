@@ -1,6 +1,6 @@
 // Lesson validator: checks every lessons/*.md against the LESSON CONTRACT.
 // Run: npm run validate (tsx scripts/validate-lessons.ts). Exits non-zero
-// on any *error*. `quiz-density` findings are warnings: printed but never
+// on any *error*. Warnings are printed but never
 // fail (until all content layers land). Pass --strict to fail on warnings.
 //
 // Rules live in src/lessons/parse.ts; this script is I/O.

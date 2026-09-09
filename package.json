@@ -11,8 +11,10 @@
     "test:e2e": "playwright test",
     "validate": "tsx scripts/validate-lessons.ts",
     "validate:raii": "tsx scripts/validate-raii-curriculum.ts",
+    "validate:primer": "tsx scripts/validate-primer-curriculum.ts",
     "check:sources": "tsx scripts/check-lesson-sources.ts",
-    "verify:raii": "node --import tsx scripts/verify-raii-practice.ts && node --import tsx scripts/verify-raii-snippets.ts"
+    "verify:raii": "node --import tsx scripts/verify-raii-practice.ts && node --import tsx scripts/verify-raii-snippets.ts",
+    "verify:primer": "node --import tsx scripts/verify-primer-practice.ts && node --import tsx scripts/verify-primer-snippets.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

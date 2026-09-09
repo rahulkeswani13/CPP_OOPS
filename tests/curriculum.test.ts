@@ -6,8 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adaptLesson } from '../src/lessons/adapt';
 import { parseLesson } from '../src/lessons/parse';
 import {
-  PERCENT_PER_UNIT,
-  UNITS_PER_PAGE,
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
@@ -66,8 +64,6 @@ describe('unit fragments', () => {
   it('recognizes exactly the five curriculum pages', () => {
     expect(['l1', 'l2', 'l3', 'l4', 'practice'].every(isRaiiPage)).toBe(true);
     expect(isRaiiPage('l5')).toBe(false);
-    expect(UNITS_PER_PAGE).toBe(10);
-    expect(PERCENT_PER_UNIT).toBe(2);
   });
 });
 
@@ -83,10 +79,36 @@ describe('buildLearningUnits', () => {
     }
   });
 
-  it('reports short pages and broken pairing as issues', () => {
-    const { issues } = buildLearningUnits(adaptLesson(parseLesson(lessonWith(4, 'short'))));
-    expect(issues.some((m) => m.includes('page l1') && m.includes('4 quizzes'))).toBe(true);
-    expect(issues.some((m) => m.includes('page l4') && m.includes('yields 4 units'))).toBe(false);
+  it.each([1, 4, 11, 15])('keeps all units on a %i-unit page', (count) => {
+    const { learning, issues } = buildLearningUnits(adaptLesson(parseLesson(lessonWith(count, 'flexible'))));
+    expect(issues).toEqual([]);
+    expect(learning).toHaveLength(count * 4);
+    expect(learning.at(-1)?.id).toBe(`flexible-l4-u${count}`);
+  });
+
+  it('preserves uneven page sizes and their stable ordering', () => {
+    const view = adaptLesson(parseLesson(lessonWith(12, 'uneven')));
+    const sizes = [1, 3, 11, 12];
+    view.sections.forEach((section, i) => {
+      const count = sizes[i] ?? 0;
+      section.quizzes = section.quizzes.slice(0, count);
+      section.blocks = section.blocks?.slice(0, count * 2);
+    });
+    const { learning, issues } = buildLearningUnits(view);
+    expect(issues).toEqual([]);
+    expect(['l1', 'l2', 'l3', 'l4'].map((page) => learning.filter((unit) => unit.page === page).length)).toEqual(sizes);
+    expect(learning.at(-1)?.id).toBe('uneven-l4-u12');
+  });
+
+  it('rejects broken prose/quiz pairing', () => {
+    const raw = lessonWith(2, 'pair').replace(sectionBlock('Concept L1', 1), '');
+    expect(buildLearningUnits(adaptLesson(parseLesson(raw))).issues.some((issue) => issue.includes('1:1'))).toBe(true);
+  });
+
+  it('rejects a missing level', () => {
+    const view = adaptLesson(parseLesson(lessonWith(2, 'missing')));
+    view.sections = view.sections.filter((section) => section.level !== 'L4');
+    expect(buildLearningUnits(view).issues).toContain('page l4 has no learning units');
   });
 
   it('surfaces duplicate stable ids as quiz-id errors', () => {
@@ -111,8 +133,9 @@ describe('buildPracticeUnits', () => {
     expect(units.map((u) => u.id)).toEqual(ten.map((e) => e.directory));
   });
 
-  it('fails anything but exactly ten exercises', () => {
-    expect(buildPracticeUnits(ten.slice(0, 9)).issues).toHaveLength(1);
+  it('accepts variable practice counts but rejects empty practice', () => {
+    expect(buildPracticeUnits(ten.slice(0, 3)).issues).toEqual([]);
+    expect(buildPracticeUnits([]).issues).toHaveLength(1);
   });
 });
 
@@ -140,11 +163,11 @@ describe('validateRaiiCurriculum', () => {
   it('passes a complete curriculum', () => {
     const dirs = Array.from({ length: 10 }, (_, i) => `ex-${i}`);
     expect(validateRaiiCurriculum({
-      raw: lessonWith(10, 'good'), exerciseDirs: dirs, exerciseFiles: goodFiles(dirs), registered: dirs,
+      raw: lessonWith(11, 'good'), exerciseDirs: dirs, exerciseFiles: goodFiles(dirs), registered: dirs,
     })).toEqual([]);
   });
 
-  it('fails short pages, missing files, and unregistered exercises', () => {
+  it('fails missing files and unregistered exercises', () => {
     const dirs = ['a', 'b'];
     const issues = validateRaiiCurriculum({
       raw: lessonWith(4, 'bad'), exerciseDirs: dirs,
@@ -152,7 +175,7 @@ describe('validateRaiiCurriculum', () => {
       registered: ['a', 'ghost'],
     });
     const rules = issues.map((i) => i.rule);
-    expect(rules).toContain('curriculum-units');
+    expect(rules).not.toContain('curriculum-units');
     expect(rules).toContain('curriculum-practice');
     expect(issues.some((i) => i.message.includes('practice/b needs') || i.message.includes('practice/b is missing'))).toBe(true);
     expect(issues.some((i) => i.message.includes('wrong-*.cpp'))).toBe(true);

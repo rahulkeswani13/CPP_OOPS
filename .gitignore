@@ -8,6 +8,9 @@ dist/
 test-results/
 playwright-report/
 
+# Agent scratch notes (plans, drafts) — local only, never pushed
+.hermes/
+
 # Local tooling installs (reproducible via skills-lock.json)
 .hermes/skills/
 .agents/skills/

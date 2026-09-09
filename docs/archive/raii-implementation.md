@@ -1,3 +1,7 @@
+> Historical implementation snapshot. Current goals and sequence are in
+> `docs/full-curriculum-plan.md`; follow `docs/curriculum-authoring-sop.md`.
+> Counts below describe a snapshot, not a required curriculum size. Recheck current code.
+
 # RAII implementation and handoff
 
 Scope: RAII only. Other lesson markdown files are unchanged. The homepage now distinguishes RAII L1–L4 from the other topics' L1 coverage. Shared parser/rendering additions are opt-in and support this lesson without changing the legacy lesson layout or progress IDs.

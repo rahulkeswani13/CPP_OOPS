@@ -1,13 +1,18 @@
 import { Link } from 'react-router-dom'
 import { getLesson, getLessons } from '../lessons/load'
 import { raiiExercises } from '../practice/raii'
+import { primerExercises } from '../practice/primer'
 import {
-  PERCENT_PER_UNIT,
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
 } from '../curriculum/raii'
-import { countUnitsDone, curriculumUnitId, useQuizProgress } from '../progress'
+import {
+  allUnitKeys as allPrimerUnitKeys,
+  buildLearningUnits as buildPrimerLearningUnits,
+  buildPracticeUnits as buildPrimerPracticeUnits,
+} from '../curriculum/primer'
+import { countUnitsDone, curriculumUnitId, primerUnitId, useQuizProgress } from '../progress'
 
 export interface TopicEntry {
   slug: string
@@ -21,18 +26,27 @@ export const TOPICS: TopicEntry[] = getLessons().map((e) => ({
   levels: e.lesson.sections.map((section) => section.level).join(', '),
 }))
 
-/** Blended RAII curriculum completion (0–100): every unit adds 2 points. */
+/** Blended RAII curriculum completion (0–100): based on the current authored units. */
 export function raiiBlendedPercent(): number {
   const lesson = getLesson('raii')
   const learning = lesson !== undefined ? buildLearningUnits(lesson).learning : []
   const practice = buildPracticeUnits(raiiExercises).units
   const ids = allUnitKeys(learning, practice).map((k) => curriculumUnitId(k.page, k.id))
-  return countUnitsDone(ids) * PERCENT_PER_UNIT
+  return ids.length === 0 ? 0 : Math.floor(100 * countUnitsDone(ids) / ids.length)
+}
+
+/** Blended reading-primer curriculum completion (0–100): based on the current authored units. */
+export function primerBlendedPercent(): number {
+  const lesson = getLesson('reading-primer')
+  const learning = lesson !== undefined ? buildPrimerLearningUnits(lesson).learning : []
+  const practice = buildPrimerPracticeUnits(primerExercises).units
+  const ids = allPrimerUnitKeys(learning, practice).map((k) => primerUnitId(k.page, k.id))
+  return ids.length === 0 ? 0 : Math.floor(100 * countUnitsDone(ids) / ids.length)
 }
 
 function TopicLink({ slug, title, levels }: TopicEntry): React.JSX.Element {
-  const to = slug === 'raii' ? '/t/raii/l1' : `/t/${slug}`
-  const suffix = slug === 'raii' ? ' · C++ practice' : ''
+  const to = slug === 'raii' ? '/t/raii/l1' : slug === 'reading-primer' ? '/t/reading-primer/l1' : `/t/${slug}`
+  const suffix = slug === 'raii' || slug === 'reading-primer' ? ' · C++ practice' : ''
   return (
     <Link
       to={to}
@@ -42,7 +56,12 @@ function TopicLink({ slug, title, levels }: TopicEntry): React.JSX.Element {
       <span className="mt-1 block text-sm text-mid">{levels}{suffix}</span>
       {slug === 'raii' && (
         <span className="mt-1 block text-sm font-semibold text-accent" role="status">
-          {raiiBlendedPercent()}% complete · five pages, fifty units
+          {raiiBlendedPercent()}% complete · learning and practice
+        </span>
+      )}
+      {slug === 'reading-primer' && (
+        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
+          {primerBlendedPercent()}% complete · learning and practice
         </span>
       )}
     </Link>
@@ -58,8 +77,9 @@ export default function Index() {
         Learn C++ OOPs, one topic at a time
       </h1>
       <p className="mt-3 max-w-[var(--measure)] text-mid">
-        Start with the introductory lessons. RAII now continues through L4 with
-        runnable C++ practice; the other topics currently cover L1.
+        Start with the introductory lessons. The reading primer and RAII now
+        continue through L4 with runnable C++ practice; the other topics
+        currently cover L1.
       </p>
       {TOPICS.length === 0 ? (
         <p className="mt-8 rounded-[var(--radius)] border border-line bg-raised p-6 text-mid">

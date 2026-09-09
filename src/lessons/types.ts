@@ -40,11 +40,6 @@ export const MIN_ORDERING_STEPS = 3
 export const MIN_CODEORDER_STEPS = 3
 /** Marker a fillblank prompt must contain. */
 export const FILLBLANK_MARKER = '____'
-/** Exact quiz-block count required per ## L1..L4 level (warnings, not errors). */
-export const QUIZZES_PER_LEVEL = 10
-/** Lesson ids exempt from the per-level density rule. */
-export const DENSITY_EXEMPT_IDS: readonly string[] = ['template-note']
-
 export interface LessonFrontmatter {
   id: string
   title: string
@@ -145,9 +140,7 @@ export interface Lesson {
   levels: LessonLevel[]
 }
 
-/** One contract violation. `line` is 1-based when known.
- * Density (`quiz-density`) findings are `warning`s and never fail validation;
- * everything else is an `error`. */
+/** One contract violation. `line` is 1-based when known. */
 export interface ValidationIssue {
   rule: string
   message: string
