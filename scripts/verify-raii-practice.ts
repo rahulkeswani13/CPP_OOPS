@@ -41,25 +41,13 @@ const practiceRoot = join(repositoryRoot, 'practice', 'raii')
 const supportRoot = join(practiceRoot, 'support')
 
 const exercises: Exercise[] = [
-  { id: 'trace', directory: join(practiceRoot, 'trace') },
   { id: 'guard-basics', directory: join(practiceRoot, 'guard-basics') },
   { id: 'acquire-fail', directory: join(practiceRoot, 'acquire-fail') },
-  {
-    id: 'partial-construct',
-    directory: join(practiceRoot, 'partial-construct'),
-  },
   {
     id: 'duplicate-release',
     directory: join(practiceRoot, 'duplicate-release'),
   },
-  {
-    id: 'custom-deleter',
-    directory: join(practiceRoot, 'custom-deleter'),
-  },
-  { id: 'move-construct', directory: join(practiceRoot, 'move-construct') },
-  { id: 'move-assign', directory: join(practiceRoot, 'move-assign') },
   { id: 'shared-cycle', directory: join(practiceRoot, 'shared-cycle') },
-  { id: 'record-index', directory: join(practiceRoot, 'record-index') },
 ]
 
 function asText(value: string | Buffer | null | undefined): string {

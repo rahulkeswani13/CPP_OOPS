@@ -166,6 +166,21 @@ const COMPLETION_POLICY: Record<string, CompletionPolicy> = {
   'control-flow': 'correct',
   functions: 'correct',
   headers: 'correct',
+  'oop-thinking': 'correct',
+  constructors: 'correct',
+  containers: 'correct',
+  algorithms: 'correct',
+  exceptions: 'correct',
+  'smart-pointers': 'correct',
+  'copy-move': 'correct',
+  'shared-ownership': 'correct',
+  polymorphism: 'correct',
+  operators: 'correct',
+  'templates-concepts': 'correct',
+  'const-safety': 'correct',
+  'solid-patterns': 'correct',
+  'project-engineering': 'correct',
+  threads: 'correct',
 }
 
 export function policyForTopic(slug: string): CompletionPolicy {
@@ -215,6 +230,141 @@ export function functionsUnitId(page: string, unit: string): string {
 /** Headers curriculum unit checkmark in its own namespace. */
 export function headersUnitId(page: string, unit: string): string {
   return `${HEADERS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Namespace for oop-thinking curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const OOP_THINKING_CURRICULUM_NS = 'oop-thinking@curriculum-v1'
+
+/** Namespace for constructors curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const CONSTRUCTORS_CURRICULUM_NS = 'constructors@curriculum-v1'
+
+/** Namespace for containers curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const CONTAINERS_CURRICULUM_NS = 'containers@curriculum-v1'
+
+/** Namespace for algorithms curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const ALGORITHMS_CURRICULUM_NS = 'algorithms@curriculum-v1'
+
+/** Namespace for exceptions curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const EXCEPTIONS_CURRICULUM_NS = 'exceptions@curriculum-v1'
+
+/** Namespace for smart-pointers curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const SMART_POINTERS_CURRICULUM_NS = 'smart-pointers@curriculum-v1'
+
+/** Namespace for copy-move curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const COPY_MOVE_CURRICULUM_NS = 'copy-move@curriculum-v1'
+
+/** Namespace for shared-ownership curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const SHARED_OWNERSHIP_CURRICULUM_NS = 'shared-ownership@curriculum-v1'
+
+/** Namespace for polymorphism curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const POLYMORPHISM_CURRICULUM_NS = 'polymorphism@curriculum-v1'
+
+/** Namespace for operators curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const OPERATORS_CURRICULUM_NS = 'operators@curriculum-v1'
+
+/** Namespace for templates-concepts curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const TEMPLATES_CONCEPTS_CURRICULUM_NS = 'templates-concepts@curriculum-v1'
+
+/** Namespace for const-safety curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const CONST_SAFETY_CURRICULUM_NS = 'const-safety@curriculum-v1'
+
+/** Namespace for solid-patterns curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const SOLID_PATTERNS_CURRICULUM_NS = 'solid-patterns@curriculum-v1'
+
+/** Namespace for project-engineering curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const PROJECT_ENGINEERING_CURRICULUM_NS = 'project-engineering@curriculum-v1'
+
+/** Namespace for threads curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const THREADS_CURRICULUM_NS = 'threads@curriculum-v1'
+
+/** Oop-thinking curriculum unit checkmark in its own namespace. */
+export function oopThinkingUnitId(page: string, unit: string): string {
+  return `${OOP_THINKING_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Constructors curriculum unit checkmark in its own namespace. */
+export function constructorsUnitId(page: string, unit: string): string {
+  return `${CONSTRUCTORS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Containers curriculum unit checkmark in its own namespace. */
+export function containersUnitId(page: string, unit: string): string {
+  return `${CONTAINERS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Algorithms curriculum unit checkmark in its own namespace. */
+export function algorithmsUnitId(page: string, unit: string): string {
+  return `${ALGORITHMS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Exceptions curriculum unit checkmark in its own namespace. */
+export function exceptionsUnitId(page: string, unit: string): string {
+  return `${EXCEPTIONS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Smart-pointers curriculum unit checkmark in its own namespace. */
+export function smartPointersUnitId(page: string, unit: string): string {
+  return `${SMART_POINTERS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Copy-move curriculum unit checkmark in its own namespace. */
+export function copyMoveUnitId(page: string, unit: string): string {
+  return `${COPY_MOVE_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Shared-ownership curriculum unit checkmark in its own namespace. */
+export function sharedOwnershipUnitId(page: string, unit: string): string {
+  return `${SHARED_OWNERSHIP_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Polymorphism curriculum unit checkmark in its own namespace. */
+export function polymorphismUnitId(page: string, unit: string): string {
+  return `${POLYMORPHISM_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Operators curriculum unit checkmark in its own namespace. */
+export function operatorsUnitId(page: string, unit: string): string {
+  return `${OPERATORS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Templates-concepts curriculum unit checkmark in its own namespace. */
+export function templatesConceptsUnitId(page: string, unit: string): string {
+  return `${TEMPLATES_CONCEPTS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Const-safety curriculum unit checkmark in its own namespace. */
+export function constSafetyUnitId(page: string, unit: string): string {
+  return `${CONST_SAFETY_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Solid-patterns curriculum unit checkmark in its own namespace. */
+export function solidPatternsUnitId(page: string, unit: string): string {
+  return `${SOLID_PATTERNS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Project-engineering curriculum unit checkmark in its own namespace. */
+export function projectEngineeringUnitId(page: string, unit: string): string {
+  return `${PROJECT_ENGINEERING_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Threads curriculum unit checkmark in its own namespace. */
+export function threadsUnitId(page: string, unit: string): string {
+  return `${THREADS_CURRICULUM_NS}#${page}#${unit}`
 }
 
 /** Correct-only unit checkmark. Idempotent — repeat correct submissions are

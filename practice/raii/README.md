@@ -1,6 +1,6 @@
 # RAII practice
 
-These ten single-file exercises turn the RAII lesson into executable C++20
+These four single-file exercises turn the RAII lesson into executable C++20
 practice. They use a deterministic fake resource registry instead of files,
 sockets, mutexes, or operating-system handles. The registry counts successful
 acquisitions and releases, records release order, and reports a duplicate
@@ -79,28 +79,23 @@ actual undefined behaviour.
 
 ## Exercise sequence
 
-1. [`trace/`](trace/README.md) — predict reverse destruction order in nested
-   scopes and compare the prediction with a compiled program.
-2. [`guard-basics/`](guard-basics/README.md) — implement one noncopyable owner
+1. [`guard-basics/`](guard-basics/README.md) — implement one noncopyable owner
    that releases exactly once, including on early return and acquisition
    failure.
-3. [`acquire-fail/`](acquire-fail/README.md) — make a failed open throw
+2. [`acquire-fail/`](acquire-fail/README.md) — make a failed open throw
    instead of returning a zombie session; cover throwing and non-throwing
    factories.
-4. [`partial-construct/`](partial-construct/README.md) — hold two resources
-   in one object so a failed second acquisition still releases the first.
-5. [`duplicate-release/`](duplicate-release/README.md) — diagnose a copied
+3. [`duplicate-release/`](duplicate-release/README.md) — diagnose a copied
    owner, then repair the ownership boundary so the bug cannot recur.
-6. [`custom-deleter/`](custom-deleter/README.md) — wrap a C-style handle in
-   `unique_ptr` with a non-throwing custom deleter.
-7. [`move-construct/`](move-construct/README.md) — add an explicit `noexcept`
-   move constructor with an empty, valid moved-from state.
-8. [`move-assign/`](move-assign/README.md) — implement move assignment with
-   replacement cleanup, empty-source assignment, and self-move safety.
-9. [`shared-cycle/`](shared-cycle/README.md) — diagnose a `shared_ptr` cycle,
+4. [`shared-cycle/`](shared-cycle/README.md) — diagnose a `shared_ptr` cycle,
    then weaken the back edge so both nodes die with their locals.
-10. [`record-index/`](record-index/README.md) — keep a record list and lookup
-    index in agreement with prepare-and-commit when the update can throw.
+
+The deeper lifetime, exception-safety, and move exercises now live in their
+own topics: trace and member order in `practice/constructors/`,
+partial construction and transactional updates in `practice/exceptions/`,
+unique ownership in `practice/smart-pointers/`, and moves in
+`practice/copy-move/`. The originals are preserved under
+`docs/archive/raii-legacy/`.
 
 Attempt each starter before opening its solution. The starter comments identify
 the intended defect but do not supply the correction. A solution rubric and a

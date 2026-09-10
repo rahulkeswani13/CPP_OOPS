@@ -4,6 +4,21 @@ import { controlFlowExercises } from '../practice/control-flow'
 import { functionsExercises } from '../practice/functions'
 import { headersExercises } from '../practice/headers'
 import { raiiExercises } from '../practice/raii'
+import { oopThinkingExercises } from '../practice/oop-thinking'
+import { constructorsExercises } from '../practice/constructors'
+import { containersExercises } from '../practice/containers'
+import { algorithmsExercises } from '../practice/algorithms'
+import { exceptionsExercises } from '../practice/exceptions'
+import { smartPointersExercises } from '../practice/smart-pointers'
+import { copyMoveExercises } from '../practice/copy-move'
+import { sharedOwnershipExercises } from '../practice/shared-ownership'
+import { polymorphismExercises } from '../practice/polymorphism'
+import { operatorsExercises } from '../practice/operators'
+import { templatesConceptsExercises } from '../practice/templates-concepts'
+import { constSafetyExercises } from '../practice/const-safety'
+import { solidPatternsExercises } from '../practice/solid-patterns'
+import { projectEngineeringExercises } from '../practice/project-engineering'
+import { threadsExercises } from '../practice/threads'
 
 export interface TopicEntry {
   /** Matches the lesson frontmatter `id:` and the `/t/:slug` URL segment. */
@@ -62,6 +77,21 @@ function practiceCount(slug: string): number {
   if (slug === 'functions') return functionsExercises.length
   if (slug === 'headers') return headersExercises.length
   if (slug === 'raii') return raiiExercises.length
+  if (slug === 'oop-thinking') return oopThinkingExercises.length
+  if (slug === 'constructors') return constructorsExercises.length
+  if (slug === 'containers') return containersExercises.length
+  if (slug === 'algorithms') return algorithmsExercises.length
+  if (slug === 'exceptions') return exceptionsExercises.length
+  if (slug === 'smart-pointers') return smartPointersExercises.length
+  if (slug === 'copy-move') return copyMoveExercises.length
+  if (slug === 'shared-ownership') return sharedOwnershipExercises.length
+  if (slug === 'polymorphism') return polymorphismExercises.length
+  if (slug === 'operators') return operatorsExercises.length
+  if (slug === 'templates-concepts') return templatesConceptsExercises.length
+  if (slug === 'const-safety') return constSafetyExercises.length
+  if (slug === 'solid-patterns') return solidPatternsExercises.length
+  if (slug === 'project-engineering') return projectEngineeringExercises.length
+  if (slug === 'threads') return threadsExercises.length
   return 0
 }
 

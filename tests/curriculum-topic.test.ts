@@ -18,14 +18,14 @@ describe('topic registry order', () => {
       'project-engineering', 'threads',
     ])
   })
-  it('marks only the five shipped five-page topics built', () => {
-    expect(isBuiltTopic('reading-primer')).toBe(true)
-    expect(isBuiltTopic('control-flow')).toBe(true)
-    expect(isBuiltTopic('functions')).toBe(true)
-    expect(isBuiltTopic('raii')).toBe(true)
-    expect(isBuiltTopic('headers')).toBe(true)
-    // Legacy L1-only lesson: present but not a shipped five-page topic.
-    expect(isBuiltTopic('oop-thinking')).toBe(false)
+  it('marks all twenty five-page topics built', () => {
+    for (const slug of ['reading-primer', 'control-flow', 'functions', 'headers', 'oop-thinking',
+      'constructors', 'containers', 'algorithms', 'raii', 'exceptions',
+      'smart-pointers', 'copy-move', 'shared-ownership', 'polymorphism',
+      'operators', 'templates-concepts', 'const-safety', 'solid-patterns',
+      'project-engineering', 'threads']) {
+      expect(isBuiltTopic(slug)).toBe(true)
+    }
   })
 })
 

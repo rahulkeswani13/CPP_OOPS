@@ -15,13 +15,16 @@ describe('revised RAII lesson contract', () => {
     const parsed = parseLesson(raw);
     expect(parsed.levels.map((level) => level.level)).toEqual([1, 2, 3, 4]);
     const ids = parsed.levels.flatMap((level) => level.quizzes.map((quiz) => quiz.id));
-    expect(ids).toHaveLength(40);
+    expect(ids).toHaveLength(26);
     expect(ids.every(Boolean)).toBe(true);
     expect(new Set(ids).size).toBe(ids.length);
     const lesson = adaptLesson(parsed);
     expect(lesson.progressKey).toBe('raii@curriculum-v3');
     for (const section of lesson.sections) {
-      expect(section.quizzes).toHaveLength(10);
+      // Post-migration shape (lifetime/exception/unique rows homed to 06/10/11):
+      // L1:7, L2:8, L3:3, L4:8 (moves + lock-scope rows stay).
+      const expected = section.level === 'L1' ? 7 : section.level === 'L2' ? 8 : section.level === 'L3' ? 3 : 8;
+      expect(section.quizzes).toHaveLength(expected);
       const cap = section.level === 'L1' || section.level === 'L2' ? 200 : 400;
       expect(section.quizzes.every((quiz) => quiz.explanation.length > 0 && [...quiz.explanation].length <= cap)).toBe(true);
     }
@@ -51,7 +54,7 @@ describe('revised RAII lesson contract', () => {
   });
 
   it('preserves legacy lesson rendering and positional progress contracts', () => {
-    const lesson = adaptLesson(parseLesson(readFileSync('lessons/02-encapsulation.md', 'utf8')));
+    const lesson = adaptLesson(parseLesson(readFileSync('docs/archive/oop-thinking/02-encapsulation.md', 'utf8')));
     expect(lesson.progressKey).toBeUndefined();
     expect(lesson.sections[0].blocks).toBeUndefined();
     expect(lesson.sections[0].quizzes[0].id).toBeUndefined();

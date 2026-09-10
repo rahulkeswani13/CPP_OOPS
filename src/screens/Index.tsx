@@ -6,12 +6,27 @@ import { primerExercises } from '../practice/primer'
 import { controlFlowExercises } from '../practice/control-flow'
 import { functionsExercises } from '../practice/functions'
 import { headersExercises } from '../practice/headers'
+import { oopThinkingExercises } from '../practice/oop-thinking'
+import { constructorsExercises } from '../practice/constructors'
+import { containersExercises } from '../practice/containers'
+import { algorithmsExercises } from '../practice/algorithms'
+import { exceptionsExercises } from '../practice/exceptions'
+import { smartPointersExercises } from '../practice/smart-pointers'
+import { copyMoveExercises } from '../practice/copy-move'
+import { sharedOwnershipExercises } from '../practice/shared-ownership'
+import { polymorphismExercises } from '../practice/polymorphism'
+import { operatorsExercises } from '../practice/operators'
+import { templatesConceptsExercises } from '../practice/templates-concepts'
+import { constSafetyExercises } from '../practice/const-safety'
+import { solidPatternsExercises } from '../practice/solid-patterns'
+import { projectEngineeringExercises } from '../practice/project-engineering'
+import { threadsExercises } from '../practice/threads'
 import {
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
 } from '../curriculum/topic'
-import { countUnitsDone, controlFlowUnitId, curriculumUnitId, functionsUnitId, headersUnitId, primerUnitId, useQuizProgress } from '../progress'
+import { countUnitsDone, controlFlowUnitId, curriculumUnitId, functionsUnitId, headersUnitId, primerUnitId, oopThinkingUnitId, constructorsUnitId, containersUnitId, algorithmsUnitId, exceptionsUnitId, smartPointersUnitId, copyMoveUnitId, sharedOwnershipUnitId, polymorphismUnitId, operatorsUnitId, templatesConceptsUnitId, constSafetyUnitId, solidPatternsUnitId, projectEngineeringUnitId, threadsUnitId, useQuizProgress } from '../progress'
 
 export interface TopicEntry {
   slug: string
@@ -47,6 +62,21 @@ function exercisesForSlug(slug: string): readonly { directory: string; title: st
   if (slug === 'control-flow') return controlFlowExercises
   if (slug === 'functions') return functionsExercises
   if (slug === 'headers') return headersExercises
+  if (slug === 'oop-thinking') return oopThinkingExercises
+  if (slug === 'constructors') return constructorsExercises
+  if (slug === 'containers') return containersExercises
+  if (slug === 'algorithms') return algorithmsExercises
+  if (slug === 'exceptions') return exceptionsExercises
+  if (slug === 'smart-pointers') return smartPointersExercises
+  if (slug === 'copy-move') return copyMoveExercises
+  if (slug === 'shared-ownership') return sharedOwnershipExercises
+  if (slug === 'polymorphism') return polymorphismExercises
+  if (slug === 'operators') return operatorsExercises
+  if (slug === 'templates-concepts') return templatesConceptsExercises
+  if (slug === 'const-safety') return constSafetyExercises
+  if (slug === 'solid-patterns') return solidPatternsExercises
+  if (slug === 'project-engineering') return projectEngineeringExercises
+  if (slug === 'threads') return threadsExercises
   if (slug === 'raii') return raiiExercises
   return null
 }
@@ -56,6 +86,21 @@ function unitIdForSlug(slug: string, page: string, unit: string): string {
   if (slug === 'control-flow') return controlFlowUnitId(page, unit)
   if (slug === 'functions') return functionsUnitId(page, unit)
   if (slug === 'headers') return headersUnitId(page, unit)
+  if (slug === 'oop-thinking') return oopThinkingUnitId(page, unit)
+  if (slug === 'constructors') return constructorsUnitId(page, unit)
+  if (slug === 'containers') return containersUnitId(page, unit)
+  if (slug === 'algorithms') return algorithmsUnitId(page, unit)
+  if (slug === 'exceptions') return exceptionsUnitId(page, unit)
+  if (slug === 'smart-pointers') return smartPointersUnitId(page, unit)
+  if (slug === 'copy-move') return copyMoveUnitId(page, unit)
+  if (slug === 'shared-ownership') return sharedOwnershipUnitId(page, unit)
+  if (slug === 'polymorphism') return polymorphismUnitId(page, unit)
+  if (slug === 'operators') return operatorsUnitId(page, unit)
+  if (slug === 'templates-concepts') return templatesConceptsUnitId(page, unit)
+  if (slug === 'const-safety') return constSafetyUnitId(page, unit)
+  if (slug === 'solid-patterns') return solidPatternsUnitId(page, unit)
+  if (slug === 'project-engineering') return projectEngineeringUnitId(page, unit)
+  if (slug === 'threads') return threadsUnitId(page, unit)
   return curriculumUnitId(page, unit)
 }
 
@@ -98,7 +143,7 @@ export function headersBlendedPercent(): number {
 
 /** Slugs with a five-page curriculum screen (learning + practice). */
 function isFivePageSlug(slug: string): boolean {
-  return slug === 'raii' || slug === 'reading-primer' || slug === 'control-flow' || slug === 'functions' || slug === 'headers'
+  return getTopic(slug) !== undefined
 }
 
 function TopicLink({ slug, title, levels, order, built, needs }: TopicEntry): React.JSX.Element {
@@ -124,29 +169,9 @@ function TopicLink({ slug, title, levels, order, built, needs }: TopicEntry): Re
     >
       {title}
       <span className="mt-1 block text-sm text-mid">{levels}{suffix}</span>
-      {slug === 'raii' && (
+      {isFivePageSlug(slug) && (
         <span className="mt-1 block text-sm font-semibold text-accent" role="status">
-          {raiiBlendedPercent()}% complete · learning and practice
-        </span>
-      )}
-      {slug === 'reading-primer' && (
-        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
-          {primerBlendedPercent()}% complete · learning and practice
-        </span>
-      )}
-      {slug === 'control-flow' && (
-        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
-          {controlFlowBlendedPercent()}% complete · learning and practice
-        </span>
-      )}
-      {slug === 'functions' && (
-        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
-          {functionsBlendedPercent()}% complete · learning and practice
-        </span>
-      )}
-      {slug === 'headers' && (
-        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
-          {headersBlendedPercent()}% complete · learning and practice
+          {blendedPercent(slug)}% complete · learning and practice
         </span>
       )}
     </Link>
@@ -162,9 +187,8 @@ export default function Index() {
         Learn C++ OOPs, one topic at a time
       </h1>
       <p className="mt-3 max-w-[var(--measure)] text-mid">
-        Start with the introductory lessons. Five topics are built through L4
-        with runnable C++ practice; the rest of the twenty arrive in
-        curriculum order.
+        Start with the introductory lessons. All twenty topics are built through L4
+        with runnable C++ practice, in curriculum order.
       </p>
       {TOPICS.length === 0 ? (
         <p className="mt-8 rounded-[var(--radius)] border border-line bg-raised p-6 text-mid">
