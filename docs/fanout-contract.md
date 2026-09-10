@@ -499,6 +499,16 @@ for that topic only.
 
 ## §6 — Builder standing orders (paste verbatim into every wave dispatch)
 
+0. PLAN-THEN-SELF-GRILL (2 rounds, before any lesson prose): write a
+   `.hermes/plans/<slug>.md` mini-plan first — unit roster per §1 bullet,
+   exercise list with wrong-fix ideas, misconception-to-L3 mapping, and any
+   §2 term refinements (refinements apply to your topic only; never rewrite
+   shared terms). Then interrogate it twice: round 1 challenges every
+   structural choice with your recommendation; round 2 challenges sizes,
+   wording, and quiz-type mix. Lock every answer in a `Locked decisions`
+   section with one-clause reasons. Only then implement. A topic whose
+   mini-plan has no `Locked decisions` section is not ready to build.
+
 1. WRITE FIRST: at most 4 file reads before your first file write. Skim for spellings,
    then scaffold. Research that delays writing is the known failure mode — stage your
    questions in the files, not in your head.
