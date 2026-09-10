@@ -4,12 +4,14 @@ import { TOPICS as REGISTRY_TOPICS, getTopic, isBuiltTopic } from '../curriculum
 import { raiiExercises } from '../practice/raii'
 import { primerExercises } from '../practice/primer'
 import { controlFlowExercises } from '../practice/control-flow'
+import { functionsExercises } from '../practice/functions'
+import { headersExercises } from '../practice/headers'
 import {
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
 } from '../curriculum/topic'
-import { countUnitsDone, controlFlowUnitId, curriculumUnitId, primerUnitId, useQuizProgress } from '../progress'
+import { countUnitsDone, controlFlowUnitId, curriculumUnitId, functionsUnitId, headersUnitId, primerUnitId, useQuizProgress } from '../progress'
 
 export interface TopicEntry {
   slug: string
@@ -43,6 +45,8 @@ export const TOPICS: TopicEntry[] = [...REGISTRY_TOPICS]
 function exercisesForSlug(slug: string): readonly { directory: string; title: string }[] | null {
   if (slug === 'reading-primer') return primerExercises
   if (slug === 'control-flow') return controlFlowExercises
+  if (slug === 'functions') return functionsExercises
+  if (slug === 'headers') return headersExercises
   if (slug === 'raii') return raiiExercises
   return null
 }
@@ -50,6 +54,8 @@ function exercisesForSlug(slug: string): readonly { directory: string; title: st
 function unitIdForSlug(slug: string, page: string, unit: string): string {
   if (slug === 'reading-primer') return primerUnitId(page, unit)
   if (slug === 'control-flow') return controlFlowUnitId(page, unit)
+  if (slug === 'functions') return functionsUnitId(page, unit)
+  if (slug === 'headers') return headersUnitId(page, unit)
   return curriculumUnitId(page, unit)
 }
 
@@ -80,9 +86,19 @@ export function controlFlowBlendedPercent(): number {
   return blendedPercent('control-flow')
 }
 
+/** Blended functions curriculum completion (0–100): based on the current authored units. */
+export function functionsBlendedPercent(): number {
+  return blendedPercent('functions')
+}
+
+/** Blended headers curriculum completion (0–100): based on the current authored units. */
+export function headersBlendedPercent(): number {
+  return blendedPercent('headers')
+}
+
 /** Slugs with a five-page curriculum screen (learning + practice). */
 function isFivePageSlug(slug: string): boolean {
-  return slug === 'raii' || slug === 'reading-primer' || slug === 'control-flow'
+  return slug === 'raii' || slug === 'reading-primer' || slug === 'control-flow' || slug === 'functions' || slug === 'headers'
 }
 
 function TopicLink({ slug, title, levels, order, built, needs }: TopicEntry): React.JSX.Element {
@@ -123,6 +139,16 @@ function TopicLink({ slug, title, levels, order, built, needs }: TopicEntry): Re
           {controlFlowBlendedPercent()}% complete · learning and practice
         </span>
       )}
+      {slug === 'functions' && (
+        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
+          {functionsBlendedPercent()}% complete · learning and practice
+        </span>
+      )}
+      {slug === 'headers' && (
+        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
+          {headersBlendedPercent()}% complete · learning and practice
+        </span>
+      )}
     </Link>
   )
 }
@@ -136,7 +162,7 @@ export default function Index() {
         Learn C++ OOPs, one topic at a time
       </h1>
       <p className="mt-3 max-w-[var(--measure)] text-mid">
-        Start with the introductory lessons. Three topics are built through L4
+        Start with the introductory lessons. Five topics are built through L4
         with runnable C++ practice; the rest of the twenty arrive in
         curriculum order.
       </p>

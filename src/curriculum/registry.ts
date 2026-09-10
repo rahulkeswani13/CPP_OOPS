@@ -1,6 +1,8 @@
 import { getLesson } from '../lessons/load'
 import { primerExercises } from '../practice/primer'
 import { controlFlowExercises } from '../practice/control-flow'
+import { functionsExercises } from '../practice/functions'
+import { headersExercises } from '../practice/headers'
 import { raiiExercises } from '../practice/raii'
 
 export interface TopicEntry {
@@ -57,6 +59,8 @@ export function getTopic(slug: string): TopicEntry | undefined {
 function practiceCount(slug: string): number {
   if (slug === 'reading-primer') return primerExercises.length
   if (slug === 'control-flow') return controlFlowExercises.length
+  if (slug === 'functions') return functionsExercises.length
+  if (slug === 'headers') return headersExercises.length
   if (slug === 'raii') return raiiExercises.length
   return 0
 }

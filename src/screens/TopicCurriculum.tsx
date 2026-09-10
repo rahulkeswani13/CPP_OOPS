@@ -19,6 +19,8 @@ import { createPracticeArchive } from '../practice/archive'
 import type { PracticeFile } from '../practice/archive'
 import { primerExercises, primerFiles } from '../practice/primer'
 import { controlFlowExercises, controlFlowFiles } from '../practice/control-flow'
+import { functionsExercises, functionsFiles } from '../practice/functions'
+import { headersExercises, headersFiles } from '../practice/headers'
 import { raiiExercises } from '../practice/raii'
 import {
   PracticeDownloadButton as RaiiDownloadButton,
@@ -42,6 +44,8 @@ import {
   countUnitsDone,
   controlFlowUnitId,
   curriculumUnitId,
+  functionsUnitId,
+  headersUnitId,
   primerUnitId,
   setUnitDone,
   useQuizProgress,
@@ -157,10 +161,70 @@ const CONTROL_FLOW_CONFIG: SlugConfig = {
   legacyHashes: {},
 }
 
+const FUNCTIONS_CONFIG: SlugConfig = {
+  brand: 'Functions',
+  pagesLabel: 'Functions pages',
+  headingId: 'functions-page-heading',
+  meta: {
+    l1: {
+      heading: 'L1 — Signatures and borrowing',
+      intro: 'Tell declarations from definitions, parameters from arguments. Pass tiny values by copy and borrow text with const references.',
+    },
+    l2: {
+      heading: 'L2 — Trace calls and recursion',
+      intro: 'Follow values through nested calls and reference aliasing. Compare the same sum as a loop and as recursion with a base case.',
+    },
+    l3: {
+      heading: 'L3 — Diagnose lifetime breaks',
+      intro: 'Spot unbound references, reseat slips, dangling returns, borrows that outlive owners, and runaway recursion.',
+    },
+    l4: {
+      heading: 'L4 — Defend borrowing contracts',
+      intro: 'Choose value, borrow, or optional borrow for each input. Say who owns what, what may mutate, and how long each borrow lives.',
+    },
+    practice: {
+      heading: 'C++ Practice',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+    },
+  },
+  legacyHashes: {},
+}
+
+const HEADERS_CONFIG: SlugConfig = {
+  brand: 'Headers',
+  pagesLabel: 'Headers pages',
+  headingId: 'headers-page-heading',
+  meta: {
+    l1: {
+      heading: 'L1 — Translation units and headers',
+      intro: 'See what the compiler sees: one source file after includes expand. Declare in headers, define once, guard every header.',
+    },
+    l2: {
+      heading: 'L2 — Compiler versus linker errors',
+      intro: 'Read a missing declaration apart from an undefined reference. Reproduce both from the same two-file program.',
+    },
+    l3: {
+      heading: 'L3 — Diagnose header breaks',
+      intro: 'Spot duplicate definitions, guard collisions, transitive includes, and namespace pollution from headers.',
+    },
+    l4: {
+      heading: 'L4 — Design self-contained headers',
+      intro: 'Write headers that compile alone, keep one definition per program, and build a small multi-file project from a clean directory.',
+    },
+    practice: {
+      heading: 'C++ Practice',
+      intro: 'Downloadable multi-file C++20 exercises: compile each source file, then link. Nothing runs in this page — build locally.',
+    },
+  },
+  legacyHashes: {},
+}
+
 const TOPIC_CONFIGS: Record<string, SlugConfig> = {
   'reading-primer': READING_PRIMER_CONFIG,
   raii: RAII_CONFIG,
   'control-flow': CONTROL_FLOW_CONFIG,
+  functions: FUNCTIONS_CONFIG,
+  headers: HEADERS_CONFIG,
 }
 
 function configForSlug(slug: string): SlugConfig {
@@ -172,6 +236,8 @@ function configForSlug(slug: string): SlugConfig {
 function unitIdFor(slug: string, page: string, unit: string): string {
   if (slug === 'reading-primer') return primerUnitId(page, unit)
   if (slug === 'control-flow') return controlFlowUnitId(page, unit)
+  if (slug === 'functions') return functionsUnitId(page, unit)
+  if (slug === 'headers') return headersUnitId(page, unit)
   return curriculumUnitId(page, unit)
 }
 
@@ -185,6 +251,8 @@ interface CardExercise {
   objective: string
   hint: string
   rubric: string
+  /** Multi-line per-exercise build command (headers: compile each TU, then link). */
+  build?: string
 }
 
 interface TopicPracticeBundle {
@@ -195,6 +263,10 @@ interface TopicPracticeBundle {
   workDir: string
   tmpPrefix: string
   verifyCommand: string
+  /** Replaces the solution-caption tail (`self-contained, no extra headers`). */
+  solutionCaptionSuffix?: string
+  /** Replaces the `Every exercise file is self-contained…` setup sentence. */
+  setupSelfContained?: string
 }
 
 const PRIMER_PRACTICE: TopicPracticeBundle = {
@@ -217,10 +289,34 @@ const CONTROL_FLOW_PRACTICE: TopicPracticeBundle = {
   verifyCommand: 'npm run verify:control-flow',
 }
 
+const FUNCTIONS_PRACTICE: TopicPracticeBundle = {
+  exercises: functionsExercises,
+  files: functionsFiles,
+  practiceDir: 'functions',
+  tarName: 'functions-practice.tar',
+  workDir: 'functions-work',
+  tmpPrefix: 'functions',
+  verifyCommand: 'npm run verify:functions',
+}
+
+const HEADERS_PRACTICE: TopicPracticeBundle = {
+  exercises: headersExercises,
+  files: headersFiles,
+  practiceDir: 'headers',
+  tarName: 'headers-practice.tar',
+  workDir: 'headers-work',
+  tmpPrefix: 'headers',
+  verifyCommand: 'npm run verify:headers',
+  solutionCaptionSuffix: 'multi-file project, see its README for the build order',
+  setupSelfContained: 'Each exercise is a small multi-file project: headers plus sources, built by compiling every .cpp on its own and then linking. Each README lists the exact commands and names the stage every failure belongs to.',
+}
+
 /** Practice bundle for bundle-driven topics; null keeps the RAII path. */
 function bundleForSlug(slug: string): TopicPracticeBundle | null {
   if (slug === 'reading-primer') return PRIMER_PRACTICE
   if (slug === 'control-flow') return CONTROL_FLOW_PRACTICE
+  if (slug === 'functions') return FUNCTIONS_PRACTICE
+  if (slug === 'headers') return HEADERS_PRACTICE
   return null
 }
 
@@ -228,6 +324,8 @@ function bundleForSlug(slug: string): TopicPracticeBundle | null {
 function exercisesForTopic(slug: string): readonly { directory: string; title: string }[] {
   if (slug === 'reading-primer') return primerExercises
   if (slug === 'control-flow') return controlFlowExercises
+  if (slug === 'functions') return functionsExercises
+  if (slug === 'headers') return headersExercises
   return raiiExercises
 }
 
@@ -265,13 +363,15 @@ function TopicExerciseCard({ bundle, directory }: { bundle: TopicPracticeBundle;
   const exercise = bundle.exercises.find((e) => e.directory === directory)
   if (exercise === undefined) return null
   const source = bundle.files.find((file) => file.path === `practice/${bundle.practiceDir}/${exercise.directory}/solution.cpp`)
+  const buildCommand = exercise.build ?? `c++ -std=c++20 -Wall -Wextra -Wpedantic \\\n  practice/${bundle.practiceDir}/${exercise.directory}/starter.cpp \\\n  -o /tmp/${bundle.tmpPrefix}-${exercise.directory}\n/tmp/${bundle.tmpPrefix}-${exercise.directory}`
+  const solutionCaption = `${exercise.directory}/solution.cpp · ${bundle.solutionCaptionSuffix ?? 'self-contained, no extra headers'}`
   return (
     <section aria-labelledby={`practice-${exercise.directory}`} className="mt-8 border-b border-line pb-8">
       <h3 id={`practice-${exercise.directory}`} className="text-xl font-semibold">{exercise.title}</h3>
       <p className="mt-1 text-sm text-mid">After {exercise.level}</p>
       <p className="mt-3 max-w-[var(--measure)]">{exercise.objective}</p>
       <div className="mt-4">
-        <CodeBlock caption={`Terminal · ${exercise.title}`} code={`c++ -std=c++20 -Wall -Wextra -Wpedantic \\\n  practice/${bundle.practiceDir}/${exercise.directory}/starter.cpp \\\n  -o /tmp/${bundle.tmpPrefix}-${exercise.directory}\n/tmp/${bundle.tmpPrefix}-${exercise.directory}`} />
+        <CodeBlock caption={`Terminal · ${exercise.title}`} code={buildCommand} />
       </div>
       <p className="mt-3 max-w-[var(--measure)] text-sm text-mid">Read <code className="break-all">practice/${bundle.practiceDir}/{exercise.directory}/README.md</code> for the task and expected output. To compare the reference, replace <code>starter.cpp</code> with <code>solution.cpp</code> in the command.</p>
       <details className="mt-3">
@@ -281,7 +381,7 @@ function TopicExerciseCard({ bundle, directory }: { bundle: TopicPracticeBundle;
       <details>
         <summary className="min-h-[44px] cursor-pointer py-3">Solution and self-check: {exercise.title.toLowerCase()}</summary>
         <p className="mb-4 max-w-[var(--measure)]">{exercise.rubric}</p>
-        {source !== undefined && <CodeBlock code={source.content} caption={`${exercise.directory}/solution.cpp · self-contained, no extra headers`} />}
+        {source !== undefined && <CodeBlock code={source.content} caption={solutionCaption} />}
       </details>
     </section>
   )
@@ -291,7 +391,7 @@ function TopicSetupDetails({ bundle }: { bundle: TopicPracticeBundle }): ReactEl
   return (
     <details className="mt-4 border-b border-line pb-4">
       <summary className="min-h-[44px] cursor-pointer py-3 font-semibold">Set up and run locally</summary>
-      <p className="my-3 max-w-[var(--measure)]">If you already have the repository, run commands from its root. Otherwise, extract the download into a new folder and run commands there. Every exercise file is self-contained: no shared headers, no extra setup.</p>
+      <p className="my-3 max-w-[var(--measure)]">If you already have the repository, run commands from its root. Otherwise, extract the download into a new folder and run commands there. {bundle.setupSelfContained ?? 'Every exercise file is self-contained: no shared headers, no extra setup.'}</p>
       <CodeBlock caption="Terminal · extract the download" code={`mkdir ${bundle.workDir}\ncd ${bundle.workDir}\ntar -xf ../${bundle.tarName}`} />
       <p className="my-3 max-w-[var(--measure)]">Confirm your compiler with <code>c++ --version</code>. If it is missing, install your platform’s C++ toolchain: the Xcode command-line tools on macOS, <code>build-essential</code> (or your distro’s equivalent) on Linux, or g++ inside WSL on Windows. Each exercise README describes expected failures and the precise checks.</p>
       <p className="mt-3 max-w-[var(--measure)]">From the repository, <code>{bundle.verifyCommand}</code> verifies reference solutions, expected starter failures, and rejected wrong fixes. This command does not grade your edited starter; compile and run that file with the command under its exercise.</p>
@@ -482,6 +582,22 @@ function PracticeUnitView({
 }
 
 function ContinueNav({ slug }: { slug: string }): React.JSX.Element {
+  if (slug === 'functions') {
+    return (
+      <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
+        <Link to="/t/control-flow/practice" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Control-flow practice</Link>
+        <Link to="/t/headers" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Files and the build →</Link>
+      </nav>
+    )
+  }
+  if (slug === 'headers') {
+    return (
+      <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
+        <Link to="/t/functions/practice" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Functions practice</Link>
+        <Link to="/t/oop-thinking" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Thinking in objects →</Link>
+      </nav>
+    )
+  }
   if (slug === 'control-flow') {
     return (
       <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">

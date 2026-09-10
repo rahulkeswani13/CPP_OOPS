@@ -164,6 +164,8 @@ const COMPLETION_POLICY: Record<string, CompletionPolicy> = {
   raii: 'correct',
   'reading-primer': 'correct',
   'control-flow': 'correct',
+  functions: 'correct',
+  headers: 'correct',
 }
 
 export function policyForTopic(slug: string): CompletionPolicy {
@@ -195,6 +197,24 @@ export function primerUnitId(page: string, unit: string): string {
 /** Control-flow curriculum unit checkmark in its own namespace. */
 export function controlFlowUnitId(page: string, unit: string): string {
   return `${CONTROL_FLOW_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Namespace for functions curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const FUNCTIONS_CURRICULUM_NS = 'functions@curriculum-v1'
+
+/** Namespace for headers curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const HEADERS_CURRICULUM_NS = 'headers@curriculum-v1'
+
+/** Functions curriculum unit checkmark in its own namespace. */
+export function functionsUnitId(page: string, unit: string): string {
+  return `${FUNCTIONS_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Headers curriculum unit checkmark in its own namespace. */
+export function headersUnitId(page: string, unit: string): string {
+  return `${HEADERS_CURRICULUM_NS}#${page}#${unit}`
 }
 
 /** Correct-only unit checkmark. Idempotent — repeat correct submissions are

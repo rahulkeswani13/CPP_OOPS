@@ -16,7 +16,11 @@
     "check:sources": "tsx scripts/check-lesson-sources.ts",
     "verify:raii": "node --import tsx scripts/verify-raii-practice.ts && node --import tsx scripts/verify-raii-snippets.ts",
     "verify:primer": "node --import tsx scripts/verify-primer-practice.ts && node --import tsx scripts/verify-primer-snippets.ts",
-    "verify:control-flow": "node --import tsx scripts/verify-control-flow-practice.ts && node --import tsx scripts/verify-control-flow-snippets.ts"
+    "verify:control-flow": "node --import tsx scripts/verify-control-flow-practice.ts && node --import tsx scripts/verify-control-flow-snippets.ts",
+    "validate:functions": "tsx scripts/validate-functions-curriculum.ts",
+    "validate:headers": "tsx scripts/validate-headers-curriculum.ts",
+    "verify:functions": "node --import tsx scripts/verify-functions-practice.ts && node --import tsx scripts/verify-functions-snippets.ts",
+    "verify:headers": "node --import tsx scripts/verify-headers-practice.ts && node --import tsx scripts/verify-headers-snippets.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

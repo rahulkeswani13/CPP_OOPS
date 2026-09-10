@@ -18,11 +18,12 @@ describe('topic registry order', () => {
       'project-engineering', 'threads',
     ])
   })
-  it('marks only the three shipped five-page topics built', () => {
+  it('marks only the five shipped five-page topics built', () => {
     expect(isBuiltTopic('reading-primer')).toBe(true)
     expect(isBuiltTopic('control-flow')).toBe(true)
+    expect(isBuiltTopic('functions')).toBe(true)
     expect(isBuiltTopic('raii')).toBe(true)
-    expect(isBuiltTopic('functions')).toBe(false)
+    expect(isBuiltTopic('headers')).toBe(true)
     // Legacy L1-only lesson: present but not a shipped five-page topic.
     expect(isBuiltTopic('oop-thinking')).toBe(false)
   })
