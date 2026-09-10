@@ -4,12 +4,12 @@ Status: draft — `planned` unless the row's content renders at a live route tod
 `published` = renders at a real route today (`/t/reading-primer/*`, `/t/raii/*` five-page
 screens, or `/t/:slug` generic screen). Disposition is the migration intent for the
 target twenty-module plan in `docs/full-curriculum-plan.md`; Status is today's fact.
-Inventory basis (2026-09-09): `npm run validate` 15 files passed;
-`validate:primer` / `validate:raii` passed; `npm test` 5 files / 70 tests passed;
-`@id:` counts — `00-reading-primer.md`: 40, `04-raii.md`: 40, all 12 thin lessons: 0,
+Inventory basis (2026-09-09, extended with the control-flow build): `npm run validate` 16 files passed;
+`validate:primer` / `validate:raii` / `validate:control-flow` passed; `npm test` 6 files / 74 tests passed;
+`@id:` counts — `00-reading-primer.md`: 40, `04-raii.md`: 40, `14-control-flow.md`: 19, all 12 thin lessons: 0,
 `00-template-note.md`: 0. Thin lessons render but carry quizzes without stable IDs.
-`npm run check:sources` never run (opt-in, network-dependent) — no source URL below
-is claimed resolved. Every executable claim cites its `verify:*` snippet case or a UB
+`npm run check:sources` passed 2026-09-09 — every lesson link resolves with a live anchor,
+including all 14 control-flow Sources URLs (verified 200s before authoring; no `#fragment`s used). Every executable claim cites its `verify:*` snippet case or a UB
 classification with rule; nothing is verified-by-reading.
 
 | Objective ID | Home module | Depends on | Teaching units | Practice / project | Diagnostic / retrieval | Source URL + section | Verifier case or UB rationale | Disposition | Reason | Status |
@@ -26,8 +26,14 @@ classification with rule; nothing is verified-by-reading.
 
 ## Module 02 — Control flow and bounded iteration (`control-flow`)
 
-No existing content. Gap as prose: no lesson, units, practice, or verifier cases exist
-for branch/loop objectives; module 02 will be authored in target order (round 2+).
+| Objective ID | Home module | Depends on | Teaching units | Practice / project | Diagnostic / retrieval | Source URL + section | Verifier case or UB rationale | Disposition | Reason | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CTL-L1-branches | 02 | 01 | 14-control-flow.md L1 (3 quizzes: l1-else-if-picks-path; l1-switch-break; l1-enum-class-choices) | practice/control-flow: branch-decisions | mcq + predict + matching quizzes as listed; retrieval via CTL-L2-tracing | cppreference if; switch; enum + LearnCpp counterparts (per-unit Sources lines) | verify:control-flow l1-else-if-chain; l1-switch-jump; l1-enum-switch (all green, Apple clang 21, C++20) | retain | module-02 branch basics; usable as-is | published |
+| CTL-L1-loops | 02 | CTL-L1-branches | 14-control-flow.md L1 (3 quizzes: l1-while-finishes; l1-do-while-runs-once; l1-counted-for-continue) | practice/control-flow: two-loop-forms | predict quizzes as listed; invariant retrieval via CTL-L2-tracing and CTL-L4-defense | cppreference while; do; for; operator_incdec + LearnCpp counterparts | verify:control-flow l1-while-countdown; l1-do-while-once; l1-for-continue | retain | module-02 loop basics including invariant intro | published |
+| CTL-L2-tracing | 02 | CTL-L1-loops | 14-control-flow.md L2 (4 quizzes: l2-branch-boundary; l2-accumulator-sum; l2-nested-count; l2-termination-order) | practice/control-flow: branch-decisions; two-loop-forms | predict + ordering quizzes; termination-order as retrieval of the L1 invariant | cppreference if; for; while + LearnCpp counterparts | verify:control-flow l2-branch-boundary; l2-accumulator; l2-nested-count; l2-termination-order | retain | hand-tracing branches, accumulators, nesting, and termination is the module-02 L2 skill | published |
+| CTL-L3-diagnosis | 02 | CTL-L2-tracing | 14-control-flow.md L3 (5 quizzes: l3-off-by-one-fencepost; l3-stray-semicolon; l3-switch-fallthrough; l3-assign-in-condition; l3-no-progress-loop) | practice/control-flow: boundary-repair | bugspot quizzes as listed | cppreference for; if; switch; while + LearnCpp counterparts | verify:control-flow l3-off-by-one, l3-stray-semicolon, l3-switch-fallthrough, l3-assign-in-condition (each broken behavior + repaired control, all green); no-progress classification: body never moves n toward false per the while rule (diagnosis only, never run), repair case l3-no-progress-repair green | retain | all five required module-02 diagnoses | published |
+| CTL-L4-defense | 02 | CTL-L2-tracing | 14-control-flow.md L4 (4 quizzes: l4-guard-continue; l4-while-or-for; l4-count-real-work; l4-exit-task-proof) | practice/control-flow: termination-proof; two-loop-forms | scenario + predict quizzes; exit-task rubric as retrieval of L1–L3 | cppreference for; while; if + LearnCpp counterparts; range-for named once as a module-07 next step, never used | verify:control-flow l4-guard-continue; l4-triangular-count; l4-exit-fee; l4-exit-empty | retain | guard/loop-choice defense plus honest work counting plus exit evidence | published |
+| CTL-PRACTICE-core | 02 | CTL-L1-loops | none (practice-only row) | practice/control-flow: branch-decisions; boundary-repair; two-loop-forms; termination-proof | practice checks + wrong-fix rejection in verify:control-flow | per-exercise READMEs | verify:control-flow practice suite 16/16 (solutions print PASS; starters + 8 wrong fixes rejected) | retain | runnable today at module-02 depth; inputs hardcoded per plan lock (no cin/argv) | published |
 
 | Objective ID | Home module | Depends on | Teaching units | Practice / project | Diagnostic / retrieval | Source URL + section | Verifier case or UB rationale | Disposition | Reason | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

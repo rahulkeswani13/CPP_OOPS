@@ -1,8 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import { getLesson } from '../src/lessons/load'
 import { buildLearningUnits, buildPracticeUnits } from '../src/curriculum/topic'
+import { getTopic, TOPICS, isBuiltTopic } from '../src/curriculum/registry'
 import { primerExercises } from '../src/practice/primer'
 import { raiiExercises } from '../src/practice/raii'
+
+describe('topic registry order', () => {
+  it('registers control-flow second with reading-primer as prerequisite', () => {
+    expect(getTopic('control-flow')).toMatchObject({ order: 2, prerequisites: ['reading-primer'] })
+  })
+  it('registers all twenty curriculum slugs in plan order', () => {
+    expect(TOPICS.map((t) => t.slug)).toEqual([
+      'reading-primer', 'control-flow', 'functions', 'headers', 'oop-thinking',
+      'constructors', 'containers', 'algorithms', 'raii', 'exceptions',
+      'smart-pointers', 'copy-move', 'shared-ownership', 'polymorphism',
+      'operators', 'templates-concepts', 'const-safety', 'solid-patterns',
+      'project-engineering', 'threads',
+    ])
+  })
+  it('marks only the three shipped five-page topics built', () => {
+    expect(isBuiltTopic('reading-primer')).toBe(true)
+    expect(isBuiltTopic('control-flow')).toBe(true)
+    expect(isBuiltTopic('raii')).toBe(true)
+    expect(isBuiltTopic('functions')).toBe(false)
+    // Legacy L1-only lesson: present but not a shipped five-page topic.
+    expect(isBuiltTopic('oop-thinking')).toBe(false)
+  })
+})
 
 describe('generic topic framework', () => {
   it('builds identical primer learning units to the legacy builder', async () => {

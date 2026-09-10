@@ -16,7 +16,9 @@ import CodeBlock from '../components/CodeBlock'
 import { QuizRenderer, renderBody } from './Topic'
 import TopicPage from './TopicPage'
 import { createPracticeArchive } from '../practice/archive'
+import type { PracticeFile } from '../practice/archive'
 import { primerExercises, primerFiles } from '../practice/primer'
+import { controlFlowExercises, controlFlowFiles } from '../practice/control-flow'
 import { raiiExercises } from '../practice/raii'
 import {
   PracticeDownloadButton as RaiiDownloadButton,
@@ -35,9 +37,10 @@ import {
   type LearningPage,
   type TopicPage as CurriculumPage,
 } from '../curriculum/topic'
-import { getTopic } from '../curriculum/registry'
+import { isBuiltTopic } from '../curriculum/registry'
 import {
   countUnitsDone,
+  controlFlowUnitId,
   curriculumUnitId,
   primerUnitId,
   setUnitDone,
@@ -125,37 +128,128 @@ const RAII_CONFIG: SlugConfig = {
   },
 }
 
+const CONTROL_FLOW_CONFIG: SlugConfig = {
+  brand: 'Control flow',
+  pagesLabel: 'Control-flow pages',
+  headingId: 'control-flow-page-heading',
+  meta: {
+    l1: {
+      heading: 'L1 — Branch and loop basics',
+      intro: 'Pick paths with else-if, switch, and enum class choices. Repeat work with while, do-while, and counted for loops that always finish.',
+    },
+    l2: {
+      heading: 'L2 — Trace decisions and laps',
+      intro: 'Hand-trace boundary branches, accumulators, nested loops, and termination. Predict first, then check.',
+    },
+    l3: {
+      heading: 'L3 — Diagnose loop defects',
+      intro: 'Spot off-by-one counts, stray semicolons, switch fallthrough, assignment in conditions, and loops with no progress.',
+    },
+    l4: {
+      heading: 'L4 — Defend loop choices',
+      intro: 'Flatten nesting with guards, pick while or for on purpose, count real work honestly, and prove a small program.',
+    },
+    practice: {
+      heading: 'C++ Practice',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+    },
+  },
+  legacyHashes: {},
+}
+
+const TOPIC_CONFIGS: Record<string, SlugConfig> = {
+  'reading-primer': READING_PRIMER_CONFIG,
+  raii: RAII_CONFIG,
+  'control-flow': CONTROL_FLOW_CONFIG,
+}
+
 function configForSlug(slug: string): SlugConfig {
-  return slug === 'reading-primer' ? READING_PRIMER_CONFIG : RAII_CONFIG
+  return TOPIC_CONFIGS[slug] ?? RAII_CONFIG
 }
 
 /** Stable progress key for a unit. Namespaces are per-topic and never renamed
  *  so checkmarks saved by the legacy screens keep counting here. */
 function unitIdFor(slug: string, page: string, unit: string): string {
-  return slug === 'reading-primer' ? primerUnitId(page, unit) : curriculumUnitId(page, unit)
+  if (slug === 'reading-primer') return primerUnitId(page, unit)
+  if (slug === 'control-flow') return controlFlowUnitId(page, unit)
+  return curriculumUnitId(page, unit)
 }
 
 const PAGE_ORDER: readonly CurriculumPage[] = TOPIC_PAGES
 
-/** Primer practice download + exercise card, mirroring the RAII practice
- *  components against the primer registry. */
-function PrimerDownloadButton(): ReactElement {
+/** One topic's downloadable practice bundle: exercises plus raw files. */
+interface CardExercise {
+  directory: string
+  title: string
+  level: string
+  objective: string
+  hint: string
+  rubric: string
+}
+
+interface TopicPracticeBundle {
+  exercises: readonly CardExercise[]
+  files: readonly PracticeFile[]
+  practiceDir: string
+  tarName: string
+  workDir: string
+  tmpPrefix: string
+  verifyCommand: string
+}
+
+const PRIMER_PRACTICE: TopicPracticeBundle = {
+  exercises: primerExercises,
+  files: primerFiles,
+  practiceDir: 'primer',
+  tarName: 'primer-practice.tar',
+  workDir: 'primer-work',
+  tmpPrefix: 'primer',
+  verifyCommand: 'npm run verify:primer',
+}
+
+const CONTROL_FLOW_PRACTICE: TopicPracticeBundle = {
+  exercises: controlFlowExercises,
+  files: controlFlowFiles,
+  practiceDir: 'control-flow',
+  tarName: 'control-flow-practice.tar',
+  workDir: 'control-flow-work',
+  tmpPrefix: 'control-flow',
+  verifyCommand: 'npm run verify:control-flow',
+}
+
+/** Practice bundle for bundle-driven topics; null keeps the RAII path. */
+function bundleForSlug(slug: string): TopicPracticeBundle | null {
+  if (slug === 'reading-primer') return PRIMER_PRACTICE
+  if (slug === 'control-flow') return CONTROL_FLOW_PRACTICE
+  return null
+}
+
+/** Exercises for the learning/practice unit builders (directory + title). */
+function exercisesForTopic(slug: string): readonly { directory: string; title: string }[] {
+  if (slug === 'reading-primer') return primerExercises
+  if (slug === 'control-flow') return controlFlowExercises
+  return raiiExercises
+}
+
+/** Topic practice download, driven by the topic's bundle (replaces the old
+ *  primer-only button; the RAII download keeps its own component). */
+function TopicDownloadButton({ bundle }: { bundle: TopicPracticeBundle }): ReactElement {
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
   function download(): void {
     try {
-      const archive = createPracticeArchive(primerFiles)
+      const archive = createPracticeArchive(bundle.files)
       const url = URL.createObjectURL(new Blob([new Uint8Array(archive)], { type: 'application/x-tar' }))
       const link = document.createElement('a')
       link.href = url
-      link.download = 'primer-practice.tar'
+      link.download = bundle.tarName
       document.body.append(link)
       link.click()
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
       setDownloadError(null)
     } catch {
-      setDownloadError('The download could not start. The practice files are also in practice/primer in the repository.')
+      setDownloadError(`The download could not start. The practice files are also in practice/${bundle.practiceDir} in the repository.`)
     }
   }
 
@@ -167,19 +261,19 @@ function PrimerDownloadButton(): ReactElement {
   )
 }
 
-function PrimerExerciseCard({ directory }: { directory: string }): ReactElement | null {
-  const exercise = primerExercises.find((e) => e.directory === directory)
+function TopicExerciseCard({ bundle, directory }: { bundle: TopicPracticeBundle; directory: string }): ReactElement | null {
+  const exercise = bundle.exercises.find((e) => e.directory === directory)
   if (exercise === undefined) return null
-  const source = primerFiles.find((file) => file.path === `practice/primer/${exercise.directory}/solution.cpp`)
+  const source = bundle.files.find((file) => file.path === `practice/${bundle.practiceDir}/${exercise.directory}/solution.cpp`)
   return (
     <section aria-labelledby={`practice-${exercise.directory}`} className="mt-8 border-b border-line pb-8">
       <h3 id={`practice-${exercise.directory}`} className="text-xl font-semibold">{exercise.title}</h3>
       <p className="mt-1 text-sm text-mid">After {exercise.level}</p>
       <p className="mt-3 max-w-[var(--measure)]">{exercise.objective}</p>
       <div className="mt-4">
-        <CodeBlock caption={`Terminal · ${exercise.title}`} code={`c++ -std=c++20 -Wall -Wextra -Wpedantic \\\n  practice/primer/${exercise.directory}/starter.cpp \\\n  -o /tmp/primer-${exercise.directory}\n/tmp/primer-${exercise.directory}`} />
+        <CodeBlock caption={`Terminal · ${exercise.title}`} code={`c++ -std=c++20 -Wall -Wextra -Wpedantic \\\n  practice/${bundle.practiceDir}/${exercise.directory}/starter.cpp \\\n  -o /tmp/${bundle.tmpPrefix}-${exercise.directory}\n/tmp/${bundle.tmpPrefix}-${exercise.directory}`} />
       </div>
-      <p className="mt-3 max-w-[var(--measure)] text-sm text-mid">Read <code className="break-all">practice/primer/{exercise.directory}/README.md</code> for the task and expected output. To compare the reference, replace <code>starter.cpp</code> with <code>solution.cpp</code> in the command.</p>
+      <p className="mt-3 max-w-[var(--measure)] text-sm text-mid">Read <code className="break-all">practice/${bundle.practiceDir}/{exercise.directory}/README.md</code> for the task and expected output. To compare the reference, replace <code>starter.cpp</code> with <code>solution.cpp</code> in the command.</p>
       <details className="mt-3">
         <summary className="min-h-[44px] cursor-pointer py-3">Hint for {exercise.title.toLowerCase()}</summary>
         <p className="max-w-[var(--measure)] text-mid">{exercise.hint}</p>
@@ -193,16 +287,29 @@ function PrimerExerciseCard({ directory }: { directory: string }): ReactElement 
   )
 }
 
-function PrimerSetupDetails(): ReactElement {
+function TopicSetupDetails({ bundle }: { bundle: TopicPracticeBundle }): ReactElement {
   return (
     <details className="mt-4 border-b border-line pb-4">
       <summary className="min-h-[44px] cursor-pointer py-3 font-semibold">Set up and run locally</summary>
       <p className="my-3 max-w-[var(--measure)]">If you already have the repository, run commands from its root. Otherwise, extract the download into a new folder and run commands there. Every exercise file is self-contained: no shared headers, no extra setup.</p>
-      <CodeBlock caption="Terminal · extract the download" code={'mkdir primer-work\ncd primer-work\ntar -xf ../primer-practice.tar'} />
+      <CodeBlock caption="Terminal · extract the download" code={`mkdir ${bundle.workDir}\ncd ${bundle.workDir}\ntar -xf ../${bundle.tarName}`} />
       <p className="my-3 max-w-[var(--measure)]">Confirm your compiler with <code>c++ --version</code>. If it is missing, install your platform’s C++ toolchain: the Xcode command-line tools on macOS, <code>build-essential</code> (or your distro’s equivalent) on Linux, or g++ inside WSL on Windows. Each exercise README describes expected failures and the precise checks.</p>
-      <p className="mt-3 max-w-[var(--measure)]">From the repository, <code>npm run verify:primer</code> verifies reference solutions, expected starter failures, and rejected wrong fixes. This command does not grade your edited starter; compile and run that file with the command under its exercise.</p>
+      <p className="mt-3 max-w-[var(--measure)]">From the repository, <code>{bundle.verifyCommand}</code> verifies reference solutions, expected starter failures, and rejected wrong fixes. This command does not grade your edited starter; compile and run that file with the command under its exercise.</p>
     </details>
   )
+}
+
+/** Setup + download for a bundle-driven slug; RAII keeps its own components. */
+function SetupDetailsForSlug({ slug }: { slug: string }): ReactElement {
+  const bundle = bundleForSlug(slug)
+  if (bundle !== null) return <TopicSetupDetails bundle={bundle} />
+  return <RaiiSetupDetails />
+}
+
+function DownloadButtonForSlug({ slug }: { slug: string }): ReactElement {
+  const bundle = bundleForSlug(slug)
+  if (bundle !== null) return <TopicDownloadButton bundle={bundle} />
+  return <RaiiDownloadButton />
 }
 
 function sectionForPage(lesson: ViewLesson, page: LearningPage): LessonSection | undefined {
@@ -331,12 +438,13 @@ function PracticeUnitView({
 }): React.JSX.Element | null {
   useQuizProgress()
   const key = unitIdFor(slug, 'practice', exerciseId)
-  if (slug === 'reading-primer') {
-    const exercise = primerExercises.find((e) => e.directory === exerciseId)
+  const bundle = bundleForSlug(slug)
+  if (bundle !== null) {
+    const exercise = bundle.exercises.find((e) => e.directory === exerciseId)
     if (exercise === undefined) return null
     return (
       <div className="mt-8">
-        <PrimerExerciseCard directory={exercise.directory} />
+        <TopicExerciseCard bundle={bundle} directory={exercise.directory} />
         <label className="mt-4 flex min-h-[44px] w-fit cursor-pointer items-center gap-2 rounded-[var(--radius)] border border-line bg-raised px-4">
           <input
             type="checkbox"
@@ -374,6 +482,14 @@ function PracticeUnitView({
 }
 
 function ContinueNav({ slug }: { slug: string }): React.JSX.Element {
+  if (slug === 'control-flow') {
+    return (
+      <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
+        <Link to="/t/reading-primer/practice" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Primer practice</Link>
+        <Link to="/t/oop-thinking" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Thinking in objects →</Link>
+      </nav>
+    )
+  }
   return (
     <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
       {slug === 'reading-primer' ? (
@@ -398,7 +514,9 @@ export default function TopicCurriculum({ slug }: { slug: string }): React.JSX.E
   const headingRef = useRef<HTMLHeadingElement>(null)
   useQuizProgress()
 
-  if (getTopic(slug) === undefined) {
+  // Unbuilt curriculum rows and unknown slugs keep the legacy screens; only
+  // shipped five-page topics render here.
+  if (!isBuiltTopic(slug)) {
     return <TopicPage />
   }
   const config = configForSlug(slug)
@@ -410,7 +528,7 @@ export default function TopicCurriculum({ slug }: { slug: string }): React.JSX.E
 
   const lesson = getLesson(slug)
   const learning = lesson !== undefined ? buildLearningUnits(lesson).learning : []
-  const practice = buildPracticeUnits(slug === 'reading-primer' ? primerExercises : raiiExercises).units
+  const practice = buildPracticeUnits(exercisesForTopic(slug)).units
 
   const pageUnits: Array<{ id: string; title: string }> = page === 'practice'
     ? practice.map((u) => ({ id: u.id, title: u.title }))
@@ -476,8 +594,8 @@ export default function TopicCurriculum({ slug }: { slug: string }): React.JSX.E
       <PageNav slug={slug} counts={counts} totals={totals} />
       {page === 'practice' && (
         <>
-          {slug === 'reading-primer' ? <PrimerSetupDetails /> : <RaiiSetupDetails />}
-          <div className="mt-2">{slug === 'reading-primer' ? <PrimerDownloadButton /> : <RaiiDownloadButton />}</div>
+          <SetupDetailsForSlug slug={slug} />
+          <div className="mt-2"><DownloadButtonForSlug slug={slug} /></div>
         </>
       )}
       {current === null ? (
@@ -535,21 +653,21 @@ export function LegacyTopicRedirect({ slug }: { slug: string }): React.JSX.Eleme
   return <Navigate to={`/t/${slug}/${page}`} replace />
 }
 
-/** Route element for `/t/:slug`: registry topics redirect to their first
+/** Route element for `/t/:slug`: built topics redirect to their first
  *  page (hash-preserving); every other slug keeps the legacy topic screen. */
 export function TopicRedirect(): React.JSX.Element {
   const { slug } = useParams()
-  if (slug === undefined || getTopic(slug) === undefined) {
+  if (slug === undefined || !isBuiltTopic(slug)) {
     return <TopicPage />
   }
   return <LegacyTopicRedirect slug={slug} />
 }
 
-/** Route element for `/t/:slug/:page`: registry topics render the shared
+/** Route element for `/t/:slug/:page`: built topics render the shared
  *  screen; unknown slugs keep the existing not-found placeholder. */
 export function TopicCurriculumPage(): React.JSX.Element {
   const { slug } = useParams()
-  if (slug === undefined || getTopic(slug) === undefined) {
+  if (slug === undefined || !isBuiltTopic(slug)) {
     return <TopicPage />
   }
   return <TopicCurriculum slug={slug} />

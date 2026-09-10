@@ -155,14 +155,15 @@ export function countQuizAnswered(ids: readonly string[]): number {
   return n
 }
 
-/** Completion policy per topic slug. RAII and reading-primer use
- *  correct-only completion; every other topic stays attempt-based.
+/** Completion policy per topic slug. RAII, reading-primer, and control-flow
+ *  use correct-only completion; every other topic stays attempt-based.
  *  Migrating another topic later is a one-line change to this table. */
 export type CompletionPolicy = 'attempt' | 'correct'
 
 const COMPLETION_POLICY: Record<string, CompletionPolicy> = {
   raii: 'correct',
   'reading-primer': 'correct',
+  'control-flow': 'correct',
 }
 
 export function policyForTopic(slug: string): CompletionPolicy {
@@ -178,6 +179,10 @@ export const RAII_CURRICULUM_NS = 'raii@curriculum-v3'
  *  counted, exactly like the RAII namespaces above. */
 export const PRIMER_CURRICULUM_NS = 'reading-primer@curriculum-v1'
 
+/** Namespace for control-flow curriculum-v1 unit checkmarks. Per-topic
+ *  namespaces are never renamed so saved checkmarks survive. */
+export const CONTROL_FLOW_CURRICULUM_NS = 'control-flow@curriculum-v1'
+
 export function curriculumUnitId(page: string, unit: string): string {
   return `${RAII_CURRICULUM_NS}#${page}#${unit}`
 }
@@ -185,6 +190,11 @@ export function curriculumUnitId(page: string, unit: string): string {
 /** Reading-primer curriculum unit checkmark in its own namespace. */
 export function primerUnitId(page: string, unit: string): string {
   return `${PRIMER_CURRICULUM_NS}#${page}#${unit}`
+}
+
+/** Control-flow curriculum unit checkmark in its own namespace. */
+export function controlFlowUnitId(page: string, unit: string): string {
+  return `${CONTROL_FLOW_CURRICULUM_NS}#${page}#${unit}`
 }
 
 /** Correct-only unit checkmark. Idempotent — repeat correct submissions are

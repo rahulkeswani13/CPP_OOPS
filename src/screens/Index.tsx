@@ -1,36 +1,56 @@
 import { Link } from 'react-router-dom'
-import { getLesson, getLessons } from '../lessons/load'
+import { getLesson } from '../lessons/load'
+import { TOPICS as REGISTRY_TOPICS, getTopic, isBuiltTopic } from '../curriculum/registry'
 import { raiiExercises } from '../practice/raii'
 import { primerExercises } from '../practice/primer'
+import { controlFlowExercises } from '../practice/control-flow'
 import {
   allUnitKeys,
   buildLearningUnits,
   buildPracticeUnits,
 } from '../curriculum/topic'
-import { countUnitsDone, curriculumUnitId, primerUnitId, useQuizProgress } from '../progress'
+import { countUnitsDone, controlFlowUnitId, curriculumUnitId, primerUnitId, useQuizProgress } from '../progress'
 
 export interface TopicEntry {
   slug: string
   title: string
   levels: string
+  order: number
+  built: boolean
+  /** Curriculum order of the prerequisite topic; 0 when there is none. */
+  needs: number
 }
 
-export const TOPICS: TopicEntry[] = getLessons().map((e) => ({
-  slug: e.slug,
-  title: e.title,
-  levels: e.lesson.sections.map((section) => section.level).join(', '),
-}))
+/** All twenty curriculum topics in order. Built topics link to their
+ *  five-page screens; the rest render gray until they ship. */
+export const TOPICS: TopicEntry[] = [...REGISTRY_TOPICS]
+  .sort((a, b) => a.order - b.order)
+  .map((t) => {
+    const lesson = getLesson(t.slug)
+    const first = t.prerequisites[0]
+    return {
+      slug: t.slug,
+      title: t.title,
+      levels: lesson !== undefined ? lesson.sections.map((section) => section.level).join(', ') : '',
+      order: t.order,
+      built: isBuiltTopic(t.slug),
+      needs: first === undefined ? 0 : (getTopic(first)?.order ?? 0),
+    }
+  })
 
 /** Practice registry per five-page topic slug. Progress namespaces stay
  *  per-topic (see src/progress.ts) so saved checkmarks keep counting. */
 function exercisesForSlug(slug: string): readonly { directory: string; title: string }[] | null {
   if (slug === 'reading-primer') return primerExercises
+  if (slug === 'control-flow') return controlFlowExercises
   if (slug === 'raii') return raiiExercises
   return null
 }
 
 function unitIdForSlug(slug: string, page: string, unit: string): string {
-  return slug === 'reading-primer' ? primerUnitId(page, unit) : curriculumUnitId(page, unit)
+  if (slug === 'reading-primer') return primerUnitId(page, unit)
+  if (slug === 'control-flow') return controlFlowUnitId(page, unit)
+  return curriculumUnitId(page, unit)
 }
 
 /** Blended curriculum completion (0–100) for a five-page topic slug,
@@ -55,9 +75,32 @@ export function primerBlendedPercent(): number {
   return blendedPercent('reading-primer')
 }
 
-function TopicLink({ slug, title, levels }: TopicEntry): React.JSX.Element {
-  const to = slug === 'raii' ? '/t/raii/l1' : slug === 'reading-primer' ? '/t/reading-primer/l1' : `/t/${slug}`
-  const suffix = slug === 'raii' || slug === 'reading-primer' ? ' · C++ practice' : ''
+/** Blended control-flow curriculum completion (0–100): based on the current authored units. */
+export function controlFlowBlendedPercent(): number {
+  return blendedPercent('control-flow')
+}
+
+/** Slugs with a five-page curriculum screen (learning + practice). */
+function isFivePageSlug(slug: string): boolean {
+  return slug === 'raii' || slug === 'reading-primer' || slug === 'control-flow'
+}
+
+function TopicLink({ slug, title, levels, order, built, needs }: TopicEntry): React.JSX.Element {
+  if (!built) {
+    return (
+      <div
+        aria-disabled="true"
+        className="block min-h-[44px] rounded-[var(--radius)] border border-line bg-raised p-4 opacity-60"
+      >
+        {title}
+        <span className="mt-1 block text-sm text-mid">
+          Topic {order} of 20 · Coming soon{needs > 0 ? ` · After Topic ${needs}` : ''}
+        </span>
+      </div>
+    )
+  }
+  const to = isFivePageSlug(slug) ? `/t/${slug}/l1` : `/t/${slug}`
+  const suffix = isFivePageSlug(slug) ? ' · C++ practice' : ''
   return (
     <Link
       to={to}
@@ -75,6 +118,11 @@ function TopicLink({ slug, title, levels }: TopicEntry): React.JSX.Element {
           {primerBlendedPercent()}% complete · learning and practice
         </span>
       )}
+      {slug === 'control-flow' && (
+        <span className="mt-1 block text-sm font-semibold text-accent" role="status">
+          {controlFlowBlendedPercent()}% complete · learning and practice
+        </span>
+      )}
     </Link>
   )
 }
@@ -88,9 +136,9 @@ export default function Index() {
         Learn C++ OOPs, one topic at a time
       </h1>
       <p className="mt-3 max-w-[var(--measure)] text-mid">
-        Start with the introductory lessons. The reading primer and RAII now
-        continue through L4 with runnable C++ practice; the other topics
-        currently cover L1.
+        Start with the introductory lessons. Three topics are built through L4
+        with runnable C++ practice; the rest of the twenty arrive in
+        curriculum order.
       </p>
       {TOPICS.length === 0 ? (
         <p className="mt-8 rounded-[var(--radius)] border border-line bg-raised p-6 text-mid">
@@ -101,7 +149,7 @@ export default function Index() {
         <ul className="mt-8 grid gap-3">
           {TOPICS.map((t) => (
             <li key={t.slug}>
-              <TopicLink slug={t.slug} title={t.title} levels={t.levels} />
+              <TopicLink slug={t.slug} title={t.title} levels={t.levels} order={t.order} built={t.built} needs={t.needs} />
             </li>
           ))}
         </ul>
