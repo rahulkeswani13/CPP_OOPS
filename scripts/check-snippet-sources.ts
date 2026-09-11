@@ -29,7 +29,6 @@ function collect(): Entry[] {
     const { lesson } = buildLesson(readFileSync(lessonFile, 'utf8'))
     if (lesson === null) continue
     const topic = lesson.frontmatter.id
-    if (topic === 'template-note') continue
     const runnable: string[] = []
     const quizIds = new Set<string>()
     for (const level of lesson.levels) {

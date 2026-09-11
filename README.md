@@ -40,7 +40,7 @@ all topics are implemented.
 - `src/practice/` — practice registries + `.tar` download (`primer.ts`, `raii.ts`, `archive.ts`)
 - `src/components/` — quiz + code components
 - `src/progress.ts` — localStorage checkmarks, schema version 1
-- `lessons/` — 20 built lesson markdown sources plus `00-template-note.md` (authoring template, excluded from the build)
+- `lessons/` — 20 built lesson markdown sources
 - `practice/<topic>/` — runnable starters, solutions, wrong-fix reject cases and deterministic checks for each of the 20 topics
 - `scripts/` — validators, source checker, C++ verifiers
 - `tests/` — unit + e2e

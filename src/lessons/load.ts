@@ -32,7 +32,6 @@ export function getLessons(): LessonEntry[] {
     } catch {
       continue;
     }
-    if (parsed.frontmatter.id === 'template-note') continue;
     entries.push({
       slug: parsed.frontmatter.id,
       title: parsed.frontmatter.title,
