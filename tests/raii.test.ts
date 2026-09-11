@@ -54,7 +54,32 @@ describe('revised RAII lesson contract', () => {
   });
 
   it('preserves legacy lesson rendering and positional progress contracts', () => {
-    const lesson = adaptLesson(parseLesson(readFileSync('docs/archive/oop-thinking/02-encapsulation.md', 'utf8')));
+    // Synthetic legacy-format lesson (pre-@id, positional progress): fixtures
+    // belong to the tests — never point them at the archive folder or lesson prose.
+    const legacy = `---
+id: legacy-lesson
+title: Legacy lesson
+order: 1
+objectives:
+  - Show a pre-migration lesson still renders.
+---
+
+## L1
+
+### section: Old shape
+
+Prose without stable ids, the way lessons looked before the migration.
+
+**Sources:** [Example](https://example.org/legacy) · [Second](https://example.org/second)
+
+### quiz:mcq: A plain question
+
+- [x] Synthetic fixture
+- [ ] Archived prose
+
+> Tests own their fixtures.
+`;
+    const lesson = adaptLesson(parseLesson(legacy));
     expect(lesson.progressKey).toBeUndefined();
     expect(lesson.sections[0].blocks).toBeUndefined();
     expect(lesson.sections[0].quizzes[0].id).toBeUndefined();

@@ -36,6 +36,7 @@ Use the plan for scope/sequence and the SOP for evidence and migration.
 - **NEVER run `git commit`, `git push`, or any git-mutating command.** Working tree stays uncommitted.
 - **There is no CI and there will not be any.** Quality gates are local: run `npm run check:fast` before every commit and `npm run check:all` before a content merge. Nothing may add a `.github/` workflow — CI on a private repo bills overage.
 - **Never touch `RAG_game`.** Tokens in `RAG_game/src/index.css` are reference only — do not copy game systems.
+- **History is not infrastructure.** No code, test, or gate may read `docs/archive/` — it stays sweepable at any time. Test fixtures live with their tests.
 - TypeScript strict; no `any`; exports typed.
 - Copy caps: prompts ≤280 chars, explanations ≤200 chars.
 - a11y floor: ≥44px targets, visible focus, keyboard-usable, `prefers-reduced-motion` respected.

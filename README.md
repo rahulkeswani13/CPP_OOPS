@@ -10,7 +10,7 @@ with flexible lesson sizes and cumulative projects. This is a plan, not a claim 
 all topics are implemented.
 
 - [Curriculum plan](docs/full-curriculum-plan.md): sequence, objectives, projects and migration.
-- [Implementation plan](docs/implementation-plan.md): build order — coverage map, shared topic framework, then topics in order.
+- [Implementation plan](docs/archive/implementation-plan.md): completed build order — coverage map, shared topic framework, then topics in order (kept as a record).
 - [Authoring SOP](docs/curriculum-authoring-sop.md): prerequisite and evidence checks for future agents.
 - [Repository instructions](AGENTS.md): constraints and commands.
 
@@ -44,8 +44,8 @@ all topics are implemented.
 - `practice/<topic>/` — runnable starters, solutions, wrong-fix reject cases and deterministic checks for each of the 20 topics
 - `scripts/` — validators, source checker, C++ verifiers
 - `tests/` — unit + e2e
-- `docs/` — current plans (`full-curriculum-plan.md`, `implementation-plan.md`, `curriculum-authoring-sop.md`)
-- `docs/archive/` — historical snapshots (old 1,050-row plan, `IMPROVEMENT_PLAN.md`, `primer-units.md`, `raii-implementation.md`, `IDEA.md`)
+- `docs/` — current plans (`full-curriculum-plan.md`, `curriculum-authoring-sop.md`)
+- `docs/archive/` — historical snapshots (old 1,050-row plan, `IMPROVEMENT_PLAN.md`, `primer-units.md`, `raii-implementation.md`, `IDEA.md`, `implementation-plan.md`, `fanout-contract.md`)
 
 ## Curriculum screens
 
