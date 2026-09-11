@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const SHARED_OWNERSHIP_CONFIG: TopicValidatorConfig = {
-  lessonFile: '24-shared-ownership.md',
+  lessonFile: 'shared-ownership.md',
   practiceDir: 'shared-ownership',
   registryFile: 'src/practice/shared-ownership.ts',
 }

@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'oop-thinking')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateOopThinkingCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '17-oop-thinking.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'oop-thinking.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

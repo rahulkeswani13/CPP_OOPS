@@ -1,5 +1,5 @@
 // Verify the smart-pointers lesson snippets. Every executable claim in
-// lessons/22-smart-pointers.md is compiled and run here so quiz answers are
+// lessons/smart-pointers.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Ownership violations (double delete, use-after-free, mismatched release)
@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/22-smart-pointers.md');
+const lesson = loadLesson('lessons/smart-pointers.md');
 
 // Executable-claim cases. Content authors extend this list as smart-pointer
 // units land; each entry compiles and runs locally during authoring.

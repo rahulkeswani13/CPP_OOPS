@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const PROJECT_ENGINEERING_CONFIG: TopicValidatorConfig = {
-  lessonFile: '30-project-engineering.md',
+  lessonFile: 'project-engineering.md',
   practiceDir: 'project-engineering',
   registryFile: 'src/practice/project-engineering.ts',
 }

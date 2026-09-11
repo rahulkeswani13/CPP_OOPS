@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'shared-ownership')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateSharedOwnershipCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '24-shared-ownership.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'shared-ownership.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

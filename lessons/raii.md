@@ -1,7 +1,7 @@
 ---
 id: raii
 title: "RAII: ownership, cleanup, and failure"
-order: 4
+order: 9
 revision: curriculum-v3
 layout: interleaved
 quiz_policy: objective-coverage

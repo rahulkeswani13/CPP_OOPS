@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const CONTAINERS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '19-containers.md',
+  lessonFile: 'containers.md',
   practiceDir: 'containers',
   registryFile: 'src/practice/containers.ts',
 }

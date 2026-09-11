@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const COPY_MOVE_CONFIG: TopicValidatorConfig = {
-  lessonFile: '23-copy-move.md',
+  lessonFile: 'copy-move.md',
   practiceDir: 'copy-move',
   registryFile: 'src/practice/copy-move.ts',
 }

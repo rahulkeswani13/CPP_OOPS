@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const FUNCTIONS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '15-functions.md',
+  lessonFile: 'functions.md',
   practiceDir: 'functions',
   registryFile: 'src/practice/functions.ts',
 }

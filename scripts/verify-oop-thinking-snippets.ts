@@ -1,5 +1,5 @@
 // Verify the oop-thinking lesson snippets. Every executable claim in
-// lessons/17-oop-thinking.md is compiled and run here so quiz answers are
+// lessons/oop-thinking.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Rejected programs (private access, const violations, type-without-object)
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildLesson } from '../src/lessons/parse.ts';
 
-const raw = readFileSync('lessons/17-oop-thinking.md', 'utf8');
+const raw = readFileSync('lessons/oop-thinking.md', 'utf8');
 const { lesson, issues } = buildLesson(raw);
 const errors = issues.filter((issue) => issue.severity !== 'warning');
 if (lesson === null || errors.length > 0) {

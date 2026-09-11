@@ -33,7 +33,7 @@ export interface CurriculumInputs {
 }
 
 export interface TopicValidatorConfig {
-  /** Lesson file name for messages, e.g. `04-raii.md`. */
+  /** Lesson file name for messages, e.g. `raii.md`. */
   lessonFile: string
   /** Practice directory under `practice/`, e.g. `raii`. */
   practiceDir: string

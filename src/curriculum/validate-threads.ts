@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const THREADS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '31-threads.md',
+  lessonFile: 'threads.md',
   practiceDir: 'threads',
   registryFile: 'src/practice/threads.ts',
 }

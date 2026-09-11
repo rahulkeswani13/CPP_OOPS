@@ -1,5 +1,5 @@
 // Verify the polymorphism lesson snippets. Every executable claim in
-// lessons/25-polymorphism.md is compiled and run here so quiz answers are
+// lessons/polymorphism.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Deletion through an unsuitable non-virtual base is NEVER run (it is
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/25-polymorphism.md');
+const lesson = loadLesson('lessons/polymorphism.md');
 
 // Executable-claim cases. Content authors extend this list as polymorphism
 // units land; each entry compiles and runs locally during authoring.

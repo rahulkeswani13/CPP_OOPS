@@ -1,5 +1,5 @@
 // Verify the exceptions lesson snippets. Every executable claim in
-// lessons/21-exceptions.md is compiled and run here so quiz answers are
+// lessons/exceptions.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Termination and abnormal-exit claims (uncaught exceptions, throwing
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildLesson } from '../src/lessons/parse.ts';
 
-const raw = readFileSync('lessons/21-exceptions.md', 'utf8');
+const raw = readFileSync('lessons/exceptions.md', 'utf8');
 const { lesson, issues } = buildLesson(raw);
 const errors = issues.filter((issue) => issue.severity !== 'warning');
 if (lesson === null || errors.length > 0) {

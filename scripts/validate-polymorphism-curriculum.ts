@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'polymorphism')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validatePolymorphismCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '25-polymorphism.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'polymorphism.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

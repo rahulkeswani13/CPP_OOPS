@@ -1,7 +1,7 @@
 ---
 id: reading-primer
 title: "Reading C++: a tiny primer"
-order: 0
+order: 1
 revision: curriculum-v1
 layout: interleaved
 quiz_policy: objective-coverage

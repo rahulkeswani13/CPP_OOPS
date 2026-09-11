@@ -1,5 +1,5 @@
 // Verify the shared-ownership lesson snippets. Every executable claim in
-// lessons/24-shared-ownership.md is compiled and run here so quiz answers are
+// lessons/shared-ownership.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Two shapes are NEVER run (undefined behavior, classified by reading per
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/24-shared-ownership.md');
+const lesson = loadLesson('lessons/shared-ownership.md');
 
 // Executable-claim cases. Content authors extend this list as shared-ownership
 // units land; each entry compiles and runs locally during authoring.

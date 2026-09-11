@@ -1,5 +1,5 @@
 // Verify the project-engineering lesson snippets. Every executable claim in
-// lessons/30-project-engineering.md is compiled and run here so quiz answers
+// lessons/project-engineering.md is compiled and run here so quiz answers
 // are executed, not trusted. Single-unit refusals are verified by a failing
 // compile plus a compiling control; link-stage claims are verified by a
 // clean per-unit compile plus a failing link plus a linking control. Every
@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildLesson } from '../src/lessons/parse.ts';
 
-const raw = readFileSync('lessons/30-project-engineering.md', 'utf8');
+const raw = readFileSync('lessons/project-engineering.md', 'utf8');
 const { lesson, issues } = buildLesson(raw);
 const errors = issues.filter((issue) => issue.severity !== 'warning');
 if (lesson === null || errors.length > 0) {

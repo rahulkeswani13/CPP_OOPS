@@ -1,5 +1,5 @@
 // Verify the threads lesson snippets. Every executable claim in
-// lessons/31-threads.md is compiled and run here so quiz answers are
+// lessons/threads.md is compiled and run here so quiz answers are
 // executed, not trusted.
 // Data races, deadlocks, detached borrows, and unwinding past a joinable
 // thread are NEVER run (races are undefined behavior, deadlocks hang,
@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/31-threads.md');
+const lesson = loadLesson('lessons/threads.md');
 
 // Executable-claim cases. Each entry compiles and runs locally during
 // authoring; each pins the exact output its lesson unit teaches.

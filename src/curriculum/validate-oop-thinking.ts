@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const OOP_THINKING_CONFIG: TopicValidatorConfig = {
-  lessonFile: '17-oop-thinking.md',
+  lessonFile: 'oop-thinking.md',
   practiceDir: 'oop-thinking',
   registryFile: 'src/practice/oop-thinking.ts',
 }

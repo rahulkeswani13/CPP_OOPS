@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'copy-move')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateCopyMoveCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '23-copy-move.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'copy-move.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

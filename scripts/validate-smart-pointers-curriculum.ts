@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'smart-pointers')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateSmartPointersCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '22-smart-pointers.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'smart-pointers.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

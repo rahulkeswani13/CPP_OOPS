@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/04-raii.md');
+const lesson = loadLesson('lessons/raii.md');
 const cases: { name: string; code: string; output?: string; signal?: NodeJS.Signals }[] = [
   // Moved-out rows (06/10/11) are verified by their own topics' verifiers;
-  // this file covers only rows that still live in 04-raii.md.
+  // this file covers only rows that still live in raii.md.
   {
     name: 'move-construction-quiz',
     code: `#include <cassert>\n#include <cstddef>\n#include <utility>\nstruct Buffer {\nint* data; std::size_t size;\nBuffer() : data(new int[3]{1, 2, 3}), size(3) {}\n~Buffer() { delete[] data; }\n${codeFor(lesson, 'l4-move-construction')}\n};\nint main() {\nBuffer a;\nBuffer b{std::move(a)};\nassert(b.size == 3 && b.data[0] == 1);\nassert(a.data == nullptr && a.size == 0);\n}`,

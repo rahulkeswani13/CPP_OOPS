@@ -1,5 +1,5 @@
 // Verify the templates-concepts lesson snippets. Every executable claim in
-// lessons/27-templates-concepts.md is compiled and run here so quiz answers are
+// lessons/templates-concepts.md is compiled and run here so quiz answers are
 // executed, not trusted. Rejected programs are verified by asserting the
 // compile or link stage fails, alongside a repaired control that runs.
 // Run: node --import tsx scripts/verify-templates-concepts-snippets.ts
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/27-templates-concepts.md');
+const lesson = loadLesson('lessons/templates-concepts.md');
 
 // The L3 missing-definition fence lists three files behind banner comments.
 // Split it into the header announcement, the main unit, and the defining unit

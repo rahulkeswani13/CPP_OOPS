@@ -1,7 +1,7 @@
 ---
 id: containers
 title: "Sequences, text, and standard container use"
-order: 19
+order: 7
 revision: curriculum-v1
 layout: interleaved
 quiz_policy: objective-coverage

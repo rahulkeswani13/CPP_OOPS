@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const TEMPLATES_CONCEPTS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '27-templates-concepts.md',
+  lessonFile: 'templates-concepts.md',
   practiceDir: 'templates-concepts',
   registryFile: 'src/practice/templates-concepts.ts',
 }

@@ -1,5 +1,5 @@
 // Verify the headers lesson snippets. Every executable claim in
-// lessons/16-headers.md is compiled and run here so quiz answers are
+// lessons/headers.md is compiled and run here so quiz answers are
 // executed, not trusted. Single-unit refusals are verified by a failing
 // compile plus a compiling control; link-stage claims are verified by a
 // clean per-unit compile plus a failing link plus a linking control.
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/16-headers.md');
+const lesson = loadLesson('lessons/headers.md');
 
 type CaseFile = { path: string; code: string };
 

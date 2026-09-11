@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'templates-concepts')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateTemplatesConceptsCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '27-templates-concepts.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'templates-concepts.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

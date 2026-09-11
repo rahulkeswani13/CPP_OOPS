@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'containers')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateContainersCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '19-containers.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'containers.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

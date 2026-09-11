@@ -1,5 +1,5 @@
 // Verify the solid-patterns lesson snippets. Every executable claim in
-// lessons/29-solid-patterns.md is compiled and run here so quiz answers are
+// lessons/solid-patterns.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Per the mini-plan there is no UB in this topic: every design-diagnosis
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildLesson } from '../src/lessons/parse.ts';
 
-const raw = readFileSync('lessons/29-solid-patterns.md', 'utf8');
+const raw = readFileSync('lessons/solid-patterns.md', 'utf8');
 const { lesson, issues } = buildLesson(raw);
 const errors = issues.filter((issue) => issue.severity !== 'warning');
 if (lesson === null || errors.length > 0) {

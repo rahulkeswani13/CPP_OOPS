@@ -1,5 +1,5 @@
 // Verify the copy-move lesson snippets. Every executable claim in
-// lessons/23-copy-move.md is compiled and run here so quiz answers are
+// lessons/copy-move.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Ownership violations (double release at scope exit) are CLASSIFIED by the
@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildLesson } from '../src/lessons/parse.ts';
 
-const raw = readFileSync('lessons/23-copy-move.md', 'utf8');
+const raw = readFileSync('lessons/copy-move.md', 'utf8');
 const { lesson, issues } = buildLesson(raw);
 const errors = issues.filter((issue) => issue.severity !== 'warning');
 if (lesson === null || errors.length > 0) {

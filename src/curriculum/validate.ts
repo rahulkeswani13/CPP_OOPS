@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const RAII_CONFIG: TopicValidatorConfig = {
-  lessonFile: '04-raii.md',
+  lessonFile: 'raii.md',
   practiceDir: 'raii',
   registryFile: 'src/practice/raii.ts',
 }

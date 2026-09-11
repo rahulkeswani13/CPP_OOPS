@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const PRIMER_CONFIG: TopicValidatorConfig = {
-  lessonFile: '00-reading-primer.md',
+  lessonFile: 'reading-primer.md',
   practiceDir: 'primer',
   registryFile: 'src/practice/primer.ts',
 }

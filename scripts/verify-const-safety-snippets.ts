@@ -1,5 +1,5 @@
 // Verify the const-safety lesson snippets. Every executable claim in
-// lessons/28-const-safety.md is compiled and run here so quiz answers are
+// lessons/const-safety.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Undefined behavior is NEVER executed: the const_cast write to a truly
@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/28-const-safety.md');
+const lesson = loadLesson('lessons/const-safety.md');
 
 // Executable-claim cases. Content authors extend this list as const-safety
 // units land; each entry compiles and runs locally during authoring.

@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'raii')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateRaiiCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '04-raii.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'raii.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

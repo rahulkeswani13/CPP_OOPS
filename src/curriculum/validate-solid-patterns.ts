@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const SOLID_PATTERNS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '29-solid-patterns.md',
+  lessonFile: 'solid-patterns.md',
   practiceDir: 'solid-patterns',
   registryFile: 'src/practice/solid-patterns.ts',
 }

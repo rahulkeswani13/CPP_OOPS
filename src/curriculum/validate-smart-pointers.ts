@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const SMART_POINTERS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '22-smart-pointers.md',
+  lessonFile: 'smart-pointers.md',
   practiceDir: 'smart-pointers',
   registryFile: 'src/practice/smart-pointers.ts',
 }

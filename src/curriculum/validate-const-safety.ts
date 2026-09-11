@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const CONST_SAFETY_CONFIG: TopicValidatorConfig = {
-  lessonFile: '28-const-safety.md',
+  lessonFile: 'const-safety.md',
   practiceDir: 'const-safety',
   registryFile: 'src/practice/const-safety.ts',
 }

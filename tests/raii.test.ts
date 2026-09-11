@@ -7,7 +7,7 @@ import { parseLesson, validateLesson } from '../src/lessons/parse';
 import { adaptLesson } from '../src/lessons/adapt';
 import { createPracticeArchive } from '../src/practice/archive';
 
-const raw = readFileSync('lessons/04-raii.md', 'utf8');
+const raw = readFileSync('lessons/raii.md', 'utf8');
 
 describe('revised RAII lesson contract', () => {
   it('publishes four levels with stable identities and complete bounded feedback', () => {

@@ -1,7 +1,7 @@
 ---
 id: algorithms
 title: "Iterators, algorithms, lambdas, and lookup"
-order: 20
+order: 8
 revision: curriculum-v1
 layout: interleaved
 quiz_policy: objective-coverage

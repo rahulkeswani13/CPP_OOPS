@@ -7,7 +7,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { validateLesson } from '../src/lessons/parse.ts'
+import { buildLesson } from '../src/lessons/parse.ts'
 
 const strict = process.argv.includes('--strict')
 
@@ -32,7 +32,15 @@ let failed = 0
 let warned = 0
 for (const file of files) {
   const text = readFileSync(join(lessonsDir, file), 'utf8')
-  const issues = validateLesson(text)
+  const { lesson, issues } = buildLesson(text)
+  if (lesson !== null && file !== `${lesson.frontmatter.id}.md`) {
+    issues.push({
+      rule: 'filename',
+      message: `file name must equal the frontmatter id: expected \`${lesson.frontmatter.id}.md\`, found \`${file}\``,
+      line: null,
+      severity: 'error',
+    })
+  }
   const errors = issues.filter((i) => i.severity !== 'warning')
   const warnings = issues.filter((i) => i.severity === 'warning')
   if (errors.length > 0) {

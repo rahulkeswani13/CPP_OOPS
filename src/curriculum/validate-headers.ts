@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const HEADERS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '16-headers.md',
+  lessonFile: 'headers.md',
   practiceDir: 'headers',
   registryFile: 'src/practice/headers.ts',
 }

@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const EXCEPTIONS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '21-exceptions.md',
+  lessonFile: 'exceptions.md',
   practiceDir: 'exceptions',
   registryFile: 'src/practice/exceptions.ts',
 }

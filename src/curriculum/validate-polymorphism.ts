@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const POLYMORPHISM_CONFIG: TopicValidatorConfig = {
-  lessonFile: '25-polymorphism.md',
+  lessonFile: 'polymorphism.md',
   practiceDir: 'polymorphism',
   registryFile: 'src/practice/polymorphism.ts',
 }

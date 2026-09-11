@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const OPERATORS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '26-operators.md',
+  lessonFile: 'operators.md',
   practiceDir: 'operators',
   registryFile: 'src/practice/operators.ts',
 }

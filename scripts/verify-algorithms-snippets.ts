@@ -1,5 +1,5 @@
 // Verify the algorithms lesson snippets. Every executable claim in
-// lessons/20-algorithms.md is compiled and run here so quiz answers are
+// lessons/algorithms.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Dangling captures, dangling views, and invalidated references are NEVER
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/20-algorithms.md');
+const lesson = loadLesson('lessons/algorithms.md');
 
 // Executable-claim cases. Content authors extend this list as algorithms
 // units land; each entry compiles and runs locally during authoring.

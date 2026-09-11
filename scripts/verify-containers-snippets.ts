@@ -1,5 +1,5 @@
 // Verify the containers lesson snippets. Every executable claim in
-// lessons/19-containers.md is compiled and run here so quiz answers are
+// lessons/containers.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Indeterminate-value reads (uninitialized members) and use-outside-lifetime
@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
 // Lesson code is read through the shared helper; parse errors fail loudly.
-const lesson = loadLesson('lessons/19-containers.md');
+const lesson = loadLesson('lessons/containers.md');
 
 // CLASSIFIED (never compiled, never run): the l3-invalidation fence holds
 // `int& first = weights[0];` across `weights.push_back(6);` and then reads

@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const CONTROL_FLOW_CONFIG: TopicValidatorConfig = {
-  lessonFile: '14-control-flow.md',
+  lessonFile: 'control-flow.md',
   practiceDir: 'control-flow',
   registryFile: 'src/practice/control-flow.ts',
 }

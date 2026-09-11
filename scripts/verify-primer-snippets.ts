@@ -1,5 +1,5 @@
 // Verify the reading-primer lesson snippets; schematic examples receive
-// explicit test scaffolding. Executable claims in lessons/00-reading-primer.md
+// explicit test scaffolding. Executable claims in lessons/reading-primer.md
 // are compiled and run here so they are executed, not trusted.
 // Run: npm run verify:primer (second half).
 //
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/00-reading-primer.md');
+const lesson = loadLesson('lessons/reading-primer.md');
 
 const prose: string[] = lesson === null
   ? []

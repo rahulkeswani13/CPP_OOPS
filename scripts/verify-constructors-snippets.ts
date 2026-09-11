@@ -1,5 +1,5 @@
 // Verify the constructors lesson snippets. Every executable claim in
-// lessons/18-constructors.md is compiled and run here so quiz answers are
+// lessons/constructors.md is compiled and run here so quiz answers are
 // executed, not trusted. Logic defects are verified by running the broken
 // version (observed wrong output) alongside the repaired control.
 // Indeterminate-value reads (uninitialized members) and use-outside-lifetime
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = loadLesson('lessons/18-constructors.md');
+const lesson = loadLesson('lessons/constructors.md');
 
 // Executable-claim cases. Content authors extend this list as constructors
 // units land; each entry compiles and runs locally during authoring.

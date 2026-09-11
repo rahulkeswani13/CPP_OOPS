@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'solid-patterns')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateSolidPatternsCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '29-solid-patterns.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'solid-patterns.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

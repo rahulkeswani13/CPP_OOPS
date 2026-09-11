@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'primer')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validatePrimerCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '00-reading-primer.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'reading-primer.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

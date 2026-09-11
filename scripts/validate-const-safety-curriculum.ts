@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'const-safety')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateConstSafetyCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '28-const-safety.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'const-safety.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

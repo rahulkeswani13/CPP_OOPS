@@ -37,7 +37,7 @@ const repoRoot = process.cwd()
 const practiceRoot = join(repoRoot, 'practice', 'control-flow')
 const dirs = exerciseDirs(practiceRoot)
 const issues = validateControlFlowCurriculum({
-  raw: readFileSync(join(repoRoot, 'lessons', '14-control-flow.md'), 'utf8'),
+  raw: readFileSync(join(repoRoot, 'lessons', 'control-flow.md'), 'utf8'),
   exerciseDirs: dirs,
   exerciseFiles: exerciseFiles(practiceRoot, dirs),
   registered: registryDirectories(repoRoot),

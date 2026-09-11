@@ -2,7 +2,7 @@
 
 Use `package.json` for current commands and `docs/curriculum-authoring-sop.md` for evidence requirements.
 
-- `validate-lessons.ts`: lesson schema, sources, quiz structure and copy limits; no density quota.
+- `validate-lessons.ts`: lesson schema, sources, quiz structure and copy limits; the file name must equal the frontmatter `id:`; no density quota.
 - `validate-primer-curriculum.ts` / `validate-raii-curriculum.ts`: nonempty L1–L4 pages,
   stable unit IDs, prose/quiz pairing, practice files and registry consistency; no exact-count gate.
 - `verify-*-practice.ts` / `verify-*-snippets.ts`: C++20 practice and executable claims.

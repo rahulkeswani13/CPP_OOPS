@@ -13,7 +13,7 @@ import type {
 export type { CurriculumInputs, CurriculumIssue, TopicValidatorConfig }
 
 const ALGORITHMS_CONFIG: TopicValidatorConfig = {
-  lessonFile: '20-algorithms.md',
+  lessonFile: 'algorithms.md',
   practiceDir: 'algorithms',
   registryFile: 'src/practice/algorithms.ts',
 }

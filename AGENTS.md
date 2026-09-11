@@ -41,6 +41,7 @@ Use the plan for scope/sequence and the SOP for evidence and migration.
 - Copy caps: prompts ≤280 chars, explanations ≤200 chars.
 - a11y floor: ≥44px targets, visible focus, keyboard-usable, `prefers-reduced-motion` respected.
 - Progress = localStorage checkmarks only (`src/progress.ts`, version 1).
+- Lesson files are named `<slug>.md` — the file name equals the lesson's frontmatter `id:` (legacy numeric prefixes are retired); `npm run validate` enforces the match.
 
 ## Prerequisite rule (gradual build — the learner reads front to back)
 

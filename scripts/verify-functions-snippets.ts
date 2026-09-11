@@ -1,5 +1,5 @@
 // Verify the functions lesson snippets. Every executable claim in
-// lessons/15-functions.md is compiled and run here so quiz answers are
+// lessons/functions.md is compiled and run here so quiz answers are
 // executed, not trusted. Rejections are verified by a failing compile plus a
 // compiling control. Dangling returns, null visits, smuggled temporaries, and
 // runaway recursion are classified, never executed: only their repairs run.
@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
 // Lesson code is read through the shared helper; parse errors fail loudly.
-const lesson = loadLesson('lessons/15-functions.md');
+const lesson = loadLesson('lessons/functions.md');
 
 // L3 null-visit unit: the unguarded visit is undefined behavior — classified
 // by reading and never executed (only the repair in l3-null-guard-repair
