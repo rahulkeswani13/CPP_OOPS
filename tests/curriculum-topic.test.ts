@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getLesson } from '../src/lessons/load'
 import { buildLearningUnits, buildPracticeUnits } from '../src/curriculum/topic'
-import { getTopic, TOPICS, isBuiltTopic } from '../src/curriculum/registry'
+import { getTopic, TOPICS, isBuiltTopic, neighbourTopics } from '../src/curriculum/registry'
 import { primerExercises } from '../src/practice/primer'
 import { raiiExercises } from '../src/practice/raii'
 
@@ -45,5 +45,23 @@ describe('generic topic framework', () => {
   it('builds practice units for both registries', () => {
     expect(buildPracticeUnits(primerExercises).units.length).toBeGreaterThan(0)
     expect(buildPracticeUnits(raiiExercises).units.length).toBeGreaterThan(0)
+  })
+})
+
+describe('topic neighbours', () => {
+  it('walks the registry order and stops at both ends', () => {
+    expect(neighbourTopics('reading-primer').prev).toBeUndefined()
+    expect(neighbourTopics('reading-primer').next?.slug).toBe('control-flow')
+    expect(neighbourTopics('threads').next).toBeUndefined()
+    expect(neighbourTopics('threads').prev?.slug).toBe('project-engineering')
+    expect(neighbourTopics('not-a-topic')).toEqual({ prev: undefined, next: undefined })
+  })
+
+  it('matches registry adjacency for all twenty topics', () => {
+    TOPICS.forEach((topic, i) => {
+      const { prev, next } = neighbourTopics(topic.slug)
+      expect(prev?.slug).toBe(i > 0 ? TOPICS[i - 1]?.slug : undefined)
+      expect(next?.slug).toBe(i < TOPICS.length - 1 ? TOPICS[i + 1]?.slug : undefined)
+    })
   })
 })

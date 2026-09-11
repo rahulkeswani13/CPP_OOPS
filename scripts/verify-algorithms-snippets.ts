@@ -6,23 +6,13 @@
 // run (using them is undefined behavior): only their repairs have cases,
 // and the lesson records the classification rationale.
 // Run: npm run verify:algorithms (second half).
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/20-algorithms.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `algorithms snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/20-algorithms.md');
 
 // Executable-claim cases. Content authors extend this list as algorithms
 // units land; each entry compiles and runs locally during authoring.
@@ -41,8 +31,8 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L1 operations unit: one step from begin lands on the second element.
-    name: 'l1-iterator-step',
-    code: '#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> weights{2, 5, 6};\n    auto it = weights.begin();\n    ++it;\n    std::cout << *it << \'\\n\';\n}\n',
+    name: 'l1-iterator-operations',
+    code: codeFor(lesson, 'l1-iterator-operations'),
     output: '5\n',
   },
   {
@@ -59,38 +49,38 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L1 lambda unit: the by-value copy freezes limit at 5.
-    name: 'l1-capture-value',
-    code: '#include <iostream>\nint main() {\n    int limit{5};\n    auto cheap = [limit](int w) { return w <= limit; };\n    limit = 1;\n    std::cout << cheap(4) << \'\\n\';\n}\n',
+    name: 'l1-lambda-capture-value',
+    code: codeFor(lesson, 'l1-lambda-capture-value'),
     output: '1\n',
   },
   {
     // L1 lookup-insertion unit: bracket-asking inserts tent with value 0.
-    name: 'l1-bracket-inserts',
-    code: '#include <iostream>\n#include <map>\n#include <string>\nint main() {\n    std::map<std::string, int> idx{{"rope", 0}};\n    idx["tent"];\n    std::cout << idx.size() << \'\\n\';\n}\n',
+    name: 'l1-lookup-insertion',
+    code: codeFor(lesson, 'l1-lookup-insertion'),
     output: '2\n',
   },
   {
     // L1 view unit: the view over the live owner spans all 7 characters.
-    name: 'l1-view-live',
-    code: '#include <iostream>\n#include <string>\n#include <string_view>\nint main() {\n    std::string name{"parcels"};\n    std::string_view tag{name};\n    std::cout << tag.size() << \' \' << tag.substr(0, 3) << \'\\n\';\n}\n',
+    name: 'l2-view-live-owner',
+    code: codeFor(lesson, 'l2-view-live-owner'),
     output: '7 par\n',
   },
   {
     // L2 find_if unit: rope fails, tent is the first pass, stove unvisited.
     name: 'l2-find-if-result',
-    code: '#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\nstruct Item { std::string name; int weight; int qty; };\nint fee(int w) { return w <= 0 ? 0 : (w <= 5 ? 4 : 9); }\nint main() {\n    std::vector<Item> cart{{"rope", 2, 3}, {"tent", 6, 1}, {"stove", 6, 2}};\n    auto it = std::find_if(cart.begin(), cart.end(), [](const Item& i) { return i.weight > 5; });\n    std::cout << it->name << \' \' << fee(it->weight) << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-find-if-result'),
     output: 'tent 9\n',
   },
   {
     // L2 capture unit: both additions accumulate through the borrow.
-    name: 'l2-capture-reference',
-    code: '#include <iostream>\nint main() {\n    int total{0};\n    auto add = [&total](int w) { total = total + w; };\n    add(4);\n    add(9);\n    std::cout << total << \'\\n\';\n}\n',
+    name: 'l2-capture-reference-trace',
+    code: codeFor(lesson, 'l2-capture-reference-trace'),
     output: '13\n',
   },
   {
     // L2 find-vs-bracket unit: probe is clean, bracket inserts.
     name: 'l2-find-vs-bracket',
-    code: '#include <iostream>\n#include <map>\n#include <string>\nint main() {\n    std::map<std::string, int> idx{{"rope", 0}};\n    auto it = idx.find("tent");\n    std::cout << (it == idx.end()) << \' \' << idx.size() << \'\\n\';\n    std::cout << idx["tent"] << \' \' << idx.size() << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-find-vs-bracket'),
     output: '1 1\n0 2\n',
   },
   {
@@ -127,6 +117,12 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
     output: '1 1\n',
   },
   {
+    // L3 insertion unit: the presence question itself grows the map (1 -> 2).
+    name: 'l3-accidental-insertion',
+    code: codeFor(lesson, 'l3-accidental-insertion'),
+    output: '2\n',
+  },
+  {
     // L3 insertion-const unit: bracket-asking through a const map is refused
     // at compile; the find control answers honestly.
     name: 'l3-const-bracket-rejects',
@@ -160,6 +156,22 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
     output: 'lamp rope stove tent 2\n',
   },
 ];
+
+// Classified-UB fences: these lesson programs are classified by reading and
+// are never compiled or executed (their defects are undefined behavior until
+// repaired). The extraction pins this verifier to the lesson text so drift is
+// caught at load time; the repaired controls still run as ordinary cases.
+const classifiedUb = [
+  // l1-broken-comparator: the <= comparator answers true on equals and voids the guarantee.
+  codeFor(lesson, 'l1-broken-comparator'),
+  // l3-invalidation: reading first after growth uses a possibly-dead borrow.
+  codeFor(lesson, 'l3-invalidation'),
+  // l3-dangling-capture: a by-reference capture outlives its owner.
+  codeFor(lesson, 'l3-dangling-capture'),
+  // l3-broken-comparator: the >= comparator answers true on equals and voids the guarantee.
+  codeFor(lesson, 'l3-broken-comparator'),
+];
+void classifiedUb;
 
 const compiler = process.env.CXX ?? 'c++';
 const version = spawnSync(compiler, ['--version'], { encoding: 'utf8', timeout: 10_000 });

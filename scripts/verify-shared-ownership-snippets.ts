@@ -7,23 +7,13 @@
 // and visiting a stored get() result after the final release. The lesson
 // classifies both and the ledger records the rationale instead of a case.
 // Run: npx tsx scripts/verify-shared-ownership-snippets.ts
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/24-shared-ownership.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `shared-ownership snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/24-shared-ownership.md');
 
 // Executable-claim cases. Content authors extend this list as shared-ownership
 // units land; each entry compiles and runs locally during authoring.
@@ -37,7 +27,7 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L1 sharing unit: the copy shares one object, so the count reads 2.
     name: 'l1-shared-make-copy',
-    code: '#include <iostream>\n#include <memory>\nint main() {\nauto first = std::make_shared<int>(6);\nauto second = first;\nstd::cout << *second << \'\\n\';\nstd::cout << first.use_count() << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l1-shared-make-copy'),
     output: '6\n2\n',
   },
   {
@@ -69,8 +59,8 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L2 lock-lifetime unit: the locked copy owns until its own scope ends.
     name: 'l2-lifetime-after-lock',
-    code: '#include <iostream>\n#include <memory>\n#include <string>\nint main() {\nstd::weak_ptr<std::string> watcher;\n{\nauto owner = std::make_shared<std::string>("held");\nwatcher = owner;\nif (auto locked = watcher.lock()) {\nowner.reset();\nstd::cout << *locked << \'\\n\';\nstd::cout << watcher.expired() << \'\\n\';\n}\n}\nstd::cout << watcher.expired() << \'\\n\';\n}\n',
-    output: 'held\n0\n1\n',
+    code: codeFor(lesson, 'l2-lifetime-after-lock'),
+    output: 'held 0\n1\n',
   },
   {
     // L2 transfer unit: moving a unique_ptr into a shared_ptr starts

@@ -7,23 +7,23 @@
 // reading per the governing rule, and only their repairs have cases here.
 // The ledger records the classification rationale.
 // Run: npm run verify:containers (second half).
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/19-containers.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `containers snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+// Lesson code is read through the shared helper; parse errors fail loudly.
+const lesson = loadLesson('lessons/19-containers.md');
+
+// CLASSIFIED (never compiled, never run): the l3-invalidation fence holds
+// `int& first = weights[0];` across `weights.push_back(6);` and then reads
+// it through `log(first)` — a possibly-dangling reference read with no
+// defined answer, classified by reading per the rule above. The extraction
+// below is real code so a lesson edit cannot drift unseen; only the repair
+// case (l3-reacquire-after-growth) runs.
+const classifiedUb = [codeFor(lesson, 'l3-invalidation')];
+void classifiedUb;
 
 // Executable-claim cases. Content authors extend this list as containers
 // units land; each entry compiles and runs locally during authoring.
@@ -43,19 +43,19 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L1 string unit: append adds two characters and keeps the first letter.
     name: 'l1-string-ops',
-    code: '#include <iostream>\n#include <string>\nint main() {\nstd::string tag{"rope"};\ntag += "-L";\nstd::cout << tag << \' \' << tag.size() << \' \' << tag[0] << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l1-string-ops'),
     output: 'rope-L 6 r\n',
   },
   {
     // L1 array unit: all three slots exist from construction with the given values.
     name: 'l1-array-fixed',
-    code: '#include <array>\n#include <iostream>\nint main() {\nstd::array<int, 3> bands{0, 4, 9};\nstd::cout << bands.size() << \' \' << bands[2] << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l1-array-fixed'),
     output: '3 9\n',
   },
   {
     // L1 size unit: reserve books room only; auto& edits elements in place.
     name: 'l1-size-capacity',
-    code: '#include <iostream>\n#include <vector>\nint main() {\nstd::vector<int> weights{0, 5, 6};\nweights.reserve(10);\nfor (auto& w : weights) {\nw = w + 1;\n}\nstd::cout << weights.size() << \' \' << (weights.capacity() >= 10) << \' \' << weights[2] << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l1-size-capacity'),
     output: '3 1 7\n',
   },
   {
@@ -67,19 +67,19 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L2 growth unit: the copy owns its duplicates and misses the later push.
     name: 'l2-growth-copies',
-    code: '#include <iostream>\n#include <vector>\nint main() {\nstd::vector<int> weights{0, 5};\nstd::vector<int> snapshot{weights};\nweights.push_back(6);\nstd::cout << weights.size() << \' \' << snapshot.size() << \' \' << weights[2] << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-growth-copies'),
     output: '3 2 6\n',
   },
   {
     // L2 nested unit: every cell of every row is visited once without copying.
     name: 'l2-nested-const',
-    code: '#include <iostream>\n#include <vector>\nint zone_total(const std::vector<std::vector<int>>& zones) {\nint sum{0};\nfor (const auto& row : zones) {\nfor (const auto& w : row) {\nsum = sum + w;\n}\n}\nreturn sum;\n}\nint main() {\nconst std::vector<std::vector<int>> zones{{0, 5}, {6}};\nstd::cout << zone_total(zones) << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-nested-const'),
     output: '11\n',
   },
   {
     // L2 reserve unit: reserve touches capacity only; resize adds default elements.
     name: 'l2-reserve-resize',
-    code: '#include <iostream>\n#include <string>\n#include <vector>\nint main() {\nstd::vector<std::string> labels{};\nlabels.reserve(2);\nstd::cout << labels.size() << \' \' << (labels.capacity() >= 2) << \'\\n\';\nlabels.resize(2);\nstd::cout << labels.size() << \' \' << labels[0].empty() << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-reserve-resize'),
     output: '0 1\n2 1\n',
   },
   {

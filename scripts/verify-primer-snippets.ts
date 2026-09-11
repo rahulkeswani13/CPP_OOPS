@@ -3,26 +3,15 @@
 // are compiled and run here so they are executed, not trusted.
 // Run: npm run verify:primer (second half).
 //
-// Lesson content is still being authored, so parse findings are reported as
-// warnings until the curriculum gate (npm run validate:primer) turns green.
+// Lesson code is read through the shared helper; parse errors fail loudly.
 // Compiler failures and snippet mismatches always exit non-zero.
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/00-reading-primer.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `primer snippets: lesson has ${errors.length} parse error(s) (content in progress); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/00-reading-primer.md');
 
 const prose: string[] = lesson === null
   ? []
@@ -76,7 +65,7 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   { name: 'l3-assign-chops', code: '#include <iostream>\nint main() {\nint x{0};\nx = 3.99;\nstd::cout << x << \'\\n\';\n}\n', output: '3\n' },
   { name: 'l3-narrowing-refused', code: 'int main() {\nint x{3.99};\n}\n', rejects: true, control: 'int main() {\nint x{3};\nreturn 0;\n}\n', controlOutput: '' },
   { name: 'l3-const-reassign-refused', code: 'int main() {\nconst int days{7};\ndays = 8;\n}\n', rejects: true, control: 'int main() {\nconst int days{7};\nint next{days + 1};\n}\n', controlOutput: '' },
-  { name: 'l3-scope-bonus-refused', code: 'int main() {\n    int total{0};\n    {\n        int bonus{5};\n        total = total + bonus;\n    }\n    total = total + bonus;\n    return 0;\n}\n', rejects: true, control: '#include <iostream>\nint main() {\n    int total{0};\n    {\n        int bonus{5};\n        total = total + bonus;\n    }\n    std::cout << total << \'\\n\';\n}\n', controlOutput: '5\n' },
+  { name: 'l3-scope-outside-braces', code: codeFor(lesson, 'l3-scope-outside-braces'), rejects: true, control: '#include <iostream>\nint main() {\n    int total{0};\n    {\n        int bonus{5};\n        total = total + bonus;\n    }\n    std::cout << total << \'\\n\';\n}\n', controlOutput: '5\n' },
 ];
 
 void prose;

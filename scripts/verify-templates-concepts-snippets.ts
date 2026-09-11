@@ -3,23 +3,20 @@
 // executed, not trusted. Rejected programs are verified by asserting the
 // compile or link stage fails, alongside a repaired control that runs.
 // Run: node --import tsx scripts/verify-templates-concepts-snippets.ts
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/27-templates-concepts.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `templates-concepts snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/27-templates-concepts.md');
+
+// The L3 missing-definition fence lists three files behind banner comments.
+// Split it into the header announcement, the main unit, and the defining unit
+// so the link case compiles the lesson's own files.
+const missingDefinition = codeFor(lesson, 'l3-missing-definition-links');
+const [, counterHeader = '', mainUnit = '', counterUnit = ''] = missingDefinition
+  .split(/\/\/ (?:counter\.hpp|main\.cpp|counter\.cpp)\n/);
 
 type SnippetCase = {
   name: string;
@@ -113,10 +110,12 @@ const cases: SnippetCase[] = [
     controlOutput: '0\n',
   },
   {
-    // L3 missing-definition unit: both units compile, the join fails.
+    // L3 missing-definition unit: both units compile, the join fails. The main
+    // unit inlines the header announcement because no header file is written
+    // for this case; the other unit is the lesson's definition.
     name: 'l3-missing-definition-links',
-    linkMain: 'template <typename T> T twice(T v);\nint main() { return twice(3); }\n',
-    linkOther: 'template <typename T> T twice(T v) { return v + v; }\n',
+    linkMain: `${counterHeader}${mainUnit.replace('#include "counter.hpp"\n', '')}`,
+    linkOther: counterUnit,
     linkControl: '#include <iostream>\ntemplate <typename T> T twice(T v) { return v + v; }\nint main() {\n    std::cout << twice(3) << \'\\n\';\n}\n',
     linkControlOutput: '6\n',
   },

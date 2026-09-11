@@ -239,8 +239,18 @@ This prints `held`, then 0 (not expired: the lock still owns), then 1 (the lock 
 ### quiz:predict: What does the lock-lifetime program print?
 @id: l2-lifetime-after-lock
 ```cpp
-// watcher watches owner("held"); inside: lock, owner.reset(), print *locked,
-// print expired; after the block, print expired again.
+#include <iostream>
+#include <memory>
+#include <string>
+int main() {
+    auto owner{std::make_shared<std::string>("held")};
+    std::weak_ptr<std::string> watcher{owner};
+    {
+        auto locked{owner}; owner.reset();
+        std::cout << *locked << ' ' << watcher.expired() << '\n';
+    }
+    std::cout << watcher.expired() << '\n';
+}
 ```
 - [ ] held then 1 then 1, because reset destroys through the lock
 - [x] held then 0 then 1, because the lock owns until its own scope ends

@@ -1,27 +1,17 @@
 // Verify the exact lesson snippets; schematic examples receive explicit test scaffolding.
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { parseLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const lesson = parseLesson(readFileSync('lessons/04-raii.md', 'utf8'));
-function codeFor(id: string): string {
-  const quiz = lesson.levels.flatMap((level) => level.quizzes).find((quiz) => quiz.id === id);
-  if (quiz === undefined) throw new Error(`Missing quiz: ${id}`);
-  if ('code' in quiz && typeof quiz.code === 'string' && quiz.code !== null) return quiz.code;
-  // codeorder steps hold the TRUE code order: join them into a snippet.
-  if (quiz.format === 'codeorder' && 'steps' in quiz && Array.isArray(quiz.steps)) {
-    return (quiz.steps as string[]).join('\n');
-  }
-  throw new Error(`Missing code: ${id}`);
-}
+const lesson = loadLesson('lessons/04-raii.md');
 const cases: { name: string; code: string; output?: string; signal?: NodeJS.Signals }[] = [
   // Moved-out rows (06/10/11) are verified by their own topics' verifiers;
   // this file covers only rows that still live in 04-raii.md.
   {
     name: 'move-construction-quiz',
-    code: `#include <cassert>\n#include <cstddef>\n#include <utility>\nstruct Buffer {\nint* data; std::size_t size;\nBuffer() : data(new int[3]{1, 2, 3}), size(3) {}\n~Buffer() { delete[] data; }\n${codeFor('l4-move-construction')}\n};\nint main() {\nBuffer a;\nBuffer b{std::move(a)};\nassert(b.size == 3 && b.data[0] == 1);\nassert(a.data == nullptr && a.size == 0);\n}`,
+    code: `#include <cassert>\n#include <cstddef>\n#include <utility>\nstruct Buffer {\nint* data; std::size_t size;\nBuffer() : data(new int[3]{1, 2, 3}), size(3) {}\n~Buffer() { delete[] data; }\n${codeFor(lesson, 'l4-move-construction')}\n};\nint main() {\nBuffer a;\nBuffer b{std::move(a)};\nassert(b.size == 3 && b.data[0] == 1);\nassert(a.data == nullptr && a.size == 0);\n}`,
   },
 ];
 

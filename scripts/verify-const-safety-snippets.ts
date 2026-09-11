@@ -8,23 +8,14 @@
 // refusal is verified as a compile rejection (deleted overload) with a
 // control that builds.
 // Run: node --import tsx scripts/verify-const-safety-snippets.ts
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+// Lesson code is read through the shared helper; parse errors fail loudly.
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/28-const-safety.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `const-safety snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/28-const-safety.md');
 
 // Executable-claim cases. Content authors extend this list as const-safety
 // units land; each entry compiles and runs locally during authoring.

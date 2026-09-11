@@ -4,23 +4,21 @@
 // compiling control. Dangling returns, null visits, smuggled temporaries, and
 // runaway recursion are classified, never executed: only their repairs run.
 // Run: npm run verify:functions (second half).
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/15-functions.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `functions snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+// Lesson code is read through the shared helper; parse errors fail loudly.
+const lesson = loadLesson('lessons/15-functions.md');
+
+// L3 null-visit unit: the unguarded visit is undefined behavior — classified
+// by reading and never executed (only the repair in l3-null-guard-repair
+// runs). The fence is still extracted so a lesson edit fails loudly here,
+// without being compiled or run.
+const classifiedUb = [codeFor(lesson, 'l3-null-deref-classify')];
+void classifiedUb;
 
 // Executable-claim cases. Content authors extend this list as functions
 // units land; each entry compiles and runs locally during authoring.
@@ -45,14 +43,14 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L1 by-value unit: the copy dies with the call; the caller keeps 1.
-    name: 'l1-value-copies',
-    code: '#include <iostream>\nvoid add_ten(int x) {\n    x = x + 10;\n}\nint main() {\n    int score{1};\n    add_ten(score);\n    std::cout << score << \'\\n\';\n}\n',
+    name: 'l1-pass-by-value',
+    code: `#include <iostream>\n${codeFor(lesson, 'l1-pass-by-value')}`,
     output: '1\n',
   },
   {
     // L1 reference unit: no copy exists; the write lands in the caller.
-    name: 'l1-reference-reaches-caller',
-    code: '#include <iostream>\nvoid bump(int& x) {\n    x = x + 1;\n}\nint main() {\n    int count{10};\n    bump(count);\n    std::cout << count << \'\\n\';\n}\n',
+    name: 'l1-pass-by-reference',
+    code: `#include <iostream>\n${codeFor(lesson, 'l1-pass-by-reference')}`,
     output: '11\n',
   },
   {
@@ -69,8 +67,8 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L1 overload unit: each call wakes the overload matching its argument type.
-    name: 'l1-overload-picks-by-type',
-    code: '#include <iostream>\n#include <string>\nstd::string tag(int n) { return "int"; }\nstd::string tag(double x) { return "double"; }\nint main() {\n    std::cout << tag(2) << \' \' << tag(2.5) << \'\\n\';\n}\n',
+    name: 'l1-overloads',
+    code: `#include <iostream>\n#include <string>\n${codeFor(lesson, 'l1-overloads')}`,
     output: 'int double\n',
   },
   {
@@ -81,20 +79,20 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L2 nested-calls unit: inner calls finish first; the stack unwinds outward.
-    name: 'l2-nested-inside-out',
-    code: '#include <iostream>\nint twice(int x) { return x * 2; }\nint plus(int a, int b) { return a + b; }\nint main() {\n    std::cout << plus(twice(3), twice(4)) << \'\\n\';\n}\n',
+    name: 'l2-nested-calls',
+    code: `#include <iostream>\n${codeFor(lesson, 'l2-nested-calls')}`,
     output: '14\n',
   },
   {
     // L2 aliasing unit: both nested calls borrow the same caller variable.
-    name: 'l2-aliasing-carries-out',
-    code: '#include <iostream>\nvoid grow(int& x) { x = x + 5; }\nvoid grow_twice(int& x) {\n    grow(x);\n    grow(x);\n}\nint main() {\n    int score{1};\n    grow_twice(score);\n    std::cout << score << \'\\n\';\n}\n',
+    name: 'l2-aliasing-trace',
+    code: `#include <iostream>\n${codeFor(lesson, 'l2-aliasing-trace')}`,
     output: '11\n',
   },
   {
     // L2 recursion unit: the base case stops the pile; unwinding sums 4+3+2+1.
-    name: 'l2-recursion-unwinds',
-    code: '#include <iostream>\nint sum_to(int n) {\n    if (n <= 1) { return n; }\n    return n + sum_to(n - 1);\n}\nint main() {\n    std::cout << sum_to(4) << \'\\n\';\n}\n',
+    name: 'l2-recursion-base-case',
+    code: `#include <iostream>\n${codeFor(lesson, 'l2-recursion-base-case')}`,
     output: '10\n',
   },
   {
@@ -139,8 +137,8 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L3 copy-at-the-door unit: the copy decorates a throwaway; control borrows.
-    name: 'l3-copy-at-door',
-    code: '#include <iostream>\nvoid grow(int score) { score = score * 2; }\nint main() {\n    int best{10};\n    grow(best);\n    std::cout << best << \'\\n\';\n}\n',
+    name: 'l3-copy-at-the-door',
+    code: `#include <iostream>\n${codeFor(lesson, 'l3-copy-at-the-door')}`,
     output: '10\n',
     control: '#include <iostream>\nvoid grow(int& score) { score = score * 2; }\nint main() {\n    int best{10};\n    grow(best);\n    std::cout << best << \'\\n\';\n}\n',
     controlOutput: '20\n',
@@ -163,24 +161,24 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L3 missing-return unit: the broken function still compiles (warning) and
     // its defined path runs; only the fall-off path is undefined, never taken.
-    name: 'l3-missing-return-defined-path',
-    code: '#include <iostream>\nint sign(int n) {\n    if (n > 0) { return 1; }\n    if (n < 0) { return -1; }\n}\nint main() {\n    std::cout << sign(5) << \'\\n\';\n}\n',
+    name: 'l3-missing-return',
+    code: `#include <iostream>\n${codeFor(lesson, 'l3-missing-return')}`,
     output: '1\n',
     control: '#include <iostream>\nint sign(int n) {\n    if (n > 0) { return 1; }\n    if (n < 0) { return -1; }\n    return 0;\n}\nint main() {\n    std::cout << sign(5) << \' \' << sign(0) << \' \' << sign(-3) << \'\\n\';\n}\n',
     controlOutput: '1 0 -1\n',
   },
   {
     // L3 shadowing unit: the parameter wins, so the global stays 0.
-    name: 'l3-shadow-keeps-global',
-    code: '#include <iostream>\nint total{0};\nvoid add(int total) { total = total + 5; }\nint main() {\n    add(total);\n    std::cout << total << \'\\n\';\n}\n',
+    name: 'l3-shadowed-parameter',
+    code: `#include <iostream>\n${codeFor(lesson, 'l3-shadowed-parameter')}`,
     output: '0\n',
     control: '#include <iostream>\nint total{0};\nvoid add(int amount) { total = total + amount; }\nint main() {\n    add(total + 5);\n    std::cout << total << \'\\n\';\n}\n',
     controlOutput: '5\n',
   },
   {
     // L3 ambiguous-call unit: equal-rank conversions tie, so the call is refused.
-    name: 'l3-ambiguous-refused',
-    code: '#include <iostream>\nvoid show(int n) { std::cout << "int\\n"; }\nvoid show(double x) { std::cout << "double\\n"; }\nint main() {\n    long v{1};\n    show(v);\n}\n',
+    name: 'l3-ambiguous-call',
+    code: `#include <iostream>\n${codeFor(lesson, 'l3-ambiguous-call')}`,
     rejects: true,
     control: '#include <iostream>\nvoid show(int n) { std::cout << "int\\n"; }\nvoid show(double x) { std::cout << "double\\n"; }\nint main() {\n    show(1);\n}\n',
     controlOutput: 'int\n',

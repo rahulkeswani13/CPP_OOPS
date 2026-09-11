@@ -9,23 +9,13 @@
 // Timing is never asserted: every case pins an exact deterministic output
 // produced by join/lock ordering, never by speed.
 // Run: node --import tsx scripts/verify-threads-snippets.ts
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/31-threads.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `threads snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/31-threads.md');
 
 // Executable-claim cases. Each entry compiles and runs locally during
 // authoring; each pins the exact output its lesson unit teaches.
@@ -38,8 +28,8 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L1 jthread unit: join waits for the worker's write.
-    name: 'l1-jthread-slot',
-    code: '#include <iostream>\n#include <thread>\nint main() {\n    int slot{0};\n    std::jthread worker([](int& out) { out = 7; }, std::ref(slot));\n    worker.join();\n    std::cout << slot << \'\\n\';\n}\n',
+    name: 'l1-jthread-joins-itself',
+    code: codeFor(lesson, 'l1-jthread-joins-itself'),
     output: '7\n',
   },
   {
@@ -51,7 +41,7 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L1 partition unit: disjoint ranges price {0,4,9} and {4,9,4}.
     name: 'l1-disjoint-partitions',
-    code: '#include <iostream>\n#include <thread>\nint fee(int w) { return w <= 0 ? 0 : (w <= 5 ? 4 : 9); }\nvoid price(int x, int y, int z, int& out) { out = fee(x) + fee(y) + fee(z); }\nint main() {\n    int a{0}, b{0};\n    {\n        std::jthread t1(price, 0, 5, 6, std::ref(a));\n        std::jthread t2(price, 3, 9, 5, std::ref(b));\n    }\n    std::cout << a << \' \' << b << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l1-disjoint-partitions'),
     output: '13 17\n',
   },
   {
@@ -74,32 +64,32 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   },
   {
     // L1 legacy unit: explicit join orders the write before the read.
-    name: 'l1-legacy-join',
-    code: '#include <iostream>\n#include <thread>\nint main() {\n    int slot{0};\n    std::thread worker([](int& out) { out = 4; }, std::ref(slot));\n    worker.join();\n    std::cout << slot << \'\\n\';\n}\n',
+    name: 'l1-legacy-thread-manual-join',
+    code: codeFor(lesson, 'l1-legacy-thread-manual-join'),
     output: '4\n',
   },
   {
     // L2 join-visibility unit: the write is seen after join returns.
-    name: 'l2-join-visibility',
-    code: '#include <iostream>\n#include <thread>\nint main() {\n    int value{0};\n    std::jthread worker([](int& out) { out = 9; }, std::ref(value));\n    worker.join();\n    std::cout << value << \'\\n\';\n}\n',
+    name: 'l2-join-orders-memory',
+    code: codeFor(lesson, 'l2-join-orders-memory'),
     output: '9\n',
   },
   {
     // L2 same-mutex unit: two guarded adds from workers total 30.
-    name: 'l2-same-mutex-sum',
-    code: '#include <iostream>\n#include <mutex>\n#include <thread>\nstd::mutex guard;\nint total{0};\nvoid add(int p) { std::lock_guard<std::mutex> h(guard); total = total + p; }\nint main() {\n    std::jthread a(add, 13), b(add, 17);\n    a.join();\n    b.join();\n    std::cout << total << \'\\n\';\n}\n',
+    name: 'l2-lock-orders-holders',
+    code: codeFor(lesson, 'l2-lock-orders-holders'),
     output: '30\n',
   },
   {
     // L2 partition-trace unit: joined slots combine to 30.
     name: 'l2-partition-trace',
-    code: '#include <iostream>\n#include <thread>\nint fee(int w) { return w <= 0 ? 0 : (w <= 5 ? 4 : 9); }\nvoid price(int x, int y, int z, int& out) { out = fee(x) + fee(y) + fee(z); }\nint main() {\n    int a{0}, b{0};\n    {\n        std::jthread t1(price, 0, 5, 6, std::ref(a));\n        std::jthread t2(price, 3, 9, 5, std::ref(b));\n    }\n    std::cout << a + b << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-partition-trace'),
     output: '30\n',
   },
   {
     // L2 aggregation unit: three guarded worker updates total 30.
     name: 'l2-locked-aggregation',
-    code: '#include <iostream>\n#include <mutex>\n#include <thread>\nstd::mutex guard;\nint total{0};\nvoid add(int p) { std::lock_guard<std::mutex> h(guard); total = total + p; }\nint main() {\n    {\n        std::jthread a(add, 4), b(add, 13), c(add, 13);\n    }\n    std::cout << total << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-locked-aggregation'),
     output: '30\n',
   },
   {

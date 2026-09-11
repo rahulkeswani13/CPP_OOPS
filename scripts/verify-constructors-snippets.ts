@@ -7,23 +7,13 @@
 // reading per the governing rule, and only their repairs have cases here.
 // The ledger records the classification rationale.
 // Run: npm run verify:constructors (second half).
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/18-constructors.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `constructors snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/18-constructors.md');
 
 // Executable-claim cases. Content authors extend this list as constructors
 // units land; each entry compiles and runs locally during authoring.
@@ -121,6 +111,12 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
     name: 'l3-default-init-closes-path',
     code: '#include <iostream>\nclass Parcel {\npublic:\n    int weight{0};\n    Parcel() {}\n    explicit Parcel(int w) : weight{w} {}\n};\nint main() {\n    Parcel a{};\n    std::cout << a.weight << \'\\n\';\n}\n',
     output: '0\n',
+  },
+  {
+    // L3 implicit-conversion unit: missing explicit, so 6 converts silently and prints.
+    name: 'l3-implicit-conversion',
+    code: `#include <iostream>\n${codeFor(lesson, 'l3-implicit-conversion')}`,
+    output: '6\n',
   },
   {
     // L4 normalization unit: boundary weights price 0, 4, 9; express doubles.

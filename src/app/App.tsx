@@ -18,6 +18,13 @@ export default function App() {
     window.localStorage.setItem('oop-theme', theme)
   }, [theme])
 
+  // Route changes swap content in place (single-page app), and the browser
+  // keeps the old scroll offset; reset it so a newly opened lesson starts at
+  // the top instead of wherever the previous page ended.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
+
   const toggle = () => {
     setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
   }

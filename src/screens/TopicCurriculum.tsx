@@ -54,7 +54,7 @@ import {
   type LearningPage,
   type TopicPage as CurriculumPage,
 } from '../curriculum/topic'
-import { isBuiltTopic } from '../curriculum/registry'
+import { isBuiltTopic, neighbourTopics } from '../curriculum/registry'
 import {
   countUnitsDone,
   controlFlowUnitId,
@@ -1256,44 +1256,22 @@ function PracticeUnitView({
   )
 }
 
+/** Previous/next topic footer, derived from the registry order so a new topic
+ *  cannot be left out of the walk or link to a neighbour that is not adjacent. */
 function ContinueNav({ slug }: { slug: string }): React.JSX.Element {
-  if (slug === 'functions') {
-    return (
-      <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
-        <Link to="/t/control-flow/practice" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Control-flow practice</Link>
-        <Link to="/t/headers" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Files and the build →</Link>
-      </nav>
-    )
-  }
-  if (slug === 'headers') {
-    return (
-      <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
-        <Link to="/t/functions/practice" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Functions practice</Link>
-        <Link to="/t/oop-thinking" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Thinking in objects →</Link>
-      </nav>
-    )
-  }
-  if (slug === 'control-flow') {
-    return (
-      <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
-        <Link to="/t/reading-primer/practice" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Primer practice</Link>
-        <Link to="/t/oop-thinking" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Thinking in objects →</Link>
-      </nav>
-    )
-  }
+  const { prev, next } = neighbourTopics(slug)
   return (
     <nav aria-label="Continue learning" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
-      {slug === 'reading-primer' ? (
-        <>
-          <span />
-          <Link to="/t/oop-thinking" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: Thinking in objects →</Link>
-        </>
-      ) : (
-        <>
-          <Link to="/t/constructors" className="inline-flex min-h-[44px] items-center underline underline-offset-4">← Constructors</Link>
-          <Link to="/t/copy-move" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Next: copy and move →</Link>
-        </>
-      )}
+      {prev !== undefined ? (
+        <Link to={`/t/${prev.slug}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4">
+          ← Previous: {prev.title}
+        </Link>
+      ) : <span />}
+      {next !== undefined ? (
+        <Link to={`/t/${next.slug}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4">
+          Next: {next.title} →
+        </Link>
+      ) : <span />}
     </nav>
   )
 }

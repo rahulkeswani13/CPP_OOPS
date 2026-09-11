@@ -6,23 +6,13 @@
 // undefined behavior per Guideline C.127): the lesson classifies the shape
 // and the ledger records the rationale instead of a case.
 // Run: npx tsx scripts/verify-polymorphism-snippets.ts
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/25-polymorphism.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `polymorphism snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/25-polymorphism.md');
 
 // Executable-claim cases. Content authors extend this list as polymorphism
 // units land; each entry compiles and runs locally during authoring.
@@ -166,9 +156,11 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
     output: '9\n',
   },
   {
-    // L4 destruction proof: the count reads live inside, zero after.
-    name: 'l4-dtor-proof',
-    code: '#include <iostream>\n#include <memory>\nstruct Pricer {\nstatic int live;\nPricer() { ++live; }\nvirtual ~Pricer() { --live; }\n};\nint Pricer::live = 0;\nstruct ExpressPricer : Pricer {};\nint main() {\n{\nstd::unique_ptr<Pricer> p = std::make_unique<ExpressPricer>();\nstd::cout << Pricer::live << \'\\n\';\n}\nstd::cout << Pricer::live << \'\\n\';\n}\n',
+    // L4 destruction-proof unit: the count reads live inside, zero after. The
+    // lesson's main is compiled verbatim; the probe object reads the count
+    // once more after main returns (its destructor runs at exit).
+    name: 'l4-destruction-proof',
+    code: `#include <iostream>\n#include <memory>\nstruct Pricer {\nstatic int live;\nPricer() { ++live; }\nvirtual ~Pricer() { --live; }\n};\nint Pricer::live = 0;\nstruct ExpressPricer : Pricer {};\nstruct ExitProbe {\n~ExitProbe() { std::cout << Pricer::live << '\\n'; }\n} exit_probe;\n${codeFor(lesson, 'l4-destruction-proof')}`,
     output: '1\n0\n',
   },
 ];

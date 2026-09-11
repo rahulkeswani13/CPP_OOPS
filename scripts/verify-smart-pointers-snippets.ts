@@ -7,23 +7,14 @@
 // dangling, or mismatched program runs for output here, and no observed
 // crash pattern is claimed as portable behavior.
 // Run: node --import tsx scripts/verify-smart-pointers-snippets.ts
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+// Lesson code is read through the shared helper; parse errors fail loudly.
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/22-smart-pointers.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `smart-pointers snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/22-smart-pointers.md');
 
 // Executable-claim cases. Content authors extend this list as smart-pointer
 // units land; each entry compiles and runs locally during authoring.
@@ -43,7 +34,7 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L1 make_unique unit: arrow and star visit; a fresh owner starts empty.
     name: 'l1-make-unique-access',
-    code: '#include <iostream>\n#include <memory>\n#include <string>\nstruct Item { std::string name; int fee; };\nint main() {\n    auto item = std::make_unique<Item>(Item{"lamp", 9});\n    std::cout << item->name << \' \' << (*item).fee << \'\\n\';\n    std::unique_ptr<Item> spare;\n    std::cout << (spare ? "held\\n" : "empty\\n");\n}\n',
+    code: codeFor(lesson, 'l1-make-unique-access'),
     output: 'lamp 9\nempty\n',
   },
   {
@@ -55,13 +46,13 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L1 release unit: the owner goes empty and the caller frees exactly once.
     name: 'l1-release-hands-off',
-    code: '#include <iostream>\n#include <memory>\nint main() {\n    auto p = std::make_unique<int>(41);\n    int* raw = p.release();\n    std::cout << (p ? "held\\n" : "empty\\n");\n    std::cout << *raw << \'\\n\';\n    delete raw;\n}\n',
+    code: codeFor(lesson, 'l1-release-hands-off'),
     output: 'empty\n41\n',
   },
   {
     // L1 transfer unit: copying an exclusive owner is refused at compile.
     name: 'l1-move-enables-transfer',
-    code: '#include <memory>\nint main() {\n    auto p = std::make_unique<int>(41);\n    auto q = p;\n}\n',
+    code: codeFor(lesson, 'l1-move-enables-transfer'),
     rejects: true,
     control: '#include <iostream>\n#include <memory>\n#include <utility>\nint main() {\n    auto p = std::make_unique<int>(41);\n    auto q = std::move(p);\n    std::cout << *q << \'\\n\';\n    std::cout << (p ? "held\\n" : "empty\\n");\n}\n',
     controlOutput: '41\nempty\n',
@@ -77,7 +68,7 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L2 factory unit: each call returns its own sole owner.
     name: 'l2-factory-returns-owner',
-    code: '#include <iostream>\n#include <memory>\nstd::unique_ptr<int> fee_of(int weight) {\n    if (weight <= 5) { return std::make_unique<int>(4); }\n    return std::make_unique<int>(9);\n}\nint main() {\n    auto low = fee_of(5);\n    auto high = fee_of(6);\n    std::cout << *low << \' \' << *high << \'\\n\';\n}\n',
+    code: codeFor(lesson, 'l2-factory-returns-owner'),
     output: '4 9\n',
   },
   {
@@ -89,7 +80,7 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L2 observer unit: the borrow reads while live; reset frees and empties.
     name: 'l2-observer-before-reset',
-    code: '#include <iostream>\n#include <memory>\nint main() {\n    auto owner = std::make_unique<int>(4);\n    const int& seen = *owner;\n    std::cout << seen << \'\\n\';\n    owner.reset();\n    std::cout << (owner ? "held\\n" : "empty\\n");\n}\n',
+    code: codeFor(lesson, 'l2-observer-before-reset'),
     output: '4\nempty\n',
   },
   {
@@ -134,7 +125,7 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
   {
     // L4 factory-throws unit: the factory reports by throwing; the caller continues.
     name: 'l4-factory-throws',
-    code: '#include <iostream>\n#include <memory>\n#include <stdexcept>\nstd::unique_ptr<int> must_make(bool fail) {\n    if (fail) { throw std::runtime_error{"acquire failed"}; }\n    return std::make_unique<int>(9);\n}\nint main() {\n    try { auto p = must_make(true); }\n    catch (const std::runtime_error&) { std::cout << "failed\\n"; }\n    std::cout << "alive\\n";\n}\n',
+    code: codeFor(lesson, 'l4-factory-throws'),
     output: 'failed\nalive\n',
   },
   {
@@ -145,6 +136,12 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
     output: '0\n9\n0\n',
   },
 ];
+
+// Classified-UB extraction: the ownership-violation fences named here are
+// never compiled or run (the CLASSIFIED notes above are their verification);
+// the extraction keeps this verifier's coverage claim honest.
+const classifiedUb = [codeFor(lesson, 'l3-double-ownership'), codeFor(lesson, 'l3-borrow-outlives-owner')];
+void classifiedUb;
 
 const compiler = process.env.CXX ?? 'c++';
 const version = spawnSync(compiler, ['--version'], { encoding: 'utf8', timeout: 10_000 });

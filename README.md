@@ -24,37 +24,29 @@ all topics are implemented.
 - `npm run verify:primer` — compile/run primer practice and snippet checks (needs a C++20 compiler)
 - `npm run verify:raii` — compile/run RAII practice, wrong fixes, and lesson snippets (needs a C++20 compiler)
 - `npm run check:sources` — opt-in audit: every lesson URL resolves and every `#anchor` exists (network-dependent)
+- `npm run check:snippets` — gate: every runnable quiz fence is extracted and compiled from the lesson
+- `npm run check:fast` — fast local gate: unit tests, validators, `check:snippets`, typecheck, build, e2e (~1-2 min)
+- `npm run check:all` — full local gate: `check:fast` plus every C++ compile sweep (~10 min)
+- `npm run hooks:install` — install a local `pre-push` hook that runs `check:fast`
 - `npm run test:e2e` — browser tests (Playwright)
 - `npx tsc -b && npm run build` — typecheck + production build
 
 ## Structure
 
-- `src/app/` — routes + shell (`/`, `/t/reading-primer/:page`, `/t/raii/:page`, `/t/:slug`)
-- `src/screens/` — `Index`, `Topic`/`TopicPage`, `PrimerCurriculum`, `RaiiCurriculum`
+- `src/app/` — routes + shell (`/`, `/t/:slug`, `/t/:slug/:page`)
+- `src/screens/` — `Index`, `TopicCurriculum` (the shared five-page screen for all twenty topics), `TopicPage` (legacy/unknown-slug fallback), `Topic` (quiz renderers)
 - `src/lessons/` — markdown parser, adapter, loader (`parse.ts`, `adapt.ts`, `load.ts`, `types.ts`)
-- `src/curriculum/` — primer/RAII curriculum data + validators (`primer.ts`, `raii.ts`, `validate*.ts`)
+- `src/curriculum/` — the twenty-topic registry, the shared curriculum builder (`topic.ts`), and the per-topic policy validators (`validate-*.ts`)
 - `src/practice/` — practice registries + `.tar` download (`primer.ts`, `raii.ts`, `archive.ts`)
 - `src/components/` — quiz + code components
 - `src/progress.ts` — localStorage checkmarks, schema version 1
-- `lessons/` — lesson markdown (primer + 13 introductory topics + RAII)
-- `practice/primer/`, `practice/raii/` — runnable starters, solutions, deterministic checks
+- `lessons/` — 20 built lesson markdown sources plus `00-template-note.md` (authoring template, excluded from the build)
+- `practice/<topic>/` — runnable starters, solutions, wrong-fix reject cases and deterministic checks for each of the 20 topics
 - `scripts/` — validators, source checker, C++ verifiers
 - `tests/` — unit + e2e
 - `docs/` — current plans (`full-curriculum-plan.md`, `implementation-plan.md`, `curriculum-authoring-sop.md`)
 - `docs/archive/` — historical snapshots (old 1,050-row plan, `IMPROVEMENT_PLAN.md`, `primer-units.md`, `raii-implementation.md`, `IDEA.md`)
 
-## Primer and RAII learning slices
+## Curriculum screens
 
-The primer and RAII have dedicated five-page curriculum views (L1–L4 + Practice)
-with local verification. Other topics have introductory material; inspect the
-current lesson files before claiming their depth. The target sequence will require
-a deliberate migration of the broad existing RAII material.
-
-- `practice/primer/` + `npm run verify:primer` — primer starters, solutions, snippet checks.
-- `practice/raii/` + `npm run verify:raii` — RAII starters, solutions, deterministic checks.
-  Use a C++20 compiler; `CXX` can override `c++`.
-- Lesson pages download the same practice sources as a `.tar` archive.
-- `docs/archive/raii-implementation.md` — historical authoring/verification notes for RAII.
-
-Progress starts fresh for rewritten questions. Older flags remain in
-storage. Checkmarks indicate completion activity, not measured mastery.
+All twenty topics ship the five-page experience (`/t/:slug/l1`–`l4` plus `/t/:slug/practice`) with per-topic progress namespaces in `src/progress.ts`. Each topic's practice set is downloadable from its Practice page as a `.tar` archive and verifiable in-repo with `npm run verify:<topic>` using a C++20 compiler (`CXX` overrides `c++`). Checkmarks indicate completion activity, not measured mastery.

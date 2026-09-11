@@ -25,11 +25,16 @@ Use the plan for scope/sequence and the SOP for evidence and migration.
 - `npm run verify:primer` — compile/run primer practice and snippet checks
 - `npm run verify:raii` — compile+run all C++ practice files, wrong fixes, and lesson snippets (needs a C++20 compiler)
 - `npm run check:sources` — opt-in audit: every lesson URL resolves (200) and every `#anchor` exists in the page. Network-dependent; run before content merges, never as a default gate.
+- `npm run check:snippets` — gate: every runnable quiz fence is extracted and compiled by its topic's snippet verifier
+- `npm run check:fast` — fast local gate: unit tests, all 21 validators, `check:snippets`, typecheck, build, e2e (~1-2 min)
+- `npm run check:all` — full local gate: `check:fast` plus all 40 `verify:*` compile sweeps (~10 min)
+- `npm run hooks:install` — install a local `pre-push` hook that runs `check:fast`
 - `npx tsc -b && npm run build` — must stay green
 
 ## Rules
 
 - **NEVER run `git commit`, `git push`, or any git-mutating command.** Working tree stays uncommitted.
+- **There is no CI and there will not be any.** Quality gates are local: run `npm run check:fast` before every commit and `npm run check:all` before a content merge. Nothing may add a `.github/` workflow — CI on a private repo bills overage.
 - **Never touch `RAG_game`.** Tokens in `RAG_game/src/index.css` are reference only — do not copy game systems.
 - TypeScript strict; no `any`; exports typed.
 - Copy caps: prompts ≤280 chars, explanations ≤200 chars.

@@ -229,12 +229,8 @@ Configuration mismatch means the failing program was built from different source
 
 **Sources:** [Kitware — CMake tutorial](https://cmake.org/cmake/help/latest/guide/tutorial/index.html) · [GCC — warning options](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html)
 
-### quiz:bugspot: catalog.cpp was edited, but build/ still holds yesterday's catalog.o and the report prints the old total. Which statement identifies the defect?
+### quiz:scenario: catalog.cpp was edited, but build/ still holds yesterday's catalog.o and the report prints the old total. Which statement identifies the defect?
 @id: l3-config-mismatch
-```cpp
-// catalog.cpp on screen returns 9 for weight 6;
-// the built program still totals with the old price of 5.
-```
 - [x] The program linked a stale object; wipe build/, reconfigure, rebuild, rerun
 - [ ] The fee bands in the brief changed, so the expectations must be rewritten
 - [ ] The compiler cached the old price inside the source file itself

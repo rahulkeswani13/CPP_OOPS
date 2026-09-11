@@ -71,6 +71,20 @@ export function getTopic(slug: string): TopicEntry | undefined {
   return TOPICS.find((t) => t.slug === slug)
 }
 
+/** Previous and next topic in registry order. The unit footer and the topic
+ *  footer both read these, so adding a topic cannot leave a hand-written
+ *  neighbour behind. */
+export interface TopicNeighbours {
+  prev: TopicEntry | undefined
+  next: TopicEntry | undefined
+}
+
+export function neighbourTopics(slug: string): TopicNeighbours {
+  const index = TOPICS.findIndex((topic) => topic.slug === slug)
+  if (index === -1) return { prev: undefined, next: undefined }
+  return { prev: TOPICS[index - 1], next: TOPICS[index + 1] }
+}
+
 function practiceCount(slug: string): number {
   if (slug === 'reading-primer') return primerExercises.length
   if (slug === 'control-flow') return controlFlowExercises.length

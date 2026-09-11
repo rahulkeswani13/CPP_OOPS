@@ -4,23 +4,13 @@
 // compile plus a compiling control; link-stage claims are verified by a
 // clean per-unit compile plus a failing link plus a linking control.
 // Run: npm run verify:headers (second half).
-import { readFileSync, mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildLesson } from '../src/lessons/parse.ts';
+import { codeFor, loadLesson } from './lib/lesson-code.ts';
 
-const raw = readFileSync('lessons/16-headers.md', 'utf8');
-const { lesson, issues } = buildLesson(raw);
-const errors = issues.filter((issue) => issue.severity !== 'warning');
-if (lesson === null || errors.length > 0) {
-  console.warn(
-    `headers snippets: lesson has ${errors.length} parse error(s); snippet cases still run`,
-  );
-  for (const issue of errors) {
-    console.warn(`lesson [${issue.rule}] ${issue.line === null ? '' : `line ${issue.line}: `}${issue.message}`);
-  }
-}
+const lesson = loadLesson('lessons/16-headers.md');
 
 type CaseFile = { path: string; code: string };
 
@@ -201,7 +191,9 @@ const cases: {
       },
       {
         path: 'app.cpp',
-        code: '#include "parcels.hpp"\n#include "rates.hpp"\n#include <iostream>\nint main() {\n    std::cout << fee(5) << \' \' << express_fee(5) << \'\\n\';\n}\n',
+        // The includer adds <iostream>; the two project headers are the
+        // lesson's, sharing one guard macro.
+        code: `#include <iostream>\n${codeFor(lesson, 'l3-guard-collision')}`,
       },
     ],
     compile: ['app.cpp'],
@@ -228,7 +220,7 @@ const cases: {
   {
     // L3 transitive-include unit: the loan compiles while <string> arrives
     // first; the control header includes what it uses, so first is safe.
-    name: 'l3-transitive-loan',
+    name: 'l3-transitive-include',
     files: [
       {
         path: 'tag.hpp',
@@ -236,7 +228,10 @@ const cases: {
       },
       {
         path: 'app.cpp',
-        code: '#include <string>\n#include "tag.hpp"\n#include <iostream>\nstd::string tag_for(int weight) {\n    if (weight <= 5) { return "S"; }\n    return "L";\n}\nint main() {\n    std::cout << tag_for(6) << \'\\n\';\n}\n',
+        // The includer adds <iostream>, and the defining unit lands after
+        // main; the include order is the lesson's, so the loan still works
+        // while <string> arrives first.
+        code: `#include <iostream>\n${codeFor(lesson, 'l3-transitive-include')}\nstd::string tag_for(int weight) {\n    if (weight <= 5) { return "S"; }\n    return "L";\n}\n`,
       },
     ],
     compile: ['app.cpp'],
@@ -257,9 +252,10 @@ const cases: {
     },
   },
   {
-    // L3 using-directive unit: the polluted header still compiles here,
-    // which is the point — the repair qualifies instead of importing.
-    name: 'l3-using-repair',
+    // L3 using-in-header unit: the directive imports parcels::fee into the
+    // includer, so the includer's own fee makes the call ambiguous — refused
+    // as taught; the control drops the directive and qualifies the call.
+    name: 'l3-using-in-header',
     files: [
       {
         path: 'parcels.hpp',
@@ -267,11 +263,13 @@ const cases: {
       },
       {
         path: 'app.cpp',
-        code: '#include "parcels.hpp"\n#include <iostream>\nint parcels::fee(int weight) {\n    if (weight <= 5) { return 4; }\n    return 9;\n}\nint main() {\n    std::cout << fee(6) << \'\\n\';\n}\n',
+        // The includer adds <iostream>; the colliding definition and the
+        // call are the lesson's.
+        code: `#include <iostream>\n${codeFor(lesson, 'l3-using-in-header')}`,
       },
     ],
     compile: ['app.cpp'],
-    runOutput: '9\n',
+    expectCompileFail: 'app.cpp',
     control: {
       files: [
         {
