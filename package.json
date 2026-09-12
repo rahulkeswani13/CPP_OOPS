@@ -12,6 +12,7 @@
     "validate": "tsx scripts/validate-lessons.ts",
     "validate:raii": "tsx scripts/validate-raii-curriculum.ts",
     "validate:primer": "tsx scripts/validate-primer-curriculum.ts",
+    "validate:lab-recipes": "tsx scripts/validate-lab-recipes.ts",
     "validate:control-flow": "tsx scripts/validate-control-flow-curriculum.ts",
     "check:sources": "tsx scripts/check-lesson-sources.ts",
     "check:snippets": "tsx scripts/check-snippet-sources.ts",
@@ -54,10 +55,14 @@
     "verify:const-safety": "node --import tsx scripts/verify-const-safety-practice.ts && node --import tsx scripts/verify-const-safety-snippets.ts",
     "verify:solid-patterns": "node --import tsx scripts/verify-solid-patterns-practice.ts && node --import tsx scripts/verify-solid-patterns-snippets.ts",
     "verify:project-engineering": "node --import tsx scripts/verify-project-engineering-practice.ts && node --import tsx scripts/verify-project-engineering-snippets.ts",
-    "verify:threads": "node --import tsx scripts/verify-threads-practice.ts && node --import tsx scripts/verify-threads-snippets.ts"
+    "verify:threads": "node --import tsx scripts/verify-threads-practice.ts && node --import tsx scripts/verify-threads-snippets.ts",
+    "verify:lab": "node --import tsx scripts/verify-lab-runner.ts"
   },
   "dependencies": {
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/state": "^6.7.4",
     "@tailwindcss/vite": "^4.3.3",
+    "codemirror": "^6.0.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.2",

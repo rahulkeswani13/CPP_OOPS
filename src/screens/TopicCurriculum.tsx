@@ -17,6 +17,8 @@ import { QuizRenderer, renderBody } from './Topic'
 import TopicPage from './TopicPage'
 import { createPracticeArchive } from '../practice/archive'
 import type { PracticeFile } from '../practice/archive'
+import { labRecipeFor, labTerminalNote } from '../practice/lab-recipes'
+import PracticeLab, { PracticeTaskBrief } from '../components/PracticeLab'
 import { primerExercises, primerFiles } from '../practice/primer'
 import { controlFlowExercises, controlFlowFiles } from '../practice/control-flow'
 import { functionsExercises, functionsFiles } from '../practice/functions'
@@ -115,7 +117,7 @@ const READING_PRIMER_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {
@@ -150,7 +152,7 @@ const RAII_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with automated tests. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with automated tests. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {
@@ -185,7 +187,7 @@ const CONTROL_FLOW_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -214,7 +216,7 @@ const FUNCTIONS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -243,7 +245,7 @@ const HEADERS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable multi-file C++20 exercises: compile each source file, then link. Nothing runs in this page — build locally.',
+      intro: 'Downloadable multi-file C++20 exercises: compile each source file, then link. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -272,7 +274,7 @@ const OOP_THINKING_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -301,7 +303,7 @@ const CONSTRUCTORS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -330,7 +332,7 @@ const CONTAINERS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -359,7 +361,7 @@ const ALGORITHMS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -388,7 +390,7 @@ const EXCEPTIONS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -417,7 +419,7 @@ const SMART_POINTERS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -446,7 +448,7 @@ const COPY_MOVE_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -475,7 +477,7 @@ const SHARED_OWNERSHIP_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -504,7 +506,7 @@ const POLYMORPHISM_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -533,7 +535,7 @@ const OPERATORS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -562,7 +564,7 @@ const TEMPLATES_CONCEPTS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -591,7 +593,7 @@ const CONST_SAFETY_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -620,7 +622,7 @@ const SOLID_PATTERNS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -649,7 +651,7 @@ const PROJECT_ENGINEERING_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -678,7 +680,7 @@ const THREADS_CONFIG: SlugConfig = {
     },
     practice: {
       heading: 'C++ Practice',
-      intro: 'Downloadable C++20 exercises with deterministic checks. Nothing runs in this page — compile locally.',
+      intro: 'Downloadable C++20 exercises with deterministic checks. Run every exercise in the practice lab on this machine — download a copy for offline work.',
     },
   },
   legacyHashes: {},
@@ -1038,6 +1040,8 @@ function TopicExerciseCard({ bundle, directory }: { bundle: TopicPracticeBundle;
   const exercise = bundle.exercises.find((e) => e.directory === directory)
   if (exercise === undefined) return null
   const source = bundle.files.find((file) => file.path === `practice/${bundle.practiceDir}/${exercise.directory}/solution.cpp`)
+  const recipe = labRecipeFor(bundle.practiceDir, exercise.directory)
+  const note = labTerminalNote(bundle.practiceDir, exercise.directory)
   const buildCommand = exercise.build ?? `c++ -std=c++20 -Wall -Wextra -Wpedantic \\\n  practice/${bundle.practiceDir}/${exercise.directory}/starter.cpp \\\n  -o /tmp/${bundle.tmpPrefix}-${exercise.directory}\n/tmp/${bundle.tmpPrefix}-${exercise.directory}`
   const solutionCaption = `${exercise.directory}/solution.cpp · ${bundle.solutionCaptionSuffix ?? 'self-contained, no extra headers'}`
   return (
@@ -1045,10 +1049,17 @@ function TopicExerciseCard({ bundle, directory }: { bundle: TopicPracticeBundle;
       <h3 id={`practice-${exercise.directory}`} className="text-xl font-semibold">{exercise.title}</h3>
       <p className="mt-1 text-sm text-mid">After {exercise.level}</p>
       <p className="mt-3 max-w-[var(--measure)]">{exercise.objective}</p>
+      <PracticeTaskBrief topic={bundle.practiceDir} exerciseDirectory={exercise.directory} files={bundle.files} />
+      {recipe === null ? (
+        <p className="mt-4 max-w-[var(--measure)] text-sm text-mid">This exercise needs new files and cmake; run it locally with the commands below.</p>
+      ) : (
+        <PracticeLab topic={bundle.practiceDir} exerciseDirectory={exercise.directory} title={exercise.title} files={bundle.files} />
+      )}
       <div className="mt-4">
+        {note !== null && <p className="mb-3 max-w-[var(--measure)] text-sm text-mid">{note}</p>}
         <CodeBlock caption={`Terminal · ${exercise.title}`} code={buildCommand} />
       </div>
-      <p className="mt-3 max-w-[var(--measure)] text-sm text-mid">Read <code className="break-all">practice/${bundle.practiceDir}/{exercise.directory}/README.md</code> for the task and expected output. To compare the reference, replace <code>starter.cpp</code> with <code>solution.cpp</code> in the command.</p>
+      <p className="mt-3 max-w-[var(--measure)] text-sm text-mid">Read <code className="break-all">{`practice/${bundle.practiceDir}/${exercise.directory}/README.md`}</code> for the task and expected output. To compare the reference, replace <code>starter.cpp</code> with <code>solution.cpp</code> in the command.</p>
       <details className="mt-3">
         <summary className="min-h-[44px] cursor-pointer py-3">Hint for {exercise.title.toLowerCase()}</summary>
         <p className="max-w-[var(--measure)] text-mid">{exercise.hint}</p>
@@ -1230,7 +1241,7 @@ function PracticeUnitView({
           <span className="font-semibold">My tests pass.</span>
         </label>
         <p className="mt-2 text-sm text-mid">
-          Self-reported local verification — nothing runs in this page. Uncheck to withdraw the credit.
+          Self-reported local verification — the lab runs your code, but passing it is not the rubric. Uncheck to withdraw the credit.
         </p>
       </div>
     )
@@ -1250,7 +1261,7 @@ function PracticeUnitView({
         <span className="font-semibold">My tests pass.</span>
       </label>
       <p className="mt-2 text-sm text-mid">
-        Self-reported local verification — nothing runs in this page. Uncheck to withdraw the credit.
+        Self-reported local verification — the lab runs your code, but passing it is not the rubric. Uncheck to withdraw the credit.
       </p>
     </div>
   )

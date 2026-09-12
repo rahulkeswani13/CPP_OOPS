@@ -22,12 +22,14 @@ Use the plan for scope/sequence and the SOP for evidence and migration.
 - `npm run validate` — lesson validator (`scripts/validate-lessons.ts`)
 - `npm run validate:raii` — RAII structural/content gate; variable unit and exercise counts
 - `npm run validate:primer` — primer structural/content gate; variable unit and exercise counts
+- `npm run validate:lab-recipes` — recipe ⇄ disk consistency gate for the in-page practice lab
 - `npm run verify:primer` — compile/run primer practice and snippet checks
 - `npm run verify:raii` — compile+run all C++ practice files, wrong fixes, and lesson snippets (needs a C++20 compiler)
+- `npm run verify:lab` — runs the practice-lab runner on a program and a timed-out kill (needs a C++20 compiler)
 - `npm run check:sources` — opt-in audit: every lesson URL resolves (200) and every `#anchor` exists in the page. Network-dependent; run before content merges, never as a default gate.
 - `npm run check:snippets` — gate: every runnable quiz fence is extracted and compiled by its topic's snippet verifier
-- `npm run check:fast` — fast local gate: unit tests, all 21 validators, `check:snippets`, typecheck, build, e2e (~1-2 min)
-- `npm run check:all` — full local gate: `check:fast` plus all 40 `verify:*` compile sweeps (~10 min)
+- `npm run check:fast` — fast local gate: unit tests, all 22 validators, `check:snippets`, typecheck, build, e2e (~1-2 min)
+- `npm run check:all` — full local gate: `check:fast` plus all 41 `verify:*` compile sweeps (~10 min)
 - `npm run hooks:install` — install a local `pre-push` hook that runs `check:fast`
 - `npx tsc -b && npm run build` — must stay green
 

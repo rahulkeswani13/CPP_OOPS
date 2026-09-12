@@ -8,4 +8,6 @@ for file in scripts/verify-*-practice.ts scripts/verify-*-snippets.ts; do
   echo "== ${file}"
   npx --no-install tsx "${file}"
 done
+echo "== scripts/verify-lab-runner.ts"
+npx --no-install tsx scripts/verify-lab-runner.ts
 echo "check:all OK"

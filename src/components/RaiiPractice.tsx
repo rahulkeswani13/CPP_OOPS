@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import CodeBlock from './CodeBlock';
+import PracticeLab, { PracticeTaskBrief } from './PracticeLab';
 import { createPracticeArchive } from '../practice/archive';
+import { labRecipeFor } from '../practice/lab-recipes';
 import { raiiExercises, raiiFiles } from '../practice/raii';
 
 export function PracticeDownloadButton(): ReactElement {
@@ -39,11 +41,18 @@ export function PracticeExerciseCard({ directory }: { directory: string }): Reac
   const exercise = raiiExercises.find((e) => e.directory === directory);
   if (exercise === undefined) return null;
   const source = raiiFiles.find((file) => file.path === `practice/raii/${exercise.directory}/solution.cpp`);
+  const recipe = labRecipeFor('raii', exercise.directory);
   return (
     <section aria-labelledby={`practice-${exercise.directory}`} className="mt-8 border-b border-line pb-8">
       <h3 id={`practice-${exercise.directory}`} className="text-xl font-semibold">{exercise.title}</h3>
       <p className="mt-1 text-sm text-mid">After {exercise.level}</p>
       <p className="mt-3 max-w-[var(--measure)]">{exercise.objective}</p>
+      <PracticeTaskBrief topic="raii" exerciseDirectory={exercise.directory} files={raiiFiles} />
+      {recipe === null ? (
+        <p className="mt-4 max-w-[var(--measure)] text-sm text-mid">This exercise runs locally with the commands below.</p>
+      ) : (
+        <PracticeLab topic="raii" exerciseDirectory={exercise.directory} title={exercise.title} files={raiiFiles} />
+      )}
       <div className="mt-4">
         <CodeBlock caption={`Terminal · ${exercise.title}`} code={`c++ -std=c++20 -Wall -Wextra -Wpedantic \\\n  practice/raii/${exercise.directory}/starter.cpp \\\n  -o /tmp/raii-${exercise.directory}\n/tmp/raii-${exercise.directory}`} />
       </div>
@@ -61,8 +70,9 @@ export function PracticeExerciseCard({ directory }: { directory: string }): Reac
   );
 }
 
-/** Local toolchain setup guide, shared by the practice page. Nothing on this
- *  site compiles C++: every command below runs on the learner's machine. */
+/** Local toolchain setup guide, shared by the practice page. The practice
+ *  lab runs code on this machine through the dev server; every command below
+ *  also works on the learner's machine for offline practice. */
 export function PracticeSetupDetails(): ReactElement {
   return (
     <details className="mt-4 border-b border-line pb-4">
