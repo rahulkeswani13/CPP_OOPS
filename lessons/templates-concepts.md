@@ -245,9 +245,26 @@ For `int*` the condition is true, the `else` is discarded, and `*v` prints `4`. 
 A template defined in one `.cpp` and used from another compiles in both units, then the link fails: the user unit never saw a body to instantiate, and the defining unit never met the used arguments. The compiler translates each unit separately and the linker joins them, so a missing visible definition is a link-stage failure, never a compile error. The repair is structural: move the definition into a header every user includes.
 
 ```cpp
-// counter.hpp declares, counter.cpp defines, main.cpp uses:
-// template <typename T> T twice(T v);   // visible promise, no body
-// main.cpp calls twice(3): compiles, then the link fails.
+// file: counter.hpp
+#ifndef COUNTER_HPP
+#define COUNTER_HPP
+template <typename T>
+T twice(T value);
+#endif
+
+// file: counter.cpp
+#include "counter.hpp"
+template <typename T>
+T twice(T value) {
+    return value + value;
+}
+
+// file: main.cpp
+#include "counter.hpp"
+#include <iostream>
+int main() {
+    std::cout << twice(3) << '\n';
+}
 ```
 
 Suspect this defect whenever each file compiles alone yet the build fails joining them with an unresolved symbol for your template. Declarations promise; only visible definitions instantiate.

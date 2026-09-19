@@ -12,6 +12,7 @@ all topics are implemented.
 - [Curriculum plan](docs/full-curriculum-plan.md): sequence, objectives, projects and migration.
 - [Implementation plan](docs/archive/implementation-plan.md): completed build order — coverage map, shared topic framework, then topics in order (kept as a record).
 - [Authoring SOP](docs/curriculum-authoring-sop.md): prerequisite and evidence checks for future agents.
+- [Coverage ledger](docs/curriculum-coverage.md): generated mechanical inventory plus authored objective rows.
 - [Repository instructions](AGENTS.md): constraints and commands.
 
 ## Commands
@@ -25,7 +26,9 @@ all topics are implemented.
 - `npm run verify:raii` — compile/run RAII practice, wrong fixes, and lesson snippets (needs a C++20 compiler)
 - `npm run check:sources` — opt-in audit: every lesson URL resolves and every `#anchor` exists (network-dependent)
 - `npm run check:snippets` — gate: every runnable quiz fence is extracted and compiled from the lesson
-- `npm run check:fast` — fast local gate: unit tests, validators, `check:snippets`, typecheck, build, e2e (~1-2 min)
+- `npm run coverage:check` — read-only: generated inventory in `docs/curriculum-coverage.md` matches the live sources
+- `npm run coverage:generate` — rewrite that generated block after IDs, fences, practice, registry, or verifier declarations change
+- `npm run check:fast` — fast local gate: unit tests, validators, `check:snippets`, `coverage:check`, typecheck, build, e2e (~1-2 min)
 - `npm run check:all` — full local gate: `check:fast` plus every C++ compile sweep (~10 min)
 - `npm run hooks:install` — install a local `pre-push` hook that runs `check:fast`
 - `npm run test:e2e` — browser tests (Playwright)
@@ -36,15 +39,15 @@ all topics are implemented.
 - `src/app/` — routes + shell (`/`, `/t/:slug`, `/t/:slug/:page`)
 - `src/screens/` — `Index`, `TopicCurriculum` (the shared five-page screen for all twenty topics), `TopicPage` (legacy/unknown-slug fallback), `Topic` (quiz renderers)
 - `src/lessons/` — markdown parser, adapter, loader (`parse.ts`, `adapt.ts`, `load.ts`, `types.ts`)
-- `src/curriculum/` — the twenty-topic registry, the shared curriculum builder (`topic.ts`), and the per-topic policy validators (`validate-*.ts`)
+- `src/curriculum/` — the twenty-topic registry, per-topic runtime table (`topic-runtime.ts`), the shared curriculum builder (`topic.ts`), and the per-topic policy validators (`validate-*.ts`)
 - `src/practice/` — practice registries + `.tar` download (`primer.ts`, `raii.ts`, `archive.ts`)
 - `src/components/` — quiz + code components
 - `src/progress.ts` — localStorage checkmarks, schema version 1
 - `lessons/` — 20 built lesson markdown sources
 - `practice/<topic>/` — runnable starters, solutions, wrong-fix reject cases and deterministic checks for each of the 20 topics
-- `scripts/` — validators, source checker, C++ verifiers
+- `scripts/` — validators, source checker, coverage inventory, C++ verifiers
 - `tests/` — unit + e2e
-- `docs/` — current plans (`full-curriculum-plan.md`, `curriculum-authoring-sop.md`)
+- `docs/` — current plans (`full-curriculum-plan.md`, `curriculum-authoring-sop.md`, `curriculum-coverage.md`)
 - `docs/archive/` — historical snapshots (old 1,050-row plan, `IMPROVEMENT_PLAN.md`, `primer-units.md`, `raii-implementation.md`, `IDEA.md`, `implementation-plan.md`, `fanout-contract.md`)
 
 ## Curriculum screens

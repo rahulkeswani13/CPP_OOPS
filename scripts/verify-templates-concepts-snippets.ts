@@ -3,20 +3,24 @@
 // executed, not trusted. Rejected programs are verified by asserting the
 // compile or link stage fails, alongside a repaired control that runs.
 // Run: node --import tsx scripts/verify-templates-concepts-snippets.ts
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { codeFor, loadLesson } from './lib/lesson-code.ts';
+import { codeFor, loadLesson, proseCodeBefore, splitAnnotatedFiles } from './lib/lesson-code.ts';
 
 const lesson = loadLesson('lessons/templates-concepts.md');
+const missingDefinitionQuiz = codeFor(lesson, 'l3-missing-definition-links');
 
 // The L3 missing-definition fence lists three files behind banner comments.
 // Split it into the header announcement, the main unit, and the defining unit
 // so the link case compiles the lesson's own files.
-const missingDefinition = codeFor(lesson, 'l3-missing-definition-links');
-const [, counterHeader = '', mainUnit = '', counterUnit = ''] = missingDefinition
-  .split(/\/\/ (?:counter\.hpp|main\.cpp|counter\.cpp)\n/);
+const missingDefinitionFiles = splitAnnotatedFiles(proseCodeBefore(lesson, 'l3-missing-definition-links'));
+const missingDefinitionNames = new Set(missingDefinitionFiles.map((file) => file.path));
+if (!missingDefinitionNames.has('counter.hpp') || !missingDefinitionNames.has('main.cpp') || !missingDefinitionNames.has('counter.cpp')) {
+  throw new Error('l3-missing-definition-links prose fence must annotate counter.hpp, counter.cpp, and main.cpp');
+}
+if (!missingDefinitionQuiz.includes('twice')) throw new Error('l3-missing-definition-links quiz fence is missing twice');
 
 type SnippetCase = {
   name: string;
@@ -26,10 +30,9 @@ type SnippetCase = {
   rejects?: boolean;
   control?: string;
   controlOutput?: string;
-  // Multi-TU link-stage case: both sources compile to objects, but joining
-  // them must fail. The control is a single TU that links and runs.
-  linkMain?: string;
-  linkOther?: string;
+  // Multi-TU link-stage case: the displayed annotated files compile to
+  // objects, but joining them must fail. The control is a single TU.
+  linkFiles?: { path: string; code: string }[];
   linkControl?: string;
   linkControlOutput?: string;
 };
@@ -114,8 +117,7 @@ const cases: SnippetCase[] = [
     // unit inlines the header announcement because no header file is written
     // for this case; the other unit is the lesson's definition.
     name: 'l3-missing-definition-links',
-    linkMain: `${counterHeader}${mainUnit.replace('#include "counter.hpp"\n', '')}`,
-    linkOther: counterUnit,
+    linkFiles: missingDefinitionFiles,
     linkControl: '#include <iostream>\ntemplate <typename T> T twice(T v) { return v + v; }\nint main() {\n    std::cout << twice(3) << \'\\n\';\n}\n',
     linkControlOutput: '6\n',
   },
@@ -135,14 +137,15 @@ const directory = mkdtempSync(join(tmpdir(), 'templates-concepts-snippets-'));
 const stdArgs = ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic'];
 try {
   for (const entry of cases) {
-    if (entry.linkMain !== undefined && entry.linkOther !== undefined) {
-      const mainSource = join(directory, `${entry.name}-main.cpp`);
-      const otherSource = join(directory, `${entry.name}-other.cpp`);
+    if (entry.linkFiles !== undefined) {
+      const caseDirectory = join(directory, entry.name);
+      mkdirSync(caseDirectory, { recursive: true });
+      for (const file of entry.linkFiles) writeFileSync(join(caseDirectory, file.path), file.code);
+      const mainSource = join(caseDirectory, 'main.cpp');
+      const otherSource = join(caseDirectory, 'counter.cpp');
       const mainObject = join(directory, `${entry.name}-main.o`);
       const otherObject = join(directory, `${entry.name}-other.o`);
       const binary = join(directory, entry.name);
-      writeFileSync(mainSource, entry.linkMain);
-      writeFileSync(otherSource, entry.linkOther);
       const compileMain = spawnSync(compiler, [...stdArgs, '-c', mainSource, '-o', mainObject], { encoding: 'utf8', timeout: 30_000 });
       const compileOther = spawnSync(compiler, [...stdArgs, '-c', otherSource, '-o', otherObject], { encoding: 'utf8', timeout: 30_000 });
       if (compileMain.error !== undefined || compileMain.status !== 0) throw new Error(`${entry.name}: main unit should compile: ${compileMain.error?.message ?? compileMain.stderr}`);

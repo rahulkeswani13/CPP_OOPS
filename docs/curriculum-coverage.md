@@ -4,7 +4,288 @@ Status: draft — `planned` unless the row's content renders at a live route tod
 `published` = renders at a real route today (`/t/reading-primer/*`, `/t/raii/*` five-page
 screens, or `/t/:slug` generic screen). Disposition is the migration intent for the
 target twenty-module plan in `docs/full-curriculum-plan.md`; Status is today's fact.
-Inventory basis (2026-09-10, re-measured after the overnight fan-out): `npm run validate` 20 files passed; all 21 structural/content gates pass (`validate`, `validate:raii`, `validate:primer`, and one per later topic); `npm test` 7 files / 79 tests passed; `npm run check:sources` passed — every lesson link resolves with a live anchor (236 unique URLs). Per-lesson stable `@id` counts: `reading-primer.md` 31, `raii.md` 26, `control-flow.md` 19, `functions.md` 31, `headers.md` 16, `oop-thinking.md` 19, `constructors.md` 19, `containers.md` 16, `algorithms.md` 21, `exceptions.md` 23, `smart-pointers.md` 18, `copy-move.md` 28, `shared-ownership.md` 14, `polymorphism.md` 32, `operators.md` 16, `templates-concepts.md` 15, `const-safety.md` 17, `solid-patterns.md` 12, `project-engineering.md` 15, `threads.md` 25. All twenty topics now render the shared five-page screen at `/t/:slug/l1..l4` and `/t/:slug/practice`; 220 quizzes carry a `cpp` fence, 54 of them runnable programs, and the forty `verify:*` scripts compile and run every practice set, wrong fix, and lesson snippet. Nothing in this ledger is verified by reading.
+The generated inventory below is the mechanical source of truth for current lesson, quiz, source-link, practice, and verifier counts. The objective rows remain human-authored: inventory facts do not certify that a claim was executed, a URL resolved, or a learner mastered a row.
+
+<!-- BEGIN GENERATED CURRICULUM INVENTORY -->
+## Generated curriculum inventory
+
+This block is generated from the registry, parsed lessons, runtime practice mapping, practice disk, and verifier declarations. Do not edit it by hand.
+
+| Metric | Count |
+| --- | ---: |
+| Topics | 20 |
+| Lesson files | 20 |
+| Quizzes | 413 |
+| Quiz `cpp` fences | 217 |
+| Runnable quiz `cpp` fences | 54 |
+| Source links | 830 |
+| Unique source URLs | 235 |
+| Practice exercises | 77 |
+
+### Per-topic inventory
+
+| Order | Slug | Title | Lesson | L1–L4 quiz IDs and counts | Quiz fences | Runnable | Source links | Practice exercise IDs | Verifiers and declared IDs |
+| ---: | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| 01 | `reading-primer` | Reading C++: a tiny primer<br><small>lesson: Reading C++: a tiny primer</small> | `lessons/reading-primer.md` | L1 (10): `l1-main-entry`, `l1-boxes-and-types`, `l1-braces-starting-values`, `l1-locked-box-const`, `l1-nickname-reference`, `l1-functions-are-jobs`, `l1-calling-a-function`, `l1-reading-order`, `l1-three-shapes`, `l1-tiny-program`<br>L2 (10): `l2-trace-braces`, `l2-trace-reassignment`, `l2-trace-const`, `l2-trace-nickname`, `l2-trace-string`, `l2-trace-bool`, `l2-trace-stacked-calls`, `l2-five-line-trace`, `l2-nickname-chain`, `l2-full-program`<br>L3 (6): `l3-brace-narrowing-refusal`, `l3-paren-narrowing-silence`, `l3-uninitialized-read-classify`, `l3-const-reassignment-refused`, `l3-scope-outside-braces`, `l3-assign-not-checked`<br>L4 (5): `l4-explain-snippet-rubric`, `l4-const-set-once-locals`, `l4-brace-vs-paren-init`, `l4-equals-init-meaning`, `l4-badge-plain-value-defense` | 17 | 1 | 63 | `trace-calls`, `init-braces`, `const-lock`, `nickname-ref`, `string-bool`, `compose`, `narrowing-fix`, `explain-snippet`, `repair-shop` | snippet: `scripts/verify-primer-snippets.ts`<br>declared: `primer-smoke-box`, `l1-tiny-program-prints`, `l2-trace-braces`, `l2-trace-reassignment`, `l2-trace-const`, `l2-trace-nickname`, `l2-trace-string`, `l2-trace-bool`, `l2-trace-stacked-calls`, `l2-five-line-trace`, `l2-nickname-chain`, `l2-full-program`, `l3-paren-chopped`, `l3-paren-quiz`, `l3-reseat`, `l3-reseat-quiz`, `l3-copy-at-the-door`, `l3-copy-quiz`, `l4-value-vs-ref`, `l4-first-or`, `l4-long-enough`, `l4-const-set-once`, `l4-const-quiz`, `l4-brace-paren`, `l4-brace-quiz`, `l4-temporaries`, `l4-extension`, `l4-rubric`, `l4-badge`, `l4-badge-values`, `l3-assign-chops`, `l3-narrowing-refused`, `l3-const-reassign-refused`, `l3-scope-outside-braces`<br>practice: `scripts/verify-primer-practice.ts`<br>declared: `trace-calls`, `init-braces`, `const-lock`, `nickname-ref`, `string-bool`, `compose`, `narrowing-fix`, `explain-snippet`, `repair-shop` |
+| 02 | `control-flow` | Control flow and bounded iteration<br><small>lesson: Control flow and bounded iteration</small> | `lessons/control-flow.md` | L1 (6): `l1-else-if-picks-path`, `l1-switch-break`, `l1-enum-class-choices`, `l1-while-finishes`, `l1-do-while-runs-once`, `l1-counted-for-continue`<br>L2 (4): `l2-branch-boundary`, `l2-accumulator-sum`, `l2-nested-count`, `l2-termination-order`<br>L3 (5): `l3-off-by-one-fencepost`, `l3-stray-semicolon`, `l3-switch-fallthrough`, `l3-assign-in-condition`, `l3-no-progress-loop`<br>L4 (4): `l4-guard-continue`, `l4-while-or-for`, `l4-count-real-work`, `l4-exit-task-proof` | 13 | 0 | 40 | `branch-decisions`, `boundary-repair`, `two-loop-forms`, `termination-proof` | snippet: `scripts/verify-control-flow-snippets.ts`<br>declared: `control-flow-smoke-laps`, `l1-else-if-chain`, `l1-switch-jump`, `l1-enum-switch`, `l1-while-countdown`, `l1-do-while-once`, `l1-for-continue`, `l2-branch-boundary`, `l2-accumulator`, `l2-nested-count`, `l2-termination-order`, `l3-off-by-one`, `l3-stray-semicolon`, `l3-switch-fallthrough`, `l3-assign-in-condition`, `l3-no-progress-repair`, `l4-guard-continue`, `l4-triangular-count`, `l4-exit-fee`, `l4-exit-empty`<br>practice: `scripts/verify-control-flow-practice.ts`<br>declared: `branch-decisions`, `boundary-repair`, `two-loop-forms`, `termination-proof` |
+| 03 | `functions` | Functions, references, and borrowing<br><small>lesson: Functions, references, and borrowing</small> | `lessons/functions.md` | L1 (8): `l1-declaration-vs-definition`, `l1-parameters-arguments-void`, `l1-pass-by-value`, `l1-pass-by-reference`, `l1-const-reference`, `l1-address-pointer-nullptr`, `l1-overloads`, `l1-default-arguments`<br>L2 (5): `l2-nested-calls`, `l2-aliasing-trace`, `l2-recursion-base-case`, `l2-temporaries-die`, `l2-extension-narrow`<br>L3 (11): `l3-unbound-reference-refused`, `l3-reseat-myth-writes-through`, `l3-returned-reference-dangles`, `l3-borrow-outlives-owner`, `l3-copy-at-the-door`, `l3-const-box-nonconst-nickname`, `l3-null-deref-classify`, `l3-missing-return`, `l3-shadowed-parameter`, `l3-ambiguous-call`, `l3-runaway-recursion`<br>L4 (7): `l4-value-vs-reference-borrow`, `l4-pointer-optional-borrow`, `l4-const-contract-params`, `l4-temporary-lifetime-naming`, `l4-const-ref-extension-limits`, `l4-pointer-const-positions`, `l4-exit-task-ownership` | 18 | 11 | 62 | `trace-calls`, `const-borrow`, `reseat-proof`, `dangling-diagnose`, `recurse-sum` | snippet: `scripts/verify-functions-snippets.ts`<br>declared: `functions-smoke-greet`, `l1-declaration-announces`, `l1-argument-fills-slot`, `l1-pass-by-value`, `l1-pass-by-reference`, `l1-const-borrows-all-callers`, `l1-address-visits`, `l1-overloads`, `l1-default-fills-slot`, `l2-nested-calls`, `l2-aliasing-trace`, `l2-recursion-base-case`, `l2-temporary-inline-read`, `l2-extension-direct-binding`, `l3-unbound-refused`, `l3-reseat-writes-through`, `l3-dangling-repair`, `l3-borrow-copy-repair`, `l3-copy-at-the-door`, `l3-locked-refused`, `l3-null-guard-repair`, `l3-missing-return`, `l3-shadowed-parameter`, `l3-ambiguous-call`, `l3-runaway-repair`, `l4-copy-small-borrow-big`, `l4-pointer-guarded-visit`, `l4-const-serves-all`, `l4-smuggle-repair`, `l4-extension-direct-only`, `l4-const-guards-one-half`, `l4-exit-ownership`, `l4-exit-boundaries`<br>practice: `scripts/verify-functions-practice.ts`<br>declared: `trace-calls`, `const-borrow`, `reseat-proof`, `dangling-diagnose`, `recurse-sum` |
+| 04 | `headers` | Files, namespaces, and the build<br><small>lesson: Headers, namespaces, and the build</small> | `lessons/headers.md` | L1 (6): `l1-translation-unit`, `l1-include-pastes`, `l1-declare-in-header`, `l1-guard-keeps-once`, `l1-namespace-qualifies`, `l1-compile-then-link`<br>L2 (3): `l2-not-declared`, `l2-undefined-reference`, `l2-error-stages`<br>L3 (4): `l3-duplicate-definition`, `l3-guard-collision`, `l3-transitive-include`, `l3-using-in-header`<br>L4 (3): `l4-self-contained-header`, `l4-one-definition`, `l4-exit-build-project` | 4 | 3 | 32 | `split-project`, `link-error`, `guard-namespace` | snippet: `scripts/verify-headers-snippets.ts`<br>declared: `headers-smoke-fee`, `l1-split-build`, `l1-guard-twice`, `l1-namespace-qualify`, `l2-missing-decl`, `l2-undefined-ref`, `l3-duplicate-defn`, `l3-guard-collision`, `l3-transitive-include`, `l3-using-in-header`, `l4-self-contained`, `l4-one-definition-prose`, `l4-exit-build`<br>practice: `scripts/verify-headers-practice.ts`<br>declared: `split-project`, `link-error`, `guard-namespace` |
+| 05 | `oop-thinking` | Values, objects, and encapsulation<br><small>lesson: Values, objects, and encapsulation</small> | `lessons/oop-thinking.md` | L1 (6): `l1-struct-class-defaults`, `l1-per-object-state`, `l1-this-names-object`, `l1-const-member-promise`, `l1-invariant-rejects`, `l1-free-vs-member`<br>L2 (4): `l2-independent-objects`, `l2-const-caller-rejected`, `l2-rejected-update-keeps-state`, `l2-line-total`<br>L3 (5): `l3-public-state-breaks`, `l3-mutating-reader`, `l3-reference-leak`, `l3-overgrown-class`, `l3-class-is-type`<br>L4 (4): `l4-choose-shape`, `l4-composition-owns`, `l4-oop-one-tool`, `l4-api-checklist` | 18 | 0 | 38 | `validated-item`, `cart-line`, `value-vs-class` | snippet: `scripts/verify-oop-thinking-snippets.ts`<br>declared: `oop-thinking-smoke-lamp`, `l1-struct-open`, `l1-class-private-rejects`, `l1-per-object-state`, `l1-this-names-object`, `l1-const-reader-ok`, `l1-invariant-rejects`, `l1-fee-bands`, `l2-independent-objects`, `l2-const-caller-rejected`, `l2-rejected-keeps-state`, `l2-line-total`, `l3-public-state-breaks`, `l3-reference-leak`, `l3-class-is-type`, `l4-composition-owns`, `l4-value-class-agree`<br>practice: `scripts/verify-oop-thinking-practice.ts`<br>declared: `validated-item`, `cart-line`, `value-vs-class` |
+| 06 | `constructors` | Construction, destruction, and lifetime<br><small>lesson: Construction, destruction, and local lifetime</small> | `lessons/constructors.md` | L1 (8): `l1-default-member-init`, `l1-constructors-destructors`, `l1-declaration-order-builds`, `l1-overload-pick`, `l1-delegation-site`, `l1-explicit-call`, `l1-aggregate-no-guard`, `l1-destructor-scope-exit`<br>L2 (4): `l1-reverse-destruction-order`, `l1-lifetime-and-scope`, `l2-early-return-destroys`, `l2-const-ref-init-list`<br>L3 (4): `l3-uninitialized-members`, `l3-member-init-cleanup-order`, `l3-implicit-conversion`, `l3-dangling-reference-member`<br>L4 (3): `l4-valid-at-construction`, `l4-normalization-policy`, `l4-exit-order-proof` | 6 | 1 | 38 | `validated-parcel`, `lifetime-log`, `aggregate-vs-guarded` | snippet: `scripts/verify-constructors-snippets.ts`<br>declared: `constructors-smoke-weight`, `l1-default-member-init`, `l1-ctor-init-list`, `l1-declaration-order-builds`, `l1-overload-pick`, `l1-delegation-shares-setup`, `l1-explicit-refuses-silent`, `l1-aggregate-no-guard`, `l1-destructor-scope-exit`, `l2-composed-reverse`, `l2-nested-scope-marks`, `l2-early-return-destroys`, `l2-const-ref-bind-once`, `l3-list-text-cosmetic`, `l3-default-init-closes-path`, `l3-implicit-conversion`, `l4-normalization-bands`, `l4-exit-order-proof`<br>practice: `scripts/verify-constructors-practice.ts`<br>declared: `validated-parcel`, `lifetime-log`, `aggregate-vs-guarded` |
+| 07 | `containers` | Sequences, text, and containers<br><small>lesson: Sequences, text, and standard container use</small> | `lessons/containers.md` | L1 (5): `l1-vector-use`, `l1-string-ops`, `l1-array-fixed`, `l1-size-capacity`, `l1-decay-recognition`<br>L2 (3): `l2-growth-copies`, `l2-nested-const`, `l2-reserve-resize`<br>L3 (4): `l3-bounds-check`, `l3-signed-boundary`, `l3-invalidation`, `l3-empty-decay`<br>L4 (4): `l4-choose-sequence`, `l4-standard-owners`, `l4-bool-postponed`, `l4-exit-storage` | 9 | 7 | 33 | `grow-store`, `reserve-room`, `search-loop` | snippet: `scripts/verify-containers-snippets.ts`<br>declared: `containers-smoke-weight`, `l1-vector-push-size`, `l1-string-ops`, `l1-array-fixed`, `l1-size-capacity`, `l1-legacy-decay`, `l2-growth-copies`, `l2-nested-const`, `l2-reserve-resize`, `l3-guarded-first`, `l3-unsigned-total`, `l3-reacquire-after-growth`, `l4-fixed-vs-growing`, `l4-owner-size`, `l4-exit-storage`<br>practice: `scripts/verify-containers-practice.ts`<br>declared: `grow-store`, `reserve-room`, `search-loop` |
+| 08 | `algorithms` | Iterators, algorithms, and lookup<br><small>lesson: Iterators, algorithms, lambdas, and lookup</small> | `lessons/algorithms.md` | L1 (7): `l1-end-sentinel`, `l1-iterator-operations`, `l1-find-count-sort`, `l1-broken-comparator`, `l1-lambda-capture-value`, `l1-lookup-insertion`, `l1-view-borrow-rule`<br>L2 (5): `l2-find-if-result`, `l2-capture-reference-trace`, `l2-find-vs-bracket`, `l2-erase-idiom-order`, `l2-view-live-owner`<br>L3 (5): `l3-invalidation`, `l3-dangling-capture`, `l3-broken-comparator`, `l3-accidental-insertion`, `l3-hidden-copies`<br>L4 (4): `l4-choose-container`, `l4-complexity-argument`, `l4-borrow-lifetimes`, `l4-exit-justification` | 12 | 12 | 42 | `find-cart`, `keyed-lookup`, `erase-while-iterating`, `view-lifetime`, `sorted-report` | snippet: `scripts/verify-algorithms-snippets.ts`<br>declared: `algorithms-smoke-fee`, `l1-range-walk`, `l1-iterator-operations`, `l1-count-sort`, `l1-strict-comparator`, `l1-lambda-capture-value`, `l1-lookup-insertion`, `l2-view-live-owner`, `l2-find-if-result`, `l2-capture-reference-trace`, `l2-find-vs-bracket`, `l2-erase-remove`, `l3-invalidation-repair`, `l3-capture-value-repair`, `l3-strict-repair`, `l3-find-probe`, `l3-accidental-insertion`, `l3-const-bracket-rejects`, `l3-borrow-total`, `l4-map-choice`, `l4-count-once`, `l4-exit-report`<br>practice: `scripts/verify-algorithms-practice.ts`<br>declared: `find-cart`, `keyed-lookup`, `erase-while-iterating`, `view-lifetime`, `sorted-report` |
+| 09 | `raii` | RAII: ownership, cleanup, and failure<br><small>lesson: RAII: ownership, cleanup, and failure</small> | `lessons/raii.md` | L1 (7): `l1-resources-beyond-memory`, `l1-manual-cleanup-failures`, `l1-owners-versus-borrowers`, `l1-early-returns`, `l1-exception-unwinding`, `l1-standard-raii-tools`, `l1-explain-raii-interview`<br>L2 (8): `l2-ownership-invariants`, `l2-acquire-or-fail`, `l2-exactly-once-release`, `l2-noncopyable-owners`, `l2-containers-rule-of-zero`, `l2-lock-guard-unique-lock`, `l2-shared-weak-cycles`, `l2-choose-ownership-model`<br>L3 (3): `l3-fallible-close-operations`, `l3-borrowers-dangling-references`, `l3-temporary-lifetimes-reference-traps`<br>L4 (8): `l4-move-semantics-std-move`, `l4-move-construction`, `l4-move-assignment-replacement-cleanup`, `l4-moved-from-contracts`, `l4-self-move-behavior`, `l4-rule-of-five-versus-rule-of-zero`, `l4-noexcept-moves-container-behavior`, `l4-lock-scope-concurrency-ownership` | 8 | 0 | 52 | `guard-basics`, `acquire-fail`, `duplicate-release`, `shared-cycle` | snippet: `scripts/verify-raii-snippets.ts`<br>declared: `move-construction-quiz`<br>practice: `scripts/verify-raii-practice.ts`<br>declared: `guard-basics`, `acquire-fail`, `duplicate-release`, `shared-cycle` |
+| 10 | `exceptions` | Errors, exceptions, and unwinding<br><small>lesson: Error channels, exceptions, and unwinding</small> | `lessons/exceptions.md` | L1 (7): `l1-return-status-checked`, `l1-optional-absence`, `l1-try-throw-catch`, `l1-standard-exception-kinds`, `l1-catch-by-const-reference`, `l1-rethrow-passes-on`, `l1-unwinding-destroys-members`<br>L2 (5): `l2-exact-type-before-catch-all`, `l2-member-unwind-order`, `l2-uncaught-terminates`, `l2-optional-present-absent`, `l2-status-checked-trace`<br>L3 (6): `l3-swallowed-status`, `l3-partially-constructed-objects`, `l3-leaks-during-construction`, `l3-destructors-noexcept-termination`, `l3-cleanup-versus-rollback`, `l3-basic-strong-nonthrowing-guarantees`<br>L4 (5): `l4-choose-error-channel`, `l3-raii-boundaries-external-effects`, `l4-checked-close-reports`, `l4-prepare-and-commit-exception-safety`, `l4-record-list-lookup-index-case` | 12 | 0 | 46 | `status-optional`, `catch-handler`, `ctor-unwind`, `commit-update` | snippet: `scripts/verify-exceptions-snippets.ts`<br>declared: `exceptions-smoke-fee`, `l1-return-status-checked`, `l1-optional-absence`, `l1-try-throw-catch`, `l1-standard-kinds`, `l1-catch-const-ref`, `l1-rethrow-passes-on`, `l1-unwinding-order`, `l2-exact-type-before-catch-all`, `l2-member-unwind-order`, `l2-optional-present-absent`, `l2-status-checked-trace`, `l3-swallowed-error`, `l3-partial-construction`, `l3-member-owner-survives`, `l3-cleanup-vs-rollback`, `l3-guarantee-basic`, `l3-guarantee-strong`, `l3-guarantee-nonthrowing`, `l4-choose-channel`, `l4-checked-close`, `l4-prepare-and-commit`, `l4-record-index-commit`<br>practice: `scripts/verify-exceptions-practice.ts`<br>declared: `status-optional`, `catch-handler`, `ctor-unwind`, `commit-update` |
+| 11 | `smart-pointers` | Dynamic storage and unique ownership<br><small>lesson: Dynamic storage and exclusive smart ownership</small> | `lessons/smart-pointers.md` | L1 (6): `l1-auto-vs-dynamic`, `l1-release-pairs`, `l1-make-unique-access`, `l1-release-hands-off`, `l1-move-enables-transfer`, `l2-custom-deleters`<br>L2 (4): `l2-factory-returns-owner`, `l2-unique-ptr-make-unique`, `l2-observer-before-reset`, `l2-ownership-events`<br>L3 (4): `l3-lost-owner-leaks`, `l3-double-ownership`, `l3-borrow-outlives-owner`, `l3-matched-pairs`<br>L4 (4): `l4-values-first`, `l4-borrow-vs-own`, `l4-factory-throws`, `l4-owner-every-path` | 12 | 8 | 36 | `factory-replace`, `transfer-handoff`, `project-c-service` | snippet: `scripts/verify-smart-pointers-snippets.ts`<br>declared: `smart-pointers-smoke-fee`, `l1-auto-vs-dynamic`, `l1-make-unique-access`, `l1-get-reset`, `l1-release-hands-off`, `l1-move-enables-transfer`, `l1-fclose-deleter`, `l2-factory-returns-owner`, `l2-unique-ptr-make-unique`, `l2-observer-before-reset`, `l2-ownership-events`, `l3-lost-owner-leaks`, `l3-array-new-balanced`, `l4-value-first-fees`, `l4-param-kinds-agree`, `l4-factory-throws`, `l4-owner-every-path`<br>practice: `scripts/verify-smart-pointers-practice.ts`<br>declared: `factory-replace`, `transfer-handoff`, `project-c-service` |
+| 12 | `copy-move` | Copy, move, and owning values<br><small>lesson: Copy, move, and resource-owning value types</small> | `lessons/copy-move.md` | L1 (10): `l1-copy-builds-twin`, `l1-assign-replaces-state`, `l1-move-builds-transfer`, `l1-move-assign-shape`, `l1-kind-picks-overload`, `l1-mover-shape`, `l1-move-selects-mover`, `l1-moved-from-contract`, `l1-declared-shapes`, `l1-zero-wins-default`<br>L2 (6): `l2-memberwise-trace`, `l2-transfer-trace`, `l2-const-binds-copy`, `l2-elision-narrow`, `l2-return-without-move`, `l2-self-assign-trace`<br>L3 (6): `l3-shallow-owning-copy`, `l3-lost-old-handle`, `l3-accidental-copy`, `l3-moved-from-precondition`, `l3-move-blocks-elision`, `l3-const-move-copies`<br>L4 (6): `l4-rule-of-zero-wins`, `l4-owner-invariants-policy`, `l4-unspecified-not-empty`, `l4-noexcept-relocates`, `l4-choose-copy-move-delete`, `l4-exit-copy-move-proof` | 12 | 0 | 56 | `move-construct`, `move-assign`, `rule-of-zero` | snippet: `scripts/verify-copy-move-snippets.ts`<br>declared: `copy-move-smoke-fee`, `l1-copy-builds-twin`, `l1-assign-replaces-state`, `l1-move-builds-transfer`, `l1-move-assign-shape`, `l1-kind-picks-overload`, `l1-mover-shape`, `l1-move-selects-mover`, `l1-moved-from-contract`, `l1-declared-shapes`, `l1-zero-wins-default`, `l1-copy-refused`, `l2-memberwise-trace`, `l2-transfer-trace`, `l2-const-binds-copy`, `l2-elision-narrow`, `l2-return-without-move`, `l2-self-assign-trace`, `l3-accidental-copy`, `l3-moved-from-precondition`, `l3-move-blocks-elision`, `l3-const-move-copies`, `l4-rule-of-zero-wins`, `l4-noexcept-relocates`, `l4-choose-copy-move-delete`, `l4-exit-copy-move-proof`<br>practice: `scripts/verify-copy-move-practice.ts`<br>declared: `move-construct`, `move-assign`, `rule-of-zero` |
+| 13 | `shared-ownership` | Shared ownership and observation<br><small>lesson: Shared ownership and observation</small> | `lessons/shared-ownership.md` | L1 (3): `l1-shared-make-copy`, `l1-control-block-final-owner`, `l1-weak-lock-expired`<br>L2 (4): `l2-scope-count-trace`, `l2-reset-releases-early`, `l2-lifetime-after-lock`, `l2-unique-to-shared-transfer`<br>L3 (4): `l3-separate-control-blocks`, `l3-cycle-holds-alive`, `l3-dangling-get`, `l3-count-not-protocol`<br>L4 (3): `l4-co-ownership-requirement`, `l4-weak-versus-borrow`, `l4-exit-defend-cleanup` | 11 | 2 | 28 | `repair-cycle`, `observer-registry` | snippet: `scripts/verify-shared-ownership-snippets.ts`<br>declared: `shared-ownership-smoke-bands`, `l1-shared-make-copy`, `l1-control-block-scope`, `l1-weak-lock-expired`, `l2-scope-count-trace`, `l2-reset-releases-early`, `l2-lifetime-after-lock`, `l2-unique-to-shared-transfer`, `l3-cycle-holds-alive`, `l3-get-momentary`, `l3-count-not-protocol`, `l4-co-ownership-requirement`, `l4-weak-versus-borrow`, `l4-exit-defend-cleanup`<br>practice: `scripts/verify-shared-ownership-practice.ts`<br>declared: `repair-cycle`, `observer-registry` |
+| 14 | `polymorphism` | Inheritance, polymorphism, interfaces<br><small>lesson: Inheritance, polymorphism, and interfaces</small> | `lessons/polymorphism.md` | L1 (10): `l1-inheritance-substitutes`, `l1-base-builds-first`, `l1-derived-dies-first`, `l1-protected-shares-down`, `l1-virtual-override-final`, `l1-borrow-through-base`, `l1-static-vs-dynamic`, `l1-slicing-cuts-derived`, `l1-virtual-destructor-cleans`, `l1-abstract-needs-concrete`<br>L2 (8): `l2-dispatch-through-reference`, `l2-owned-pointer-dispatches`, `l2-const-must-match`, `l2-nonvirtual-locks-early`, `l2-construction-uses-static`, `l2-dynamic-cast-probes`, `l2-errors-travel-by-reference`, `l2-order-handlers-derived-first`<br>L3 (8): `l3-const-mismatch-hides`, `l3-typo-without-override`, `l3-new-signature-hides`, `l3-unsuitable-base-deletes`, `l3-value-parameter-slices`, `l3-defaults-bind-static`, `l3-reuse-alone-misuses`, `l3-narrowed-promise-breaks`<br>L4 (6): `l4-substitution-decides-shape`, `l4-small-interfaces-vary`, `l4-borrow-or-own`, `l4-destruction-proof`, `l4-runtime-picks-interface`, `l4-exit-unseen-hierarchy` | 18 | 1 | 64 | `dispatch-trace`, `parcel-store`, `slicing-signatures`, `error-order` | snippet: `scripts/verify-polymorphism-snippets.ts`<br>declared: `polymorphism-smoke-bands`, `l1-substitution`, `l1-lifetime-order`, `l1-borrow-handles`, `l1-static-dynamic`, `l1-slicing-value`, `l1-dtor-zero`, `l1-abstract-rejects`, `l2-ref-dispatch`, `l2-unique-dispatch`, `l2-const-match`, `l2-nonvirtual`, `l2-ctor-dispatch`, `l2-dynamic-cast`, `l2-exc-ref`, `l2-exc-value`, `l2-handler-order`, `l3-typo-runs-base`, `l3-override-typo-rejected`, `l3-overload-hide`, `l3-default-args`, `l4-destruction-proof`<br>practice: `scripts/verify-polymorphism-practice.ts`<br>declared: `dispatch-trace`, `parcel-store`, `slicing-signatures`, `error-order` |
+| 15 | `operators` | Operators and value semantics<br><small>lesson: Operators and coherent value semantics</small> | `lessons/operators.md` | L1 (5): `l1-plus-is-a-call`, `l1-plus-free-placement`, `l1-friend-one-door`, `l1-stream-chain`, `l1-compound-core`<br>L2 (3): `l2-chain-order`, `l2-explicit-reject`, `l2-const-adds`<br>L3 (4): `l3-mutating-plus`, `l3-dangling-return`, `l3-asymmetric-plus`, `l3-inconsistent-order`<br>L4 (4): `l4-conventional-symbols`, `l4-coherent-core`, `l4-named-function`, `l4-exit-proof` | 8 | 0 | 32 | `money-core`, `money-compare`, `conversion-guard` | snippet: `scripts/verify-operators-snippets.ts`<br>declared: `operators-smoke-cents`, `u1-plus-call`, `u1-symmetric-sides`, `u1-stream-print`, `u1-compound-core`, `u2-chain-right`, `u2-explicit-reject`, `u2-const-add`, `u2-const-accumulate-reject`, `u3-mutating-plus`, `u3-dangling-repair`, `u3-asymmetric-reject`, `u3-inconsistent-order`, `u4-rewritten-not-equal`, `u4-exit-money-table`, `u4-exit-sorted-fees`<br>practice: `scripts/verify-operators-practice.ts`<br>declared: `money-core`, `money-compare`, `conversion-guard` |
+| 16 | `templates-concepts` | Templates and concepts<br><small>lesson: Authoring templates and concepts</small> | `lessons/templates-concepts.md` | L1 (5): `l1-deduction-fills-blank`, `l1-class-template-combos`, `l1-definitions-in-headers`, `l1-requires-concept-jobs`, `l1-constexpr-evaluates`<br>L2 (3): `l2-accepted-rejected`, `l2-constrained-overload-wins`, `l2-discarded-branch-steps`<br>L3 (4): `l3-missing-definition-links`, `l3-wrong-sized-rule`, `l3-concepts-miss-meaning`, `l3-quiet-copies`<br>L4 (3): `l4-generic-vs-concrete-vs-interface`, `l4-constrain-needed-ops`, `l4-exit-two-obligations` | 7 | 1 | 30 | `max-of`, `count-if-parcels`, `constexpr-sum` | snippet: `scripts/verify-templates-concepts-snippets.ts`<br>declared: `templates-smoke-box`, `l1-deduction`, `l1-class-template`, `l1-dependent-typename`, `l1-constexpr`, `l2-accepted`, `l2-rejected-mixed`, `l2-constrained-overload`, `l2-overconstrained-rejects`, `l2-discarded-branch`, `l3-quiet-copies`, `l3-missing-definition-links`, `l4-exit-count`<br>practice: `scripts/verify-templates-concepts-practice.ts`<br>declared: `max-of`, `count-if-parcels`, `constexpr-sum` |
+| 17 | `const-safety` | Const, views, and API contracts<br><small>lesson: Const, views, and API contracts in depth</small> | `lessons/const-safety.md` | L1 (7): `l1-logical-vs-physical`, `l1-mutable-cache`, `l1-overload-pick`, `l1-shallow-handle`, `l1-as-const-pick`, `l1-ref-qualified`, `l1-consteval-forces`<br>L2 (3): `l2-overload-trace`, `l2-view-lifetime`, `l2-const-source-copies`<br>L3 (4): `l3-mutable-visible-change`, `l3-escaping-reference`, `l3-const-cast-write`, `l3-temporary-view`<br>L4 (3): `l4-deep-readonly`, `l4-const-not-synchronization`, `l4-exit-guarantees` | 11 | 0 | 34 | `audit-api`, `safe-overloads`, `reject-temporary-view` | snippet: `scripts/verify-const-safety-snippets.ts`<br>declared: `const-safety-smoke-fee`, `l1-const-reader`, `l1-mutable-cache`, `l1-overload-pick`, `l1-shallow-handle`, `l1-as-const-pick`, `l1-ref-qualified`, `l1-consteval-forces`, `l1-consteval-runtime-refused`, `l2-overload-trace`, `l2-view-lifetime`, `l2-const-source-copies`, `l3-mutable-visible-change`, `l3-escaping-reference`, `l3-const-cast-legal`, `l3-temporary-view-refused`, `l4-deep-readonly`, `l4-const-allows-mutable`, `l4-exit-checkout`<br>practice: `scripts/verify-const-safety-practice.ts`<br>declared: `audit-api`, `safe-overloads`, `reject-temporary-view` |
+| 18 | `solid-patterns` | Design, patterns, and testability<br><small>lesson: Design composition, patterns, and testable boundaries</small> | `lessons/solid-patterns.md` | L1 (5): `l1-one-reason-to-change`, `l1-injection-buys-what`, `l1-contract-covers-both`, `l1-switch-not-a-defect`, `l1-pattern-needs`<br>L2 (2): `l2-injected-trace`, `l2-subscription-trace`<br>L3 (2): `l3-god-class-defect`, `l3-substitution-defect`<br>L4 (3): `l4-mechanism-choice`, `l4-reuse-not-inheritance`, `l4-exit-defense` | 4 | 0 | 24 | `inject-storage`, `add-archive`, `test-double`, `remove-abstraction` | snippet: `scripts/verify-solid-patterns-snippets.ts`<br>declared: `solid-patterns-smoke-fee`, `l1-cohesion-split`, `l1-injection-both-run`, `l1-contract-covers-both`, `l1-fee-bands-free-function`, `l1-factory-answers`, `l2-injected-trace`, `l2-subscription-trace`, `l3-god-class-output`, `l3-substitution-breaks-promise`, `l4-template-total`, `l4-composition-reuse`, `l4-exit-bill`<br>practice: `scripts/verify-solid-patterns-practice.ts`<br>declared: `inject-storage`, `add-archive`, `test-double`, `remove-abstraction` |
+| 19 | `project-engineering` | Build, test, and maintain a program<br><small>lesson: Build, test, diagnose, and maintain a complete program</small> | `lessons/project-engineering.md` | L1 (7): `l1-cmake-build`, `l1-warnings`, `l1-repeatable-tests`, `l1-assertion-check`, `l1-debug-steps`, `l1-sanitizer-limits`, `l1-bug-report`<br>L2 (2): `l2-error-stages`, `l2-expected-actual`<br>L3 (3): `l3-config-mismatch`, `l3-duplicate-test`, `l3-api-regression`<br>L4 (3): `l4-guarantee-evidence`, `l4-measure-first`, `l4-exit-project-e` | 4 | 0 | 30 | `cmake-build`, `failure-tests`, `debug-trace`, `sanitizer-sweep`, `change-request` | snippet: `scripts/verify-project-engineering-snippets.ts`<br>declared: `pe-smoke-fee`, `l1-boundary-require`, `l1-independent-total`, `l1-express-27`, `l2-expected-actual`, `l2-prints-22`, `l2-missing-decl`, `l2-undefined-ref`, `l3-express-beside`, `l4-exit-project-e`, `l1-sanitizer-green`<br>practice: `scripts/verify-project-engineering-practice.ts`<br>declared: `cmake-build`, `failure-tests`, `debug-trace`, `sanitizer-sweep`, `change-request` |
+| 20 | `threads` | Threads and synchronization<br><small>lesson: Threads and synchronization</small> | `lessons/threads.md` | L1 (8): `l1-concurrency-vs-parallelism`, `l1-jthread-joins-itself`, `l1-join-lifetime`, `l1-disjoint-partitions`, `l1-data-race-definition`, `l1-lock-types`, `l1-protected-invariant`, `l1-legacy-thread-manual-join`<br>L2 (5): `l2-join-orders-memory`, `l2-lock-orders-holders`, `l2-schedule-vs-guarantee`, `l2-partition-trace`, `l2-locked-aggregation`<br>L3 (6): `l3-unlocked-shared-counter`, `l3-dangling-thread-argument`, `l3-opposite-lock-order`, `l3-partial-locking`, `l3-unwinding-past-joinable`, `l3-detached-borrower`<br>L4 (6): `l4-whether-parallelism-pays`, `l4-lock-granularity`, `l4-control-block-vs-pointee`, `l4-const-vs-thread-safety`, `l4-proof-shape`, `l4-exit-proof-critique` | 13 | 7 | 50 | `partition-join`, `locked-total`, `ordering-proof`, `report` | snippet: `scripts/verify-threads-snippets.ts`<br>declared: `threads-smoke-join`, `l1-jthread-joins-itself`, `l1-join-lifetime-flag`, `l1-disjoint-partitions`, `l1-data-race-prose`, `l1-locked-add`, `l1-protected-invariant-prose`, `l1-unique-defer`, `l1-scoped-two`, `l1-legacy-thread-manual-join`, `l2-join-orders-memory`, `l2-lock-orders-holders`, `l2-partition-trace`, `l2-locked-aggregation`, `l4-exit-report`, `l4-control-block-vs-pointee-prose`, `l4-const-vs-thread-safety-prose`<br>practice: `scripts/verify-threads-practice.ts`<br>declared: `partition-join`, `locked-total`, `ordering-proof`, `report` |
+
+### Unique source URLs (first-seen order)
+
+1. https://en.cppreference.com/w/cpp/language/main_function
+2. https://www.learncpp.com/cpp-tutorial/introduction-to-functions/
+3. https://en.cppreference.com/w/cpp/language/types
+4. https://www.learncpp.com/cpp-tutorial/introduction-to-variables/
+5. https://en.cppreference.com/w/cpp/language/list_initialization
+6. https://www.learncpp.com/cpp-tutorial/variable-assignment-and-initialization/
+7. https://en.cppreference.com/w/cpp/language/cv
+8. https://www.learncpp.com/cpp-tutorial/const-constexpr-and-symbolic-constants/
+9. https://en.cppreference.com/w/cpp/language/reference
+10. https://www.learncpp.com/cpp-tutorial/lvalue-references/
+11. https://en.cppreference.com/w/cpp/language/function
+12. https://www.learncpp.com/cpp-tutorial/function-parameters-and-arguments/
+13. https://www.learncpp.com/cpp-tutorial/function-return-values-value-returning-functions/
+14. https://en.cppreference.com/w/cpp/language/statements
+15. https://en.cppreference.com/w/cpp/io/cout
+16. https://en.cppreference.com/w/cpp/language/operator_assignment
+17. https://en.cppreference.com/w/cpp/string/basic_string
+18. https://www.learncpp.com/cpp-tutorial/introduction-to-stdstring/
+19. https://www.learncpp.com/cpp-tutorial/boolean-values/
+20. https://en.cppreference.com/w/cpp/language/list_initialization.html#Narrowing_conversions
+21. https://www.learncpp.com/cpp-tutorial/narrowing-conversions-list-initialization-and-constexpr-initializers/
+22. https://en.cppreference.com/w/cpp/language/implicit_conversion.html#Numeric_conversions
+23. https://en.cppreference.com/w/cpp/language/default_initialization.html#Indeterminate_and_erroneous_values
+24. https://www.learncpp.com/cpp-tutorial/uninitialized-variables-and-undefined-behavior/
+25. https://en.cppreference.com/w/cpp/language/cv.html#const_and_volatile_objects
+26. https://www.learncpp.com/cpp-tutorial/constant-variables-named-constants/
+27. https://en.cppreference.com/w/cpp/language/scope#Block_scope
+28. https://www.learncpp.com/cpp-tutorial/compound-statements-blocks/
+29. https://en.cppreference.com/w/cpp/language/function.html#Function_definition
+30. https://en.cppreference.com/w/cpp/language/list_initialization.html#Direct-list-initialization
+31. https://en.cppreference.com/w/cpp/language/copy_initialization.html#Explanation
+32. https://en.cppreference.com/w/cpp/string/basic_string.html#Operations
+33. https://en.cppreference.com/w/cpp/language/if
+34. https://www.learncpp.com/cpp-tutorial/if-statements/
+35. https://en.cppreference.com/w/cpp/language/switch
+36. https://www.learncpp.com/cpp-tutorial/switch-fallthrough-and-scoping/
+37. https://en.cppreference.com/w/cpp/language/enum
+38. https://www.learncpp.com/cpp-tutorial/scoped-enumerations-enum-classes/
+39. https://en.cppreference.com/w/cpp/language/while
+40. https://www.learncpp.com/cpp-tutorial/introduction-to-loops-and-while-statements/
+41. https://en.cppreference.com/w/cpp/language/do
+42. https://www.learncpp.com/cpp-tutorial/do-while-statements/
+43. https://en.cppreference.com/w/cpp/language/for
+44. https://www.learncpp.com/cpp-tutorial/for-statements/
+45. https://en.cppreference.com/w/cpp/language/operator_incdec
+46. https://www.learncpp.com/cpp-tutorial/break-and-continue/
+47. https://www.learncpp.com/cpp-tutorial/pass-by-lvalue-reference/
+48. https://www.learncpp.com/cpp-tutorial/lvalue-references-to-const/
+49. https://en.cppreference.com/w/cpp/language/pointer
+50. https://www.learncpp.com/cpp-tutorial/introduction-to-pointers/
+51. https://en.cppreference.com/w/cpp/language/overload_resolution
+52. https://www.learncpp.com/cpp-tutorial/introduction-to-function-overloading/
+53. https://en.cppreference.com/w/cpp/language/default_arguments
+54. https://www.learncpp.com/cpp-tutorial/default-arguments/
+55. https://www.learncpp.com/cpp-tutorial/recursion/
+56. https://en.cppreference.com/w/cpp/language/lifetime.html
+57. https://www.learncpp.com/cpp-tutorial/return-by-reference-and-return-by-address/
+58. https://www.learncpp.com/cpp-tutorial/null-pointers/
+59. https://en.cppreference.com/w/cpp/language/return
+60. https://en.cppreference.com/w/cpp/language/translation_phases
+61. https://www.learncpp.com/cpp-tutorial/introduction-to-the-compiler-linker-and-libraries/
+62. https://en.cppreference.com/w/cpp/preprocessor/include
+63. https://www.learncpp.com/cpp-tutorial/header-files/
+64. https://en.cppreference.com/w/cpp/language/definition
+65. https://www.learncpp.com/cpp-tutorial/header-guards/
+66. https://en.cppreference.com/w/cpp/language/namespace
+67. https://www.learncpp.com/cpp-tutorial/user-defined-namespaces-and-the-scope-resolution-operator/
+68. https://www.learncpp.com/cpp-tutorial/naming-collisions-and-an-introduction-to-namespaces/
+69. https://www.learncpp.com/cpp-tutorial/classes-and-class-members/
+70. https://www.learncpp.com/cpp-tutorial/public-vs-private-access-specifiers/
+71. https://en.cppreference.com/w/cpp/language/classes
+72. https://www.learncpp.com/cpp-tutorial/the-hidden-this-pointer/
+73. https://en.cppreference.com/w/cpp/language/this
+74. https://www.learncpp.com/cpp-tutorial/const-class-objects-and-member-functions/
+75. https://en.cppreference.com/w/cpp/language/member_functions
+76. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
+77. https://www.learncpp.com/cpp-tutorial/introduction-to-object-oriented-programming/
+78. https://en.cppreference.com/w/cpp/language/access
+79. https://en.cppreference.com/w/cpp/language/constructor.html
+80. https://en.cppreference.com/w/cpp/language/data_members
+81. https://eel.is/c++draft/class.base.init
+82. https://www.learncpp.com/cpp-tutorial/default-constructors-and-default-arguments/
+83. https://www.learncpp.com/cpp-tutorial/delegating-constructors/
+84. https://en.cppreference.com/w/cpp/language/explicit
+85. https://en.cppreference.com/w/cpp/language/aggregate_initialization
+86. https://en.cppreference.com/w/cpp/language/destructor.html
+87. https://eel.is/c++draft/stmt.dcl
+88. https://eel.is/c++draft/class.dtor
+89. https://en.cppreference.com/w/cpp/language/default_initialization
+90. https://en.cppreference.com/w/cpp/language/implicit_conversion
+91. https://en.cppreference.com/w/cpp/language/lifetime
+92. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c41-a-constructor-should-create-a-fully-initialized-object
+93. https://www.learncpp.com/cpp-tutorial/constructors/
+94. https://en.cppreference.com/w/cpp/container/vector
+95. https://en.cppreference.com/w/cpp/container/vector/push_back
+96. https://en.cppreference.com/w/cpp/string/basic_string/append
+97. https://en.cppreference.com/w/cpp/container/array
+98. https://en.cppreference.com/w/cpp/container/array/at
+99. https://en.cppreference.com/w/cpp/container/vector/reserve
+100. https://en.cppreference.com/w/cpp/language/range-for
+101. https://en.cppreference.com/w/cpp/language/array
+102. https://en.cppreference.com/w/cpp/container/vector/resize
+103. https://en.cppreference.com/w/cpp/container/vector/at
+104. https://en.cppreference.com/w/cpp/container/vector/size
+105. https://en.cppreference.com/w/cpp/container/vector_bool
+106. https://en.cppreference.com/w/cpp/iterator
+107. https://en.cppreference.com/w/cpp/algorithm/count
+108. https://en.cppreference.com/w/cpp/algorithm/sort
+109. https://en.cppreference.com/w/cpp/named_req/Compare
+110. https://en.cppreference.com/w/cpp/language/lambda
+111. https://en.cppreference.com/w/cpp/container/map
+112. https://en.cppreference.com/w/cpp/container/unordered_map
+113. https://en.cppreference.com/w/cpp/string/basic_string_view
+114. https://en.cppreference.com/w/cpp/algorithm/find
+115. https://en.cppreference.com/w/cpp/utility/pair
+116. https://en.cppreference.com/w/cpp/algorithm/remove
+117. https://en.cppreference.com/w/cpp/container/set
+118. https://en.cppreference.com/w/cpp/language/raii.html
+119. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r-resource-management
+120. https://en.cppreference.com/w/cpp/language/throw.html#Stack_unwinding
+121. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#e-error-handling
+122. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r3-a-raw-pointer-a-t-is-non-owning
+123. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r1-manage-resources-automatically-using-resource-handles-and-raii-resource-acquisition-is-initialization
+124. https://eel.is/c++draft/except.ctor
+125. https://en.cppreference.com/w/cpp/container/vector.html
+126. https://en.cppreference.com/w/cpp/thread/lock_guard.html
+127. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c21-if-you-define-or-delete-any-copy-move-or-destructor-function-define-or-delete-them-all
+128. https://en.cppreference.com/w/cpp/language/rule_of_three.html
+129. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c20-if-you-can-avoid-defining-default-operations-do
+130. https://en.cppreference.com/w/cpp/thread/unique_lock.html
+131. https://en.cppreference.com/w/cpp/memory/shared_ptr.html
+132. https://en.cppreference.com/w/cpp/memory/weak_ptr.html
+133. https://en.cppreference.com/w/cpp/io/c/fclose.html
+134. https://eel.is/c++draft/class.temporary
+135. https://en.cppreference.com/w/cpp/utility/move.html
+136. https://en.cppreference.com/w/cpp/language/move_constructor.html
+137. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c64-a-move-operation-should-move-and-leave-its-source-in-a-valid-state
+138. https://en.cppreference.com/w/cpp/language/move_assignment.html
+139. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c60-make-copy-assignment-non-virtual-take-the-parameter-by-const-and-return-by-non-const
+140. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c65-make-move-assignment-safe-for-self-assignment
+141. https://en.cppreference.com/w/cpp/utility/move_if_noexcept.html
+142. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c66-make-move-operations-noexcept
+143. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp20-use-raii-never-plain-lockunlock
+144. https://en.cppreference.com/w/cpp/language/throw
+145. https://en.cppreference.com/w/cpp/utility/optional
+146. https://en.cppreference.com/w/cpp/language/try_catch
+147. https://en.cppreference.com/w/cpp/error/exception
+148. https://en.cppreference.com/w/cpp/error/runtime_error
+149. https://en.cppreference.com/w/cpp/language/destructor
+150. https://en.cppreference.com/w/cpp/error/invalid_argument
+151. https://en.cppreference.com/w/cpp/language/constructor
+152. https://en.cppreference.com/w/cpp/error/terminate
+153. https://en.cppreference.com/w/cpp/error/out_of_range
+154. https://en.cppreference.com/w/cpp/language/raii
+155. https://en.cppreference.com/w/cpp/language/noexcept_spec
+156. https://en.cppreference.com/w/cpp/language/storage_duration
+157. https://en.cppreference.com/w/cpp/memory/unique_ptr
+158. https://en.cppreference.com/w/cpp/language/new
+159. https://en.cppreference.com/w/cpp/language/delete
+160. https://en.cppreference.com/w/cpp/memory/unique_ptr/make_unique
+161. https://en.cppreference.com/w/cpp/utility/move
+162. https://en.cppreference.com/w/cpp/io/c/fclose
+163. https://en.cppreference.com/w/cpp/memory/new/operator_new
+164. https://en.cppreference.com/w/cpp/language/copy_constructor
+165. https://en.cppreference.com/w/cpp/language/copy_assignment
+166. https://en.cppreference.com/w/cpp/language/move_constructor
+167. https://en.cppreference.com/w/cpp/language/move_assignment
+168. https://en.cppreference.com/w/cpp/language/value_category
+169. https://en.cppreference.com/w/cpp/language/rule_of_three
+170. https://en.cppreference.com/w/cpp/language/copy_elision
+171. https://en.cppreference.com/w/cpp/utility/move_if_noexcept
+172. https://en.cppreference.com/w/cpp/memory/shared_ptr
+173. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r20-use-unique_ptr-or-shared_ptr-to-represent-ownership
+174. https://www.learncpp.com/cpp-tutorial/stdshared_ptr/
+175. https://en.cppreference.com/w/cpp/memory/weak_ptr
+176. https://www.learncpp.com/cpp-tutorial/circular-dependency-issues-with-stdshared_ptr-and-stdweak_ptr/
+177. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r21-prefer-unique_ptr-over-shared_ptr-unless-you-need-to-share-ownership
+178. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r24-use-stdweak_ptr-to-break-cycles-of-shared_ptrs
+179. https://en.cppreference.com/w/cpp/language/derived_class
+180. https://www.learncpp.com/cpp-tutorial/basic-inheritance-in-c/
+181. https://www.learncpp.com/cpp-tutorial/inheritance-and-access-specifiers/
+182. https://en.cppreference.com/w/cpp/language/virtual
+183. https://en.cppreference.com/w/cpp/language/override
+184. https://www.learncpp.com/cpp-tutorial/virtual-functions/
+185. https://www.learncpp.com/cpp-tutorial/object-slicing/
+186. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c127-a-class-with-a-virtual-function-should-have-a-virtual-or-protected-destructor
+187. https://en.cppreference.com/w/cpp/language/abstract_class
+188. https://www.learncpp.com/cpp-tutorial/pure-virtual-functions-abstract-base-classes-and-interface-classes/
+189. https://en.cppreference.com/w/cpp/language/dynamic_cast
+190. https://www.learncpp.com/cpp-tutorial/dynamic-casting/
+191. https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c128-virtual-functions-should-specify-exactly-one-of-virtual-override-or-final
+192. https://en.cppreference.com/w/cpp/language/operators
+193. https://en.cppreference.com/w/cpp/language/operator_arithmetic
+194. https://en.cppreference.com/w/cpp/language/friend
+195. https://en.cppreference.com/w/cpp/io/basic_ostream/operator_ltlt
+196. https://en.cppreference.com/w/cpp/language/operator_comparison
+197. https://en.cppreference.com/w/cpp/language/default_comparisons
+198. https://www.learncpp.com/cpp-tutorial/overloading-the-arithmetic-operators-using-friend-functions/
+199. https://www.learncpp.com/cpp-tutorial/overloading-the-comparison-operators/
+200. https://en.cppreference.com/w/cpp/language/function_template
+201. https://www.learncpp.com/cpp-tutorial/function-templates/
+202. https://en.cppreference.com/w/cpp/language/class_template
+203. https://www.learncpp.com/cpp-tutorial/class-templates/
+204. https://en.cppreference.com/w/cpp/language/templates
+205. https://en.cppreference.com/w/cpp/language/dependent_name
+206. https://en.cppreference.com/w/cpp/language/constraints
+207. https://en.cppreference.com/w/cpp/concepts
+208. https://en.cppreference.com/w/cpp/language/constexpr
+209. https://en.cppreference.com/w/cpp/language/static_assert
+210. https://www.learncpp.com/cpp-tutorial/function-template-instantiation/
+211. https://en.cppreference.com/w/cpp/utility/as_const
+212. https://en.cppreference.com/w/cpp/language/consteval
+213. https://en.cppreference.com/w/cpp/language/const_cast
+214. https://en.wikipedia.org/wiki/SOLID
+215. https://refactoring.guru/design-patterns/factory-method
+216. https://refactoring.guru/design-patterns/strategy
+217. https://refactoring.guru/design-patterns/observer
+218. https://refactoring.guru/design-patterns/singleton
+219. https://cmake.org/cmake/help/latest/guide/tutorial/index.html
+220. https://cmake.org/cmake/help/latest/command/add_executable.html
+221. https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html
+222. https://clang.llvm.org/docs/DiagnosticsReference.html
+223. https://en.cppreference.com/w/cpp/error/assert
+224. https://www.learncpp.com/cpp-tutorial/using-an-integrated-debugger-stepping/
+225. https://sourceware.org/gdb/current/onlinedocs/gdb.html
+226. https://github.com/google/sanitizers/wiki/AddressSanitizer
+227. https://github.com/google/sanitizers/wiki/UndefinedBehaviorSanitizer
+228. https://en.cppreference.com/w/cpp/language/memory_model
+229. https://en.cppreference.com/w/cpp/thread
+230. https://en.cppreference.com/w/cpp/thread/jthread
+231. https://en.cppreference.com/w/cpp/thread/thread
+232. https://en.cppreference.com/w/cpp/thread/mutex
+233. https://en.cppreference.com/w/cpp/thread/lock_guard
+234. https://en.cppreference.com/w/cpp/thread/unique_lock
+235. https://en.cppreference.com/w/cpp/thread/scoped_lock
+
+<!-- END GENERATED CURRICULUM INVENTORY -->
 
 | Objective ID | Home module | Depends on | Teaching units | Practice / project | Diagnostic / retrieval | Source URL + section | Verifier case or UB rationale | Disposition | Reason | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -58,7 +339,7 @@ for translation-unit/header/namespace objectives; authored in target order (roun
 | HDR-L1-headers | 04 | HDR-L1-units | headers.md L1 (l1-declare-in-header; l1-guard-keeps-once) | practice/headers: split-project | mcq quizzes as listed | cppreference header/namespace + LearnCpp counterparts (per-unit Sources lines) | verify:headers TU-by-TU split-project build (calc + solution objects link and run) | retain | declaration vs definition for free functions; self-contained header rule setup | published |
 | HDR-L2-errors | 04 | HDR-L1-headers | headers.md L2 (3 quizzes: l2-not-declared; l2-undefined-reference; l2-error-stages) | practice/headers: link-error | mcq + matching quizzes as listed | cppreference one-definition + LearnCpp counterparts (per-unit Sources lines) | verify:headers l2-missing-decl + l2-undefined-ref stage assertions (compile-ok/link-fail plus controls) | retain | missing-declaration vs undefined-reference diagnosis from one two-file program | published |
 | HDR-L3-diagnosis | 04 | HDR-L2-errors | headers.md L3 (4 quizzes: l3-duplicate-definition; l3-guard-collision; l3-transitive-include; l3-using-in-header) | practice/headers: guard-namespace | bugspot quizzes as listed | cppreference include-guard/namespace + LearnCpp counterparts | verify:headers l3-duplicate-defn + l3-guard-collision reject/repair pairs; transitive/using repair pairs | retain | duplicate definitions, guard collision, transitive include, using-namespace pollution | published |
-| HDR-L4-design | 04 | HDR-L3-diagnosis | headers.md L4 (3 quizzes: l4-self-contained-header; l4-one-definition; l4-exit-build-project) | practice/headers (project A fee calculator) | scenario quizzes + exit task as listed | cppreference ODR essentials + LearnCpp counterparts | verify:headers l4-self-contained; l4-exit-build (weights 0/5/6 total 13) | retain | self-contained headers, limited ODR (inline/template named once as later) | published |
+| HDR-L4-design | 04 | HDR-L3-diagnosis | headers.md L4 (3 quizzes: l4-self-contained-header; l4-one-definition; l4-exit-build-project) | practice/headers (project A fee calculator) | scenario quizzes + exit task as listed | cppreference ODR essentials + LearnCpp counterparts | verify:headers l4-self-contained; l4-one-definition-prose (compile-ok/link-fail plus one-definition control); l4-exit-build (weights 0/5/6 total 13) | retain | self-contained headers, limited ODR (inline/template named once as later) | published |
 | HDR-PRACTICE-core | 04 | HDR-L1-units | none (practice-only row) | practice/headers: split-project; link-error; guard-namespace | practice checks + link-stage failure assertions in verify:headers | per-exercise READMEs | verify:headers practice suite 3/3 (solutions print PASS; split starter passes as documented; link/guard starters fail at the documented stage; wrong fixes rejected) | retain | multi-file builds only; never single-file for headers exercises | published |
 
 ## Module 05 — Values, objects, and encapsulation (`oop-thinking`)
@@ -189,7 +470,7 @@ Built: lessons/copy-move.md L1–L4 + practice/copy-move. RAI-L4-moves rows stay
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TMP-L1-understand | 16 | 15 | templates-concepts.md L1 (5 quizzes: l1-deduction-fills-blank; l1-class-template-combos; l1-definitions-in-headers; l1-requires-concept-jobs; l1-constexpr-evaluates) | practice/templates-concepts: max-of; constexpr-sum | predict + mcq + matching quizzes as listed | cppreference function_template; class_template; templates; dependent_name; constraints; concepts; constexpr; static_assert + LearnCpp counterparts (per-unit Sources lines) | verify:templates-concepts l1-deduction; l1-class-template; l1-dependent-typename; l1-constexpr (all green, Apple clang 21, C++20) | retain | deduction, explicit args, class/non-type params, headers rule, requires/concepts, constexpr vs const | published |
 | TMP-L2-trace | 16 | TMP-L1-understand | templates-concepts.md L2 (3 quizzes: l2-accepted-rejected; l2-constrained-overload-wins; l2-discarded-branch-steps) | practice/templates-concepts: max-of | predict + ordering quizzes as listed | cppreference function_template; constraints; concepts; if; constexpr + LearnCpp counterparts | verify:templates-concepts l2-accepted; l2-rejected-mixed reject/repair; l2-constrained-overload; l2-overconstrained-rejects reject/repair; l2-discarded-branch (all green) | retain | substitution traces, constrained overload choice, discarded branches | published |
-| TMP-L3-diagnose | 16 | TMP-L2-trace | templates-concepts.md L3 (4 quizzes: l3-missing-definition-links; l3-wrong-sized-rule; l3-concepts-miss-meaning; l3-quiet-copies) | practice/templates-concepts: max-of; count-if-parcels | bugspot + scenario quizzes as listed | cppreference templates; constraints; concepts; function_template + LearnCpp counterparts | verify:templates-concepts l3-missing-definition-links stage assertion (compile-ok/link-fail plus control); l3-quiet-copies broken/control; concepts-meaning classification: rules check syntax, tests prove semantics (diagnosis only) | retain | all four required module-16 diagnoses | published |
+| TMP-L3-diagnose | 16 | TMP-L2-trace | templates-concepts.md L3 (4 quizzes: l3-missing-definition-links; l3-wrong-sized-rule; l3-concepts-miss-meaning; l3-quiet-copies) | practice/templates-concepts: max-of; count-if-parcels | bugspot + scenario quizzes as listed | cppreference templates; constraints; concepts; function_template + LearnCpp counterparts | verify:templates-concepts l3-missing-definition-links prose fence (compile-ok/link-fail plus header-definition control); quiz fence remains ID-checked; l3-quiet-copies broken/control; concepts-meaning classification: rules check syntax, tests prove semantics (diagnosis only) | retain | all four required module-16 diagnoses | published |
 | TMP-L4-defend | 16 | TMP-L2-trace | templates-concepts.md L4 (3 quizzes: l4-generic-vs-concrete-vs-interface; l4-constrain-needed-ops; l4-exit-two-obligations) | practice/templates-concepts: count-if-parcels | scenario + fillblank quizzes as listed; exit-task rubric as retrieval of L1–L3 | cppreference templates; constraints; concepts; if | verify:templates-concepts l4-exit-count (fee bands 0/5/6, count 2) | retain | generic vs concrete vs interface defense plus exit evidence | published |
 | TMP-PRACTICE-core | 16 | TMP-L1-understand | none (practice-only row) | practice/templates-concepts: max-of; count-if-parcels; constexpr-sum | practice checks + wrong-fix rejection in verify:templates-concepts | per-exercise READMEs; count-if-parcels README records the Project D morning-alignment assumption | verify:templates-concepts practice suite 12/12 (solutions print PASS; starters + 6 wrong fixes rejected) | retain | runnable today at module-16 depth; inputs hardcoded per plan lock (no cin/argv) | published |
 
@@ -231,10 +512,10 @@ Built: lessons/threads.md L1–L4 + practice/threads. Lock rows stay live at `/t
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | RAI-L2-lock | 20 | 09 (target) | raii.md L2 locks (1 quiz: l2-lock-guard-unique-lock) | none | matching quiz as listed | cppreference lock_guard; unique_lock; Core Guidelines CP.20 (per-unit Sources lines; check:sources never run) | no snippet case — gap; mutex examples deferred to 20 per module-09 spec | retain | lock row stays in raii; module 20 (threads.md) built locks/concurrency fresh (contract A3) | published |
 | RAI-L4-lock-scope | 20 | RAI-L2-lock | raii.md L4 lock scope (1 quiz: l4-lock-scope-concurrency-ownership) | none | case quiz as listed | cppreference lock_guard; Core Guidelines CP.20 (per-unit Sources lines; check:sources never run) | no snippet case — gap; passing runs cannot prove race freedom per SOP | retain | lock-scope row stays in raii; module 20 (threads.md) built its own concurrency set fresh (contract A3) | published |
-| THR-L1-launch | 20 | 19 | threads.md L1 (8 quizzes: l1-concurrency-vs-parallelism; l1-jthread-joins-itself; l1-join-lifetime; l1-disjoint-partitions; l1-data-race-definition; l1-lock-types; l1-protected-invariant; l1-legacy-thread-manual-join) | practice/threads: partition-join | mcq + predict + matching quizzes as listed | cppreference jthread; thread; mutex; lock_guard; unique_lock; scoped_lock; memory_model (per-unit Sources lines) | verify:threads l1-jthread-slot; l1-join-lifetime-flag; l1-disjoint-partitions; l1-locked-add; l1-unique-defer; l1-scoped-two; l1-legacy-join | retain | topic-20 Understand stage; locking taught fresh, nothing staged from raii | published |
+| THR-L1-launch | 20 | 19 | threads.md L1 (8 quizzes: l1-concurrency-vs-parallelism; l1-jthread-joins-itself; l1-join-lifetime; l1-disjoint-partitions; l1-data-race-definition; l1-lock-types; l1-protected-invariant; l1-legacy-thread-manual-join) | practice/threads: partition-join | mcq + predict + matching quizzes as listed | cppreference jthread; thread; mutex; lock_guard; unique_lock; scoped_lock; memory_model (per-unit Sources lines) | verify:threads l1-data-race-prose compiles only + locked control (never run); l1-protected-invariant-prose runs 30; l1-jthread-slot; l1-join-lifetime-flag; l1-disjoint-partitions; l1-locked-add; l1-unique-defer; l1-scoped-two; l1-legacy-join | retain | topic-20 Understand stage; locking taught fresh, nothing staged from raii | published |
 | THR-L2-ordering | 20 | THR-L1-launch | threads.md L2 (5 quizzes: l2-join-orders-memory; l2-lock-orders-holders; l2-schedule-vs-guarantee; l2-partition-trace; l2-locked-aggregation) | practice/threads: partition-join; locked-total | predict + scenario quizzes as listed | cppreference jthread; mutex; lock_guard; memory_model (per-unit Sources lines) | verify:threads l2-join-visibility; l2-same-mutex-sum; l2-partition-trace; l2-locked-aggregation | retain | topic-20 Read-and-trace stage; timing never proves correctness | published |
 | THR-L3-diagnosis | 20 | THR-L2-ordering | threads.md L3 (6 quizzes: l3-unlocked-shared-counter; l3-dangling-thread-argument; l3-opposite-lock-order; l3-partial-locking; l3-unwinding-past-joinable; l3-detached-borrower) | practice/threads: ordering-proof (wrong-timing-claim rejection) | bugspot quizzes as listed | cppreference memory_model; thread; jthread; mutex; lock_guard; scoped_lock (per-unit Sources lines) | UB classifications, never executed: data race per memory-model rule; deadlock by lock-order reading (would hang); detached borrow as dead-memory read; joinable unwinding as terminate; timing-claim rejected by wrong-timing-claim check | retain | topic-20 Diagnose stage; races classified, never run for output | published |
-| THR-L4-defense | 20 | THR-L3-diagnosis | threads.md L4 (6 quizzes: l4-whether-parallelism-pays; l4-lock-granularity; l4-control-block-vs-pointee; l4-const-vs-thread-safety; l4-proof-shape; l4-exit-proof-critique) | practice/threads: report; ordering-proof | scenario + mcq + ordering quizzes as listed; shared_ptr ownership links back to 13, never re-taught | cppreference shared_ptr; mutex; jthread; memory_model (per-unit Sources lines) | verify:threads l4-exit-report; proof-critique rejects timing claims by quiz + wrong-timing-claim check | retain | topic-20 Reason-and-defend stage + exit evidence | published |
+| THR-L4-defense | 20 | THR-L3-diagnosis | threads.md L4 (6 quizzes: l4-whether-parallelism-pays; l4-lock-granularity; l4-control-block-vs-pointee; l4-const-vs-thread-safety; l4-proof-shape; l4-exit-proof-critique) | practice/threads: report; ordering-proof | scenario + mcq + ordering quizzes as listed; shared_ptr ownership links back to 13, never re-taught | cppreference shared_ptr; mutex; jthread; memory_model (per-unit Sources lines) | verify:threads l4-control-block-vs-pointee-prose compiles only + guarded 30 control; l4-const-vs-thread-safety-prose compiles only + guarded final 30; l4-exit-report; proof-critique rejects timing claims by quiz + wrong-timing-claim check | retain | topic-20 Reason-and-defend stage + exit evidence | published |
 | THR-PRACTICE-core | 20 | THR-L1-launch | none (practice-only row) | practice/threads: partition-join; locked-total; ordering-proof; report (+ ORDERING_PROOF.md arguments) | practice checks + wrong-fix rejection in verify:threads | per-exercise READMEs | verify:threads practice suite (solutions print PASS; starters + 7 wrong fixes rejected); Project F standalone from frozen fee bands, E-assumptions recorded in report README | retain | runnable at topic-20 depth; inputs hardcoded (no cin/argv); unwired pending morning closeout | published |
 
 ## Migration dependencies
@@ -265,6 +546,7 @@ Every built topic renders the shared five-page screen: `/t/reading-primer/l1..l4
 
 ## Known gaps
 
-- Sixteen `cpp` fences inside `### section:` prose are comment-only sketches (ten of them in `threads.md`); they illustrate a rule and are deliberately not runnable. They are not compiled and not covered by `check:snippets`, which only guards quiz fences.
-- Of the 220 quiz fences, 166 are fragments rather than whole programs. Each such fragment is compiled by a hand-written, amplified case in its topic's `verify-*-snippets.ts`; the amplification is intentional and is not machine-checked.
+- The comment-only-fence audit found 13 prose sketches and 3 quiz sketches, not sixteen prose sketches. Six prose fences are now real C++ verified by the headers, templates, and threads snippet runners; four conceptual diagrams are explicitly `text`; three shared-ownership quiz fences and three prose summaries were removed. The lesson validator now rejects any future comment-only `cpp` fence; unsafe race examples compile only and are never run.
+- RAII's broader prerequisite-ordering limitations remain a known gap (including the rows marked `actual: ... limitation` and the deferred container/shared/lock dependencies above); this cleanup records the debt but does not rewrite RAII sequencing or content.
+- Of the 217 quiz fences, 163 are fragments rather than whole programs. Each such fragment is compiled by a hand-written, amplified case in its topic's `verify-*-snippets.ts`; the amplification is intentional and is not machine-checked.
 - There is no CI. The gates run when invoked through `npm run check:fast` / `npm run check:all`; a `pre-push` hook is available via `npm run hooks:install`.

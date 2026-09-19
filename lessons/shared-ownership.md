@@ -448,10 +448,6 @@ This prints 4, then 1. The defense is the requirement ("no one owner spans the f
 
 ### quiz:scenario: Project C needs a service across deterministic failure points. Which design is defensible?
 @id: l4-co-ownership-requirement
-```cpp
-// Candidate 1: one unique owner plus reference borrows across failure points.
-// Candidate 2: shared service; each span across a failure point co-owns it.
-```
 - [ ] Candidate 1, because borrows are always cheaper than sharing
 - [x] Candidate 2, because no single owner spans every failure point; document the borrows that remain
 - [ ] Either, because unique and shared ownership are interchangeable spellings
@@ -483,11 +479,6 @@ This prints `fee-table`, then 1. The call borrowed; the late watcher observed, a
 
 ### quiz:scenario: An observer may outlive its subject. Which holding is defensible?
 @id: l4-weak-versus-borrow
-```cpp
-// Candidate 1: observer stores const std::string& to the subject.
-// Candidate 2: observer stores weak_ptr and locks at each visit.
-// Candidate 3: observer stores shared_ptr to the subject.
-```
 - [ ] Candidate 1, because references never dangle when stored
 - [ ] Candidate 3, because pinning the subject alive is always correct
 - [x] Candidate 2, because expiry is checkable; 1 may dangle and 3 can cycle
@@ -533,9 +524,6 @@ Work it by hand: 6 prices 9, 5 prices 4, 0 prices 0, so the total is 13. The hel
 
 ### quiz:scenario: Which delivery proves the exit program?
 @id: l4-exit-defend-cleanup
-```cpp
-// helper adds weights 6, 5, 0 to a shared Service; both owners release.
-```
 - [ ] Output 13 only; the printed total is the whole proof
 - [x] Output 0, 13, 1, 1 with one sharing-necessity sentence: the counter proves final cleanup
 - [ ] Output 0, 13, 2, 0 with no sentence; counts alone defend the design

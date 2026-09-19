@@ -20,12 +20,6 @@ objectives:
 
 Concurrency means two workers overlap in time; parallelism means they overlap while doing parts of one job on separate cores. A concurrent program may run interleaved on one core and still be concurrent. More workers never promise more speed: splitting, starting, and combining cost work of their own.
 
-```cpp
-// One worker prices parcels while the main worker keeps totaling.
-// Whether they share one core or two, the overlap is concurrency;
-// doing parts of one report at once is the parallel shape used here.
-```
-
 **Sources:** [cppreference — memory model](https://en.cppreference.com/w/cpp/language/memory_model) · [cppreference — thread support](https://en.cppreference.com/w/cpp/thread)
 
 ### quiz:mcq: Two pricers overlap in time on a single core. What is that?
@@ -150,10 +144,14 @@ int main() {
 A data race is two unsynchronized accesses to shared state with at least one write. Either two writes, or one write beside a read, with no lock or join ordering them, is a race. A data race is undefined behavior: classify it by this rule, never run it for output. `const` alone never prevents one.
 
 ```cpp
-// int total{0};
-// worker A: total = total + part_a;   // write
-// worker B: total = total + part_b;   // write, no lock, no join between
-// Two unsynchronized writes to one int: a data race by definition.
+#include <thread>
+int main() {
+    int total{0};
+    std::jthread first([&] { total = total + 13; });
+    std::jthread second([&] { total = total + 17; });
+    first.join();
+    second.join();
+}
 ```
 
 **Sources:** [cppreference — memory model](https://en.cppreference.com/w/cpp/language/memory_model) · [cppreference — mutex](https://en.cppreference.com/w/cpp/thread/mutex)
@@ -203,9 +201,22 @@ Each guarded update runs alone, so the print shows `30`.
 A protected invariant is the condition the guarded data must keep, such as "the total equals the sum of the finished partitions". The mutex protects it only if every access to that data holds the same mutex. Locking a different mutex per worker, or forgetting one path, leaves the invariant unguarded even though locks appear.
 
 ```cpp
-// std::mutex guard; int total{0};
-// add(part): lock guard, then total = total + part.  // every path locks
-// Invariant: total equals the sum of the parts added so far.
+#include <iostream>
+#include <mutex>
+#include <thread>
+int main() {
+    std::mutex guard;
+    int total{0};
+    auto add = [&](int part) {
+        std::lock_guard<std::mutex> hold(guard);
+        total = total + part;
+    };
+    std::jthread first([&] { add(13); });
+    std::jthread second([&] { add(17); });
+    first.join();
+    second.join();
+    std::cout << total << '\n';
+}
 ```
 
 **Sources:** [cppreference — mutex](https://en.cppreference.com/w/cpp/thread/mutex) · [cppreference — scoped_lock](https://en.cppreference.com/w/cpp/thread/scoped_lock)
@@ -342,12 +353,6 @@ int main() {
 ### section: Many schedules are possible, few outputs are guaranteed
 
 An interleaving is one possible order the workers' steps could take; the output on one run shows one interleaving only. Guaranteed output needs a boundary: a `join` before the read, or one mutex around every shared update. Never claim timing proves correctness: a thousand green runs observe a thousand interleavings and say nothing about the rest.
-
-```cpp
-// Two workers each add their part under guard, then both join.
-// Possible schedules differ in who adds first; the guaranteed
-// output is still 30, because addition order cannot change the sum.
-```
 
 **Sources:** [cppreference — memory model](https://en.cppreference.com/w/cpp/language/memory_model) · [cppreference — thread support](https://en.cppreference.com/w/cpp/thread)
 
@@ -643,10 +648,10 @@ worker.detach();
 
 Parallelism is worthwhile only when the split work outweighs splitting, starting, and combining. Six parcel fees cost less to price directly than to distribute; a million-row catalog may pay. Argue with measured work counts, never with a stopwatch proof of correctness: timing describes one machine, not all schedules.
 
-```cpp
-// Direct loop over six weights: one worker, no locks, no joins.
-// Two workers over the same six weights: two starts, two joins, one lock.
-// The second is the teaching shape, not the faster program.
+```text
+Direct loop over six weights: one worker, no locks, no joins.
+Two workers over the same six weights: two starts, two joins, one lock.
+The second is the teaching shape, not the faster program.
 ```
 
 **Sources:** [cppreference — thread support](https://en.cppreference.com/w/cpp/thread) · [cppreference — memory model](https://en.cppreference.com/w/cpp/language/memory_model)
@@ -662,10 +667,10 @@ Parallelism is worthwhile only when the split work outweighs splitting, starting
 
 Lock granularity is how much work each lock acquisition covers. Coarse locking (one hold around the whole pricing loop) is simple but serializes everything; fine locking (one hold per short update) keeps pricing parallel at the cost of more acquisitions. Both stay correct only while every shared access holds the same mutex.
 
-```cpp
-// Coarse: hold guard around the whole worker loop. Simple, fully serial.
-// Fine: price privately, then hold guard for total = total + part only.
-// This topic uses fine: disjoint pricing stays parallel, updates stay ordered.
+```text
+Coarse: hold guard around the whole worker loop. Simple, fully serial.
+Fine: price privately, then hold guard for total = total + part only.
+This topic uses fine: disjoint pricing stays parallel, updates stay ordered.
 ```
 
 **Sources:** [cppreference — mutex](https://en.cppreference.com/w/cpp/thread/mutex) · [cppreference — scoped_lock](https://en.cppreference.com/w/cpp/thread/scoped_lock)
@@ -682,9 +687,20 @@ Lock granularity is how much work each lock acquisition covers. Coarse locking (
 A `shared_ptr` shares ownership through its control block (the shared bookkeeping holding the reference count beside the managed object, home topic 13): copying the pointer is safe across workers without a lock. The pointed-at state is separate: two workers writing through their own copies still perform unsynchronized writes. Control-block sharing never replaces pointee synchronization; the object needs its own mutex.
 
 ```cpp
-// auto catalog = std::make_shared<Catalog>(...);  // shared owner, see 13
-// worker A: catalog->total = catalog->total + 13;  // BUG even with shared_ptr
-// worker B: catalog->total = catalog->total + 17;  // pointee still needs guard
+#include <iostream>
+#include <memory>
+#include <thread>
+struct Catalog {
+    int total{0};
+};
+int main() {
+    auto catalog = std::make_shared<Catalog>();
+    std::jthread first([catalog] { catalog->total = catalog->total + 13; });
+    std::jthread second([catalog] { catalog->total = catalog->total + 17; });
+    first.join();
+    second.join();
+    std::cout << catalog->total << '\n';
+}
 ```
 
 **Sources:** [cppreference — shared_ptr](https://en.cppreference.com/w/cpp/memory/shared_ptr) · [cppreference — mutex](https://en.cppreference.com/w/cpp/thread/mutex)
@@ -701,8 +717,25 @@ A `shared_ptr` shares ownership through its control block (the shared bookkeepin
 A `const` member call promises no meaningful state change, but it still reads memory that a concurrent write may be changing: a const read beside a write is a data race like any other. Thread safety is about ordering (joins, mutexes), never about `const`. Design deep-read-only access where required, and lock it like any shared read.
 
 ```cpp
-// int total() const { return total_; }  // reads shared state
-// Worker A calls total() while worker B adds: race, despite const.
+#include <iostream>
+#include <memory>
+#include <thread>
+struct Catalog {
+    int total_{0};
+    int total() const { return total_; }
+    void add(int part) { total_ = total_ + part; }
+};
+int main() {
+    auto catalog = std::make_shared<Catalog>();
+    std::jthread writer([catalog] { catalog->add(30); });
+    std::jthread reader([catalog] {
+        const int observed = catalog->total();
+        (void)observed;
+    });
+    writer.join();
+    reader.join();
+    std::cout << catalog->total() << '\n';
+}
 ```
 
 **Sources:** [cppreference — memory model](https://en.cppreference.com/w/cpp/language/memory_model) · [cppreference — mutex](https://en.cppreference.com/w/cpp/thread/mutex)
@@ -718,10 +751,10 @@ A `const` member call promises no meaningful state change, but it still reads me
 
 An ordering proof argues every schedule in five steps: name each shared value's single writer (ownership), state which `join` makes each write visible (join visibility), list every shared update under its one mutex (same-mutex coverage), show every borrow outlives its worker (lifetimes), and disclaim timing (runs check determinism only). A proof missing any step argues only the schedules it mentions.
 
-```cpp
-// Proof skeleton for the report: ownership table, join lines,
-// guard coverage list, lifetime table, timing disclaimer.
-// See practice/threads/ordering-proof/ORDERING_PROOF.md for the filled shape.
+```text
+Proof skeleton for the report: ownership table, join lines,
+guard coverage list, lifetime table, timing disclaimer.
+See practice/threads/ordering-proof/ORDERING_PROOF.md for the filled shape.
 ```
 
 **Sources:** [cppreference — jthread](https://en.cppreference.com/w/cpp/thread/jthread) · [cppreference — mutex](https://en.cppreference.com/w/cpp/thread/mutex)
@@ -738,12 +771,6 @@ An ordering proof argues every schedule in five steps: name each shared value's 
 ### section: Exit task: partitioned report with ordering proof
 
 Project F partitions the catalog report's independent per-parcel work across joined threads, combines the parts under one lock, and argues race freedom in writing. Deliver three things: (1) per-partition subtotals and the combined total for the fixed catalog, each traced by hand; (2) a 50-round joined determinism check that agrees exactly; (3) the five-step ordering proof. A correct total with no proof earns partial credit only: passing runs never prove all schedules.
-
-```cpp
-// Fixed catalog {0, 5, 6, 3, 9, 5} at the frozen bands prices
-// {0, 4, 9, 4, 9, 4}: partitions 13 and 17, combined total 30.
-// See practice/threads/report/ for the runnable report and its proof.
-```
 
 **Sources:** [cppreference — jthread](https://en.cppreference.com/w/cpp/thread/jthread) · [cppreference — lock_guard](https://en.cppreference.com/w/cpp/thread/lock_guard)
 

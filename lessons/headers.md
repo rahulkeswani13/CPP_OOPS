@@ -349,8 +349,37 @@ If the header needs a name, the header includes its source. Audit every new head
 The one-definition rule says a non-inline function has exactly one definition in the entire program: declare it in as many units as you like, define it in exactly one. This is the whole of the rule this topic teaches. Two later topics get one naming each here and nothing more: `inline` functions and templates follow looser rules you will meet where they belong; never reach for them to dodge a duplicate definition.
 
 ```cpp
-// calc.cpp defines fee; app.cpp must NOT define fee again:
-// int fee(int weight) { ... }  // second body: the linker stops
+// file: parcels.hpp
+#ifndef PARCELS_HPP
+#define PARCELS_HPP
+namespace parcels {
+int fee(int weight);
+}
+#endif
+
+// file: calc.cpp
+#include "parcels.hpp"
+namespace parcels {
+int fee(int weight) {
+    if (weight <= 0) { return 0; }
+    if (weight <= 5) { return 4; }
+    return 9;
+}
+}
+
+// file: app.cpp
+#include "parcels.hpp"
+#include <iostream>
+namespace parcels {
+int fee(int weight) {
+    if (weight <= 0) { return 0; }
+    if (weight <= 5) { return 4; }
+    return 9;
+}
+}
+int main() {
+    std::cout << parcels::fee(6) << '\n';
+}
 ```
 
 Count definitions at link time the way you count returns at authoring time: list every body of the name across all units and confirm the list has length one.

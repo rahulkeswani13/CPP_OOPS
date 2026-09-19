@@ -13,13 +13,13 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { codeFor, loadLesson } from './lib/lesson-code.ts';
+import { codeFor, loadLesson, proseCodeBefore } from './lib/lesson-code.ts';
 
 const lesson = loadLesson('lessons/threads.md');
 
 // Executable-claim cases. Each entry compiles and runs locally during
 // authoring; each pins the exact output its lesson unit teaches.
-const cases: { name: string; code: string; output?: string; signal?: NodeJS.Signals; rejects?: boolean; control?: string; controlOutput?: string }[] = [
+const cases: { name: string; code: string; output?: string; signal?: NodeJS.Signals; rejects?: boolean; compileOnly?: boolean; control?: string; controlOutput?: string }[] = [
   {
     // Smoke case: proves the threaded compiler path works (jthread + join).
     name: 'threads-smoke-join',
@@ -45,9 +45,23 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
     output: '13 17\n',
   },
   {
+    // L1 prose unit: this is a real data race, so compile it but never run it.
+    name: 'l1-data-race-prose',
+    code: proseCodeBefore(lesson, 'l1-data-race-definition'),
+    compileOnly: true,
+    control: '#include <iostream>\n#include <mutex>\n#include <thread>\nint main() {\n    std::mutex guard;\n    int total{0};\n    auto add = [&](int part) {\n        std::lock_guard<std::mutex> hold(guard);\n        total = total + part;\n    };\n    std::jthread first([&] { add(13); });\n    std::jthread second([&] { add(17); });\n    first.join();\n    second.join();\n    std::cout << total << \'\\n\';\n}\n',
+    controlOutput: '30\n',
+  },
+  {
     // L1 lock_guard unit: two guarded updates serialize to 30.
     name: 'l1-locked-add',
     code: '#include <iostream>\n#include <mutex>\nint main() {\n    std::mutex guard;\n    int total{0};\n    {\n        std::lock_guard<std::mutex> hold(guard);\n        total = total + 13;\n    }\n    {\n        std::lock_guard<std::mutex> hold(guard);\n        total = total + 17;\n    }\n    std::cout << total << \'\\n\';\n}\n',
+    output: '30\n',
+  },
+  {
+    // L1 prose unit: one shared mutex protects every update to the invariant.
+    name: 'l1-protected-invariant-prose',
+    code: proseCodeBefore(lesson, 'l1-protected-invariant'),
     output: '30\n',
   },
   {
@@ -98,6 +112,24 @@ const cases: { name: string; code: string; output?: string; signal?: NodeJS.Sign
     code: '#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\nint fee(int w) { return w <= 0 ? 0 : (w <= 5 ? 4 : 9); }\nint main() {\n    std::vector<int> weights{0, 5, 6, 3, 9, 5};\n    std::vector<int> parts(2, 0);\n    auto price = [&](std::size_t f, std::size_t l, int& s) {\n        for (std::size_t i{f}; i < l; ++i) s = s + fee(weights[i]);\n    };\n    std::jthread a([&](std::stop_token) { price(0, 3, parts[0]); });\n    std::jthread b([&](std::stop_token) { price(3, 6, parts[1]); });\n    a.join();\n    b.join();\n    std::mutex guard;\n    int total{0};\n    {\n        std::lock_guard<std::mutex> hold(guard);\n        total = parts[0] + parts[1];\n    }\n    std::cout << parts[0] << \' \' << parts[1] << \' \' << total << \'\\n\';\n}\n',
     output: '13 17 30\n',
   },
+  {
+    // L4 prose unit: shared_ptr copies share ownership, not pointee writes;
+    // compile the race but never execute it.
+    name: 'l4-control-block-vs-pointee-prose',
+    code: proseCodeBefore(lesson, 'l4-control-block-vs-pointee'),
+    compileOnly: true,
+    control: '#include <iostream>\n#include <memory>\n#include <mutex>\n#include <thread>\nstruct Catalog {\n    mutable std::mutex guard;\n    int total{0};\n    void add(int part) {\n        std::lock_guard<std::mutex> hold(guard);\n        total = total + part;\n    }\n    int value() const {\n        std::lock_guard<std::mutex> hold(guard);\n        return total;\n    }\n};\nint main() {\n    auto catalog = std::make_shared<Catalog>();\n    std::jthread first([catalog] { catalog->add(13); });\n    std::jthread second([catalog] { catalog->add(17); });\n    first.join();\n    second.join();\n    std::cout << catalog->value() << \'\\n\';\n}\n',
+    controlOutput: '30\n',
+  },
+  {
+    // L4 prose unit: const protects the call's interface, not the memory;
+    // compile the reader/writer race but run only the locked control.
+    name: 'l4-const-vs-thread-safety-prose',
+    code: proseCodeBefore(lesson, 'l4-const-vs-thread-safety'),
+    compileOnly: true,
+    control: '#include <iostream>\n#include <memory>\n#include <mutex>\n#include <thread>\nstruct Catalog {\n    mutable std::mutex guard;\n    int total_{0};\n    int total() const {\n        std::lock_guard<std::mutex> hold(guard);\n        return total_;\n    }\n    void add(int part) {\n        std::lock_guard<std::mutex> hold(guard);\n        total_ = total_ + part;\n    }\n};\nint main() {\n    auto catalog = std::make_shared<Catalog>();\n    std::jthread writer([catalog] { catalog->add(30); });\n    std::jthread reader([catalog] {\n        const int observed = catalog->total();\n        (void)observed;\n    });\n    writer.join();\n    reader.join();\n    std::cout << catalog->total() << \'\\n\';\n}\n',
+    controlOutput: '30\n',
+  },
 ];
 
 const compiler = process.env.CXX ?? 'c++';
@@ -132,6 +164,22 @@ try {
       continue;
     }
     if (compilation.error !== undefined || compilation.status !== 0) throw new Error(`${entry.name}: ${compilation.error?.message ?? compilation.stderr}`);
+    if (entry.compileOnly === true) {
+      console.log(`ok ${entry.name} (compiled; classified as unsafe, never run)`);
+      if (entry.control !== undefined) {
+        const controlSource = join(directory, `${entry.name}-control.cpp`);
+        const controlBinary = join(directory, `${entry.name}-control`);
+        writeFileSync(controlSource, entry.control);
+        const controlCompilation = spawnSync(compiler, ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', '-pthread', controlSource, '-o', controlBinary], { encoding: 'utf8', timeout: 30_000 });
+        if (controlCompilation.error !== undefined || controlCompilation.status !== 0) throw new Error(`${entry.name} control: ${controlCompilation.error?.message ?? controlCompilation.stderr}`);
+        const controlRun = spawnSync(controlBinary, [], { encoding: 'utf8', timeout: 5_000 });
+        if (controlRun.error !== undefined || controlRun.status !== 0 || (entry.controlOutput !== undefined && controlRun.stdout !== entry.controlOutput)) {
+          throw new Error(`${entry.name} control: unexpected result ${controlRun.status}, stdout=${controlRun.stdout}, stderr=${controlRun.stderr}, error=${controlRun.error?.message ?? ''}`);
+        }
+        console.log(`ok ${entry.name} control`);
+      }
+      continue;
+    }
     const run = spawnSync(binary, [], { encoding: 'utf8', timeout: 5_000 });
     if (entry.signal !== undefined) {
       if (run.signal !== entry.signal) {

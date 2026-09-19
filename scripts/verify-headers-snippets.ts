@@ -8,9 +8,10 @@ import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { codeFor, loadLesson } from './lib/lesson-code.ts';
+import { codeFor, loadLesson, proseCodeBefore, splitAnnotatedFiles } from './lib/lesson-code.ts';
 
 const lesson = loadLesson('lessons/headers.md');
+const odrFiles = splitAnnotatedFiles(proseCodeBefore(lesson, 'l4-one-definition'));
 
 type CaseFile = { path: string; code: string };
 
@@ -304,6 +305,32 @@ const cases: {
     ],
     compile: ['parcels.cpp', 'app.cpp'],
     runOutput: '4\n',
+  },
+  {
+    // L4 prose unit: both translation units compile, but the repeated
+    // non-inline definition fails when the linker joins them.
+    name: 'l4-one-definition-prose',
+    files: odrFiles,
+    compile: ['calc.cpp', 'app.cpp'],
+    expectLinkFail: true,
+    control: {
+      files: [
+        {
+          path: 'parcels.hpp',
+          code: '#ifndef PARCELS_HPP\n#define PARCELS_HPP\nnamespace parcels {\nint fee(int weight);\n}\n#endif\n',
+        },
+        {
+          path: 'calc.cpp',
+          code: '#include "parcels.hpp"\nnamespace parcels {\nint fee(int weight) {\n    if (weight <= 0) { return 0; }\n    if (weight <= 5) { return 4; }\n    return 9;\n}\n}\n',
+        },
+        {
+          path: 'app.cpp',
+          code: '#include "parcels.hpp"\n#include <iostream>\nint main() {\n    std::cout << parcels::fee(6) << \'\\n\';\n}\n',
+        },
+      ],
+      compile: ['calc.cpp', 'app.cpp'],
+      runOutput: '9\n',
+    },
   },
   {
     // L4 exit-task unit: project A totals weights 0, 5, and 6 to 13.

@@ -118,6 +118,69 @@ function charLen(s: string): number {
   return [...s].length
 }
 
+/** True when a C++ fence contains only whitespace and comments. */
+function isCommentOnlyCppFence(lines: string[]): boolean {
+  let inBlockComment = false
+  for (const line of lines) {
+    let cursor = 0
+    while (cursor < line.length) {
+      if (inBlockComment) {
+        const end = line.indexOf('*/', cursor)
+        if (end === -1) {
+          cursor = line.length
+          continue
+        }
+        inBlockComment = false
+        cursor = end + 2
+        continue
+      }
+
+      while (cursor < line.length && /\s/.test(line[cursor] ?? '')) cursor += 1
+      if (cursor >= line.length) break
+      if (line.startsWith('//', cursor)) break
+      if (line.startsWith('/*', cursor)) {
+        inBlockComment = true
+        cursor += 2
+        continue
+      }
+      return false
+    }
+  }
+  return true
+}
+
+/** Reject section-level C++ fences that only look like code. */
+function validateSectionFences(
+  lines: { text: string; line: number }[],
+  fail: (rule: string, message: string, line: number | null, severity?: 'error' | 'warning') => void,
+): void {
+  let active: { language: string; lines: string[]; openingLine: number } | null = null
+  for (const entry of lines) {
+    const open = entry.text.match(/^```(\S+)\s*$/)
+    if (active === null) {
+      if (open !== null && open[1] !== undefined) {
+        active = { language: open[1], lines: [], openingLine: entry.line }
+      }
+      continue
+    }
+    if (/^```\s*$/.test(entry.text)) {
+      if (active.language === 'cpp' && isCommentOnlyCppFence(active.lines)) {
+        fail(
+          'code-fence',
+          'section ```cpp fence must contain executable C++ or be relabeled as ```text',
+          active.openingLine,
+        )
+      }
+      active = null
+      continue
+    }
+    active.lines.push(entry.text)
+  }
+  if (active !== null) {
+    fail('code-fence', `section has an unclosed \`\`\`${active.language} code fence`, active.openingLine)
+  }
+}
+
 /** Copy caps for a quiz: L1–L2 always use the contract caps; a lesson with
  *  `caps: extended` doubles them for L3–L4 quizzes. */
 function quizCaps(
@@ -134,7 +197,7 @@ function quizCaps(
 interface SectionBuilder {
   title: string
   headerLine: number
-  bodyLines: string[]
+  bodyLines: { text: string; line: number }[]
   sources: SourceLink[]
   sourcesLines: number
 }
@@ -209,7 +272,8 @@ export function buildLesson(src: string): { lesson: Lesson | null; issues: Valid
 
   const flushSection = (): void => {
     if (section === null) return
-    const body = section.bodyLines.join('\n').trim()
+    validateSectionFences(section.bodyLines, fail)
+    const body = section.bodyLines.map((entry) => entry.text).join('\n').trim()
     if (body === '') {
       fail('section-body', `section "${section.title}" has no prose body`, section.headerLine)
     }
@@ -267,6 +331,9 @@ export function buildLesson(src: string): { lesson: Lesson | null; issues: Valid
     for (const f of quiz.fences) {
       if (f.language !== 'cpp') {
         fail('code-fence', `quiz code fence must be \`\`\`cpp, found \`\`\`${f.language || '(none)'}`, headerLine)
+      }
+      if (f.language === 'cpp' && isCommentOnlyCppFence(f.lines)) {
+        fail('code-fence', 'quiz ```cpp fence must contain executable C++', headerLine)
       }
       if (f.lines.length > MAX_CODE_LINES) {
         fail(
@@ -568,7 +635,7 @@ export function buildLesson(src: string): { lesson: Lesson | null; issues: Valid
         }
         continue
       }
-      section.bodyLines.push(line)
+      section.bodyLines.push({ text: line, line: lineNo })
       continue
     }
 

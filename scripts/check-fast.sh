@@ -13,6 +13,7 @@ for topic in primer raii control-flow functions headers oop-thinking constructor
   npx --no-install tsx "scripts/validate-${topic}-curriculum.ts"
 done
 npx tsx scripts/check-snippet-sources.ts
+npm run coverage:check
 npx --no-install tsx scripts/validate-lab-recipes.ts
 npx tsc -b
 npm run build
