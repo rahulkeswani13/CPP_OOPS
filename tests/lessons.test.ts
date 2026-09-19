@@ -46,6 +46,42 @@ const TWO_CORRECT = VALID.replace(
 
 const BAD_FORMAT = VALID.replace('### quiz:mcq:', '### quiz:essay:')
 
+const SECTION_CPP = `---
+id: section-fence-demo
+title: Section Fence Demo
+order: 9
+objectives:
+  - Check section fences
+---
+
+## L1
+
+### section: Fence section
+
+The prose introduces a fence.
+
+FENCE
+
+**Sources:** [a](https://example.com/a) · [b](https://example.com/b)
+
+### quiz:mcq: Which fence is valid?
+
+- [x] The one with code
+- [ ] The one without code
+
+> Code must be real when labeled cpp.
+`
+
+const commentOnlyLineFence = SECTION_CPP.replace('FENCE', '```cpp\n// explanation only\n\n// still no program\n```')
+const commentOnlyBlockFence = SECTION_CPP.replace('FENCE', '```cpp\n/* explanation only\n * still no program\n */\n```')
+const commentOnlyWhitespaceFence = SECTION_CPP.replace('FENCE', '```cpp\n   \n\t\n```')
+const textDiagramFence = SECTION_CPP.replace('FENCE', '```text\n// explanation only\n```')
+const mixedCppFence = SECTION_CPP.replace('FENCE', '```cpp\n// explanation\nint value{7};\n```')
+const COMMENT_ONLY_QUIZ = SECTION_CPP.replace(
+  '### quiz:mcq: Which fence is valid?',
+  '### quiz:predict: Which fence is valid?\n```cpp\n// explanation only\n```',
+)
+
 describe('validateLesson', () => {
   it('accepts a valid lesson (no errors; density is a warning)', () => {
     expect(validateLesson(VALID).filter((e) => e.severity !== 'warning')).toEqual([])
@@ -74,6 +110,27 @@ describe('validateLesson', () => {
   it('rejects an unknown quiz format', () => {
     const errors = validateLesson(BAD_FORMAT).map((e) => e.message)
     expect(errors.some((m) => /format/i.test(m))).toBe(true)
+  })
+
+  it('rejects a line-comment-only section cpp fence', () => {
+    expect(validateLesson(commentOnlyLineFence).some((issue) => issue.rule === 'code-fence')).toBe(true)
+  })
+
+  it('rejects a block-comment-only section cpp fence', () => {
+    expect(validateLesson(commentOnlyBlockFence).some((issue) => issue.rule === 'code-fence')).toBe(true)
+  })
+
+  it('rejects a whitespace-only section cpp fence', () => {
+    expect(validateLesson(commentOnlyWhitespaceFence).some((issue) => issue.rule === 'code-fence')).toBe(true)
+  })
+
+  it('rejects a comment-only quiz cpp fence too', () => {
+    expect(validateLesson(COMMENT_ONLY_QUIZ).some((issue) => issue.rule === 'code-fence')).toBe(true)
+  })
+
+  it('allows text diagrams and mixed comment-plus-code cpp fences', () => {
+    expect(validateLesson(textDiagramFence).filter((issue) => issue.severity !== 'warning')).toEqual([])
+    expect(validateLesson(mixedCppFence).filter((issue) => issue.severity !== 'warning')).toEqual([])
   })
 })
 

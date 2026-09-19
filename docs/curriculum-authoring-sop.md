@@ -70,3 +70,17 @@ Historical plans and implementation reports do not override this direction.
   material. Report commands actually run; historical results are not fresh evidence.
 - Finish with changed files, passed/failed checks, remaining migration work and the next dependency.
   Never commit, push, deploy, or modify another project.
+
+## Keep the mechanical coverage inventory current
+
+`docs/curriculum-coverage.md` contains one generated inventory block between the
+`BEGIN GENERATED CURRICULUM INVENTORY` and `END GENERATED CURRICULUM INVENTORY`
+markers. The generator reads the registry, parses every lesson with `buildLesson`,
+checks the runtime practice mapping against `src/practice/*.ts` and `practice/*`,
+and reads verifier declarations with the TypeScript compiler API without importing
+or executing verifier scripts.
+
+- Run `npm run coverage:check` during review; it is read-only and fails when the block is stale, malformed, or the source inventory is inconsistent.
+- Run `npm run coverage:generate` after changing lesson IDs, quiz fences, source links, practice exercises, registry/runtime entries, or verifier declarations; it is the only command that updates the generated block.
+- Never hand-edit the generated block. Keep all 113 objective rows and their qualitative fields (dependencies, adequacy, disposition, reasons, status, and UB rationale) authored outside the markers.
+- The generated inventory intentionally reports declared verifier case/exercise IDs and counts; it does not claim that a verifier passed or that a source URL was live. Use `npm run check:snippets`, the relevant `verify:*` command, and `npm run check:sources` for those claims.

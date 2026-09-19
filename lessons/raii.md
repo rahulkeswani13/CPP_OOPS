@@ -398,7 +398,7 @@ auto s = w.lock();
 
 Interviewers often end here: "which owner would you use?" Decide by answering who owns and for how long. Single owner with a scope: a guard or `unique_ptr`. Shared lifetime: `shared_ptr`, with `weak_ptr` for back-links and observers. Pure borrower: a reference or view that never outlives the owner. Plain critical section: `lock_guard`.
 
-```cpp
+```text
 // Sketch the answer before naming types:
 // sole owner? -> unique_ptr  |  shared? -> shared_ptr
 // observer?   -> weak_ptr    |  scope lock? -> lock_guard
@@ -720,4 +720,3 @@ Short scopes, no lock across irreversible or blocking work, and no smuggling ref
 - Holding a mutex across file I/O => other threads stall and callbacks can deadlock
 - shared_ptr shared across threads => shared ownership only: mutation still needs a mutex
 > explanation: Keep lock scopes short, pick the guard that fits, and remember ownership sharing is not mutation safety.
-

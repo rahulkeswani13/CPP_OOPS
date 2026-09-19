@@ -16,6 +16,8 @@
     "validate:control-flow": "tsx scripts/validate-control-flow-curriculum.ts",
     "check:sources": "tsx scripts/check-lesson-sources.ts",
     "check:snippets": "tsx scripts/check-snippet-sources.ts",
+    "coverage:generate": "node --import tsx scripts/generate-curriculum-coverage.ts --write",
+    "coverage:check": "node --import tsx scripts/generate-curriculum-coverage.ts --check",
     "check:fast": "bash scripts/check-fast.sh",
     "check:all": "bash scripts/check-all.sh",
     "hooks:install": "bash scripts/install-hooks.sh",
