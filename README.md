@@ -3,6 +3,18 @@
 Minimal static learning site: one page per topic, each L1→L4 depth ramp
 with inline quizzes. Local-first, no accounts, no gamification.
 
+## Screenshots
+
+![Curriculum index: twenty topics in order](docs/screenshots/01-curriculum-index.png)
+
+![Primer L1: level navigation, unit picker, and the first lesson](docs/screenshots/02-topic-levels.png)
+
+![Threads lesson: mutex holders, with a code sample and sources](docs/screenshots/03-threads-lesson.png)
+
+![Polymorphism quiz: predict the output, then the explanation](docs/screenshots/04-quiz-feedback.png)
+
+![Practice lab: edit, compile, and run a primer exercise in the page](docs/screenshots/05-practice-lab.png)
+
 ## Curriculum direction
 
 The target is twenty main topics covering practical C++20 and object-oriented design,
